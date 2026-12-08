@@ -1,0 +1,30 @@
+<div class="app-shell">
+  <header class="app-shell__bar">
+    <p class="app-shell__title">{{ 'app.title' | translate }}</p>
+
+    <div class="app-shell__actions">
+      @if (currentUser(); as user) {
+        <span class="app-shell__user">
+          <span class="app-shell__user-name">{{ user.name }}</span>
+          <span class="app-shell__user-role">{{ user.role }}</span>
+        </span>
+      }
+
+      <app-language-switcher />
+
+      <button
+        type="button"
+        matIconButton
+        class="app-shell__logout"
+        [attr.aria-label]="'layout.logoutAria' | translate"
+        (click)="logout()"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">logout</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell__content">
+    <router-outlet />
+  </main>
+</div>

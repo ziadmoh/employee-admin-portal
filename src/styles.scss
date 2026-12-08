@@ -10,6 +10,23 @@
 // No reboot, no typography, no components, no full utilities.
 @use 'bootstrap/scss/bootstrap-grid';
 
+:root {
+  --eap-page-bg: #f5f5f5;
+  --eap-text: #566787;
+  --eap-header: #435d7d;
+  --eap-accent: #57b846;
+  --eap-success: #28a745;
+  --eap-danger: #dc3545;
+  --eap-warning: #ffc107;
+  --eap-info: #03a9f4;
+  --eap-border: #e9e9e9;
+  --eap-muted: #999;
+  --eap-panel: #fff;
+  --eap-drawer-footer: #ecf0f1;
+  --eap-font-latin: 'Varela Round', sans-serif;
+  --eap-font-arabic: 'Tajawal', 'Varela Round', sans-serif;
+}
+
 html {
   height: 100%;
   @include mat.theme(
@@ -18,8 +35,39 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: (
+          'Varela Round',
+          sans-serif,
+        ),
+        brand-family: (
+          'Varela Round',
+          sans-serif,
+        ),
+      ),
       density: 0,
+    )
+  );
+}
+
+html[dir='rtl'] {
+  @include mat.theme-overrides(
+    (
+      body-large-font: var(--eap-font-arabic),
+      body-medium-font: var(--eap-font-arabic),
+      body-small-font: var(--eap-font-arabic),
+      label-large-font: var(--eap-font-arabic),
+      label-medium-font: var(--eap-font-arabic),
+      label-small-font: var(--eap-font-arabic),
+      title-large-font: var(--eap-font-arabic),
+      title-medium-font: var(--eap-font-arabic),
+      title-small-font: var(--eap-font-arabic),
+      headline-large-font: var(--eap-font-arabic),
+      headline-medium-font: var(--eap-font-arabic),
+      headline-small-font: var(--eap-font-arabic),
+      display-large-font: var(--eap-font-arabic),
+      display-medium-font: var(--eap-font-arabic),
+      display-small-font: var(--eap-font-arabic),
     )
   );
 }
@@ -33,11 +81,31 @@ body {
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
   // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--eap-page-bg);
+  color: var(--eap-text);
   font: var(--mat-sys-body-medium);
+  font-family: var(--eap-font-latin);
 
   // Reset the user agent margin.
   margin: 0;
   height: 100%;
+}
+
+html[dir='rtl'] body {
+  font-family: var(--eap-font-arabic);
+}
+
+app-root {
+  display: block;
+  min-block-size: 100%;
+}
+
+/* Pill-shaped filled form field (Sign In, Figure 1). Global because the MDC wrapper is outside component encapsulation. */
+.eap-pill-field .mat-mdc-text-field-wrapper {
+  border-radius: 999px;
+  padding-inline: 1.5rem;
+}
+
+.eap-pill-field .mdc-line-ripple {
+  display: none;
 }

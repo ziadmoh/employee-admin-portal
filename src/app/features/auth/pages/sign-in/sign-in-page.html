@@ -1,0 +1,72 @@
+<div class="sign-in">
+  <div class="sign-in__language">
+    <app-language-switcher />
+  </div>
+
+  <section class="sign-in__card" aria-labelledby="sign-in-title">
+    <header class="sign-in__header">
+      <h1 id="sign-in-title" class="sign-in__title">{{ 'auth.signIn.title' | translate }}</h1>
+    </header>
+
+    <form class="sign-in__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (loginErrorKey(); as errorKey) {
+        <p class="sign-in__alert" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      <mat-form-field
+        appearance="fill"
+        class="sign-in__field eap-pill-field"
+        subscriptSizing="dynamic"
+        hideRequiredMarker
+      >
+        <mat-label>{{ 'auth.signIn.username' | translate }}</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          [attr.aria-required]="true"
+        />
+        @if (form.controls.username.hasError('required') && form.controls.username.touched) {
+          <mat-error>
+            {{ 'validation.required' | translate: { field: ('auth.signIn.username' | translate) } }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field
+        appearance="fill"
+        class="sign-in__field eap-pill-field"
+        subscriptSizing="dynamic"
+        hideRequiredMarker
+      >
+        <mat-label>{{ 'auth.signIn.password' | translate }}</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-required]="true"
+        />
+        @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+          <mat-error>
+            {{ 'validation.required' | translate: { field: ('auth.signIn.password' | translate) } }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <button type="submit" matButton="filled" class="sign-in__submit" [disabled]="isLoggingIn()">
+        @if (isLoggingIn()) {
+          <mat-progress-spinner
+            class="sign-in__spinner"
+            diameter="18"
+            strokeWidth="3"
+            mode="indeterminate"
+            aria-hidden="true"
+          />
+        }
+        <span>{{ 'auth.signIn.submit' | translate }}</span>
+      </button>
+    </form>
+  </section>
+</div>
