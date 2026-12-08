@@ -638,7 +638,43 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 
 ### Safety gate (after-step-4-4 vs before-step-4-4, scratch manifests)
 - Before: 71 files. After: 74 files. **Modified 11** (6 source / test files, 5 docs), **added 3** (`app-directionality.ts`, `app-directionality.spec.ts`, `overlay-direction.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S44-01 to S44-10). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
-- No commit of 4.4 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+- Step 4.4 was staged for Ziad's review and then committed as `e8e9729` (`feat(i18n): sync root Directionality and CDK Dir with LanguageService for RTL overlays`) after Ziad approved the staged diff at 21:05 on 2026-12-08. No push, no merge.
+
+## Intended changes — Step 4.5 (proof page) + revised remaining-steps plan, branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.4 is committed as `e8e9729`. 4.5 = the Revision 2 bullet **Proof page** plus its proof page test and the browser snackbar / dialog en → ar → en check. Docs also carry the revised remaining-steps plan and the corrections of the 4.4 "staged" notes.
+
+| ID | Path | Change |
+|---|---|---|
+| S45-01 | `src/app/features/language-proof/language-proof.ts` | New: temporary proof page component. |
+| S45-02 | `src/app/features/language-proof/language-proof.html` | New: switcher, title, current lang / dir, 5 strings, inline-start box, snackbar and dialog buttons, dialog template. |
+| S45-03 | `src/app/features/language-proof/language-proof.scss` | New: logical properties only. |
+| S45-04 | `src/app/features/language-proof/language-proof.spec.ts` | New: 4 unit tests with the real JSON files. |
+| S45-05 | `src/app/app.routes.ts` | Lazy route `''` to the proof page. |
+| S45-06 | `docs/plans/01-phase-1-foundation.md` | Tick Proof page; revised remaining-steps plan; 4.4 note → committed `e8e9729`. |
+| S45-07 | `docs/plans/CHANGELOG-requests.md` | Entry 29; 4.4 note corrected in entry 28. |
+| S45-08 | `docs/plans/phase-1-safety-report.md` | This section; 4.4 note corrected. |
+| S45-09 | `docs/plans/00-master-plan.md` | Short batching note in section 7. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/styles.scss`, `src/index.html`, `src/app/core/**`.
+
+## After Step 4.5 (2026-12-08): proof page
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, print mode. Run 10 (`grok-4.7-xhigh`) and its one retry: empty log, no file change for 10 minutes each; only their process trees were killed, gate clean. Ziad then chose `grok-4.7-high`. Run 11 (`grok-4.7-high`, same prompt, 5 files): exit 0, about 9 minutes. Build failed afterwards: (1) `NG5002 Cannot have a pipe in an action expression` for `(click)="openSnackbar('proof.snackbarMessage' \| translate)"`, which the prompt itself had specified; (2) `ComponentFixture` imported from `@angular/core` instead of `@angular/core/testing`. Fix run 12 (`grok-4.7-high`, 3 files): the snackbar message now comes from the ngx-translate `translate()` signal (no `TranslateService` injected), import fixed; exit 0. One manual fix: `prettier --write` on `language-proof.html` (one button collapsed to a single line). |
+| `ng build` | exit 0, no warnings; initial total 348.00 kB + lazy `language-proof` chunk 143.19 kB (4.4: 304.02 kB initial; Material button, dialog and snackbar are now used). |
+| `ng test --watch=false` | 6 files, **30 tests passed** (26 existing + 4 proof page). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (5 changed source files) | OK after the manual format. |
+| `git diff --check` | clean. |
+| Browser check (`ng serve`, headless Chrome 150, `check-step45.cjs`) | (1) Startup: `en.json` 200, `<html lang="en" dir="ltr">`, root `dir=ltr`, title "Language proof", current en / ltr, 5 messages, inline-start box margin left 32 px. (2) Switcher en → ar → en: ar shows title "إثبات اللغة", `<html lang="ar" dir="rtl">`, root `dir=rtl`, `eap.lang=ar`, box margin right 32 px; snackbar overlay host `dir` and container computed `direction` = ltr / rtl / ltr; dialog overlay host `dir` and container computed `direction` = ltr / rtl / ltr; back to en restores ltr. (3) `eap.lang=ar` + reload: Arabic, rtl. (4) `eap.lang=fr` + reload: English, ltr, storage still `fr`. All: no page errors, no failed requests, no responses >= 400. |
+| Reference repos | Not used in Step 4.5. |
+
+### Safety gate (after-step-4-5 vs before-step-4-5, scratch manifests)
+- Before: 74 files. After: 78 files. **Modified 5** (`src/app/app.routes.ts`, 4 docs), **added 4** (the `language-proof` files), **deleted 0**. Unexpected 0, declared but unchanged 0 (S45-01 to S45-09). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- No commit of 4.5 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+
 ---
 ## After execution (to be filled in after Phase 1)
 

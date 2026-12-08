@@ -320,7 +320,7 @@ Each phase = one cursor-agent prompt, then review by Ziad before any commit.
 | **6. Tests + README** | Guard test, one effect test, one reducer test, README (setup, commands, users, web component, decisions & trade-offs, AI usage), final review | Step 9 | impeccable `polish` pass |
 | **7. Bonus** | Debounced search with `debounceTime` + `distinctUntilChanged` + `switchMap`, `*appHasRole`, lazy routes + `@defer` | Bonus | |
 
-Suggested timing: Day 1 (Tue) phases 1–2, Day 2 (Wed) phases 3–4, Day 3 (Thu) phases 5–6, bonus if time remains; Friday buffer for review and submission. Ziad expects to finish earlier with cursor-agent; review time is the constraint.
+**Batching (approved by Ziad 2026-12-08 21:06, deadline Fri 2026-12-11):** the remaining Phase 1 work (Steps 5-7) is closed in ONE step, followed by one step per PDF screen / feature (Sign In, employee list, drawer sheet, employee cards, web component, bonus items) and a final review / polish + submission step. Details: `01-phase-1-foundation.md`, "Revised remaining-steps plan". Day 2 (Wed) phases 3–4, Day 3 (Thu) phases 5–6, bonus if time remains; Friday buffer for review and submission. Ziad expects to finish earlier with cursor-agent; review time is the constraint.
 
 ## 8. UI skills for cursor-agent
 
