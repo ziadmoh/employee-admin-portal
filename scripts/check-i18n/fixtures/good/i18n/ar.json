@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "بوابة إدارة الموظفين"
+  },
+  "language": {
+    "label": "اللغة",
+    "english": "الإنجليزية",
+    "arabic": "العربية"
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة"
+    },
+    "employee": {
+      "added": "تمت إضافة الموظف بنجاح.",
+      "updated": "تم تحديث بيانات الموظف بنجاح.",
+      "deleted": "تم حذف الموظف بنجاح.",
+      "deleteConfirm": "هل أنت متأكد من أنك تريد حذف هذا الموظف؟"
+    }
+  },
+  "demo": {
+    "heading": "مرحبًا",
+    "placeholder": "بحث",
+    "ariaLabel": "البحث عن الموظفين",
+    "titleAttr": "الاسم الكامل",
+    "snackbar": "تم الحفظ",
+    "dialogTitle": "تأكيد",
+    "dialogBody": "المتابعة؟",
+    "hint": "تلميح اختياري",
+    "label": "الاسم"
+  }
+}

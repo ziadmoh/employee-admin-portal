@@ -1,0 +1,254 @@
+{
+  "employees": [
+    {
+      "id": "1",
+      "name": "Ahmed Mohamed",
+      "email": "ahmed.mohamed@example.com",
+      "address": "12 Nile St, Cairo",
+      "phone": "+20 100 123 4567",
+      "performance": { "score": 87, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 8, "remaining": 13 },
+      "attendancePercentage": 96
+    },
+    {
+      "id": "2",
+      "name": "Mona Hassan",
+      "email": "mona.hassan@example.com",
+      "address": "45 Tahrir Sq, Cairo",
+      "phone": "+20 111 234 5678",
+      "performance": { "score": 82, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 4, "remaining": 17 },
+      "attendancePercentage": 94
+    },
+    {
+      "id": "3",
+      "name": "Omar Khaled",
+      "email": "omar.khaled@example.com",
+      "address": "8 Pyramids Rd, Giza",
+      "phone": "+20 122 345 6789",
+      "performance": { "score": 91, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 2, "remaining": 19 },
+      "attendancePercentage": 98
+    },
+    {
+      "id": "4",
+      "name": "Layla Adel",
+      "email": "layla.adel@example.com",
+      "address": "23 Corniche, Alexandria",
+      "phone": "+20 155 456 7890",
+      "performance": { "score": 74, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 11, "remaining": 10 },
+      "attendancePercentage": 88
+    },
+    {
+      "id": "5",
+      "name": "Youssef Nabil",
+      "email": "youssef.nabil@example.com",
+      "address": "17 Ramses St, Cairo",
+      "phone": "+20 100 555 1212",
+      "performance": { "score": 68, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 6, "remaining": 15 },
+      "attendancePercentage": 85
+    },
+    {
+      "id": "6",
+      "name": "Nour Eldin",
+      "email": "nour.eldin@example.com",
+      "address": "3 Zamalek St, Cairo",
+      "phone": "+20 111 987 6543",
+      "performance": { "score": 55, "rating": "Needs improvement" },
+      "annualLeave": { "total": 21, "used": 15, "remaining": 6 },
+      "attendancePercentage": 71
+    },
+    {
+      "id": "7",
+      "name": "Hana Tarek",
+      "email": "hana.tarek@example.com",
+      "address": "90 Nasr City, Cairo",
+      "phone": "+20 122 111 2233",
+      "performance": { "score": 96, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 1, "remaining": 20 },
+      "attendancePercentage": 99
+    },
+    {
+      "id": "8",
+      "name": "Karim Fathy",
+      "email": "karim.fathy@example.com",
+      "address": "14 Sphinx Sq, Giza",
+      "phone": "+20 155 222 3344",
+      "performance": { "score": 79, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 9, "remaining": 12 },
+      "attendancePercentage": 92
+    },
+    {
+      "id": "9",
+      "name": "Dina Samir",
+      "email": "dina.samir@example.com",
+      "address": "6 Stanley St, Alexandria",
+      "phone": "+20 100 333 4455",
+      "performance": { "score": 63, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 7, "remaining": 14 },
+      "attendancePercentage": 81
+    },
+    {
+      "id": "10",
+      "name": "Mostafa Gamal",
+      "email": "mostafa.gamal@example.com",
+      "address": "2 Garden City, Cairo",
+      "phone": "+20 111 444 5566",
+      "performance": { "score": 88, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 5, "remaining": 16 },
+      "attendancePercentage": 97
+    },
+    {
+      "id": "11",
+      "name": "Amira Salah",
+      "email": "amira.salah@example.com",
+      "address": "55 Heliopolis, Cairo",
+      "phone": "+20 122 555 6677",
+      "performance": { "score": 71, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 3, "remaining": 18 },
+      "attendancePercentage": 90
+    },
+    {
+      "id": "12",
+      "name": "Tarek Fouad",
+      "email": "tarek.fouad@example.com",
+      "address": "11 Maadi Corniche, Cairo",
+      "phone": "+20 155 666 7788",
+      "performance": { "score": 48, "rating": "Needs improvement" },
+      "annualLeave": { "total": 21, "used": 12, "remaining": 9 },
+      "attendancePercentage": 64
+    },
+    {
+      "id": "13",
+      "name": "Rania Sherif",
+      "email": "rania.sherif@example.com",
+      "address": "7 Dokki St, Giza",
+      "phone": "+20 100 777 8899",
+      "performance": { "score": 84, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 0, "remaining": 21 },
+      "attendancePercentage": 95
+    },
+    {
+      "id": "14",
+      "name": "Ali Mostafa",
+      "email": "ali.mostafa@example.com",
+      "address": "19 Sidi Gaber, Alexandria",
+      "phone": "+20 111 808 9900",
+      "performance": { "score": 77, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 10, "remaining": 11 },
+      "attendancePercentage": 89
+    },
+    {
+      "id": "15",
+      "name": "Heba Kamal",
+      "email": "heba.kamal@example.com",
+      "address": "4 Mohandessin, Giza",
+      "phone": "+20 122 909 1011",
+      "performance": { "score": 92, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 6, "remaining": 15 },
+      "attendancePercentage": 93
+    },
+    {
+      "id": "16",
+      "name": "Samir Nader",
+      "email": "samir.nader@example.com",
+      "address": "28 6th of October, Giza",
+      "phone": "+20 155 121 3141",
+      "performance": { "score": 58, "rating": "Needs improvement" },
+      "annualLeave": { "total": 21, "used": 14, "remaining": 7 },
+      "attendancePercentage": 73
+    },
+    {
+      "id": "17",
+      "name": "Farah Adel",
+      "email": "farah.adel@example.com",
+      "address": "16 Luxor St, Cairo",
+      "phone": "+20 100 161 7181",
+      "performance": { "score": 66, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 8, "remaining": 13 },
+      "attendancePercentage": 84
+    },
+    {
+      "id": "18",
+      "name": "Khaled Samy",
+      "email": "khaled.samy@example.com",
+      "address": "9 Aswan Rd, Giza",
+      "phone": "+20 111 920 2122",
+      "performance": { "score": 81, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 2, "remaining": 19 },
+      "attendancePercentage": 91
+    },
+    {
+      "id": "19",
+      "name": "Mariam Nabil",
+      "email": "mariam.nabil@example.com",
+      "address": "21 Port Said St, Cairo",
+      "phone": "+20 122 324 2526",
+      "performance": { "score": 90, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 4, "remaining": 17 },
+      "attendancePercentage": 97
+    },
+    {
+      "id": "20",
+      "name": "Walid Hany",
+      "email": "walid.hany@example.com",
+      "address": "13 Mansoura St, Giza",
+      "phone": "+20 155 728 2930",
+      "performance": { "score": 70, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 9, "remaining": 12 },
+      "attendancePercentage": 86
+    },
+    {
+      "id": "21",
+      "name": "Nadine Farid",
+      "email": "nadine.farid@example.com",
+      "address": "5 Fayoum St, Giza",
+      "phone": "+20 100 313 2333",
+      "performance": { "score": 45, "rating": "Needs improvement" },
+      "annualLeave": { "total": 21, "used": 13, "remaining": 8 },
+      "attendancePercentage": 69
+    },
+    {
+      "id": "22",
+      "name": "Sherif Lotfy",
+      "email": "sherif.lotfy@example.com",
+      "address": "36 Shubra St, Cairo",
+      "phone": "+20 111 435 3637",
+      "performance": { "score": 86, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 1, "remaining": 20 },
+      "attendancePercentage": 94
+    },
+    {
+      "id": "23",
+      "name": "Yasmin Reda",
+      "email": "yasmin.reda@example.com",
+      "address": "18 Hurghada St, Giza",
+      "phone": "+20 122 839 4041",
+      "performance": { "score": 73, "rating": "Good" },
+      "annualLeave": { "total": 21, "used": 7, "remaining": 14 },
+      "attendancePercentage": 87
+    },
+    {
+      "id": "24",
+      "name": "Hassan Mahmoud",
+      "email": "hassan.mahmoud@example.com",
+      "address": "31 Desert Rd, Giza",
+      "phone": "+20 155 424 3444",
+      "performance": { "score": 80, "rating": "Very good" },
+      "annualLeave": { "total": 21, "used": 5, "remaining": 16 },
+      "attendancePercentage": 92
+    },
+    {
+      "id": "25",
+      "name": "Aya Fares",
+      "email": "aya.fares@example.com",
+      "address": "1 Qasr El Nil, Cairo",
+      "phone": "+20 100 546 4748",
+      "performance": { "score": 94, "rating": "Excellent" },
+      "annualLeave": { "total": 21, "used": 3, "remaining": 18 },
+      "attendancePercentage": 98
+    }
+  ]
+}

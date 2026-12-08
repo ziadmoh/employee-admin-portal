@@ -356,8 +356,8 @@ One command runs everything: `npm run verify`.
 | Script | Does |
 |---|---|
 | `npm run i18n:check` | `scripts/check-i18n.mjs` (parsing-based, [ADR 0009](../decisions/0009-i18n-checker-template-parser.md)): (1) key parity between `en.json` and `ar.json`; (2) missing/empty values; (3) templates (`*.html`): hard-coded visible text and hard-coded attributes `placeholder`, `aria-label`, `title`, `matTooltip` (`alt`) not bound to a translation, parsed with `@angular/compiler` `parseTemplate`; (4) TypeScript (`*.ts`): hard-coded UI strings at known UI call sites (snackbar, dialog, …) via the TypeScript compiler API; (5) exact match of the 5 verbatim strings in section 6; (6) small documented allowlist `scripts/i18n-allowlist.json` (numbers, punctuation, symbols, brand/role names). Checker tested with `good/` and `bad/` fixtures. Scope grows as screens appear in later phases. |
-| `npm run test:mock-api` | `node --test mock-api/`: API contract and security tests (401, 403, role from token, validation, pagination) ([ADR 0010](../decisions/0010-mock-api-testing-approach.md)) |
-| `npm run test:scripts` | `node --test scripts/`: i18n checker fixture tests |
+| `npm run test:mock-api` | `node --test "mock-api/**/*.test.mjs"` (a directory argument does not work on Node 22.23.5): API contract and security tests (401, 403, role from token, validation, pagination) ([ADR 0010](../decisions/0010-mock-api-testing-approach.md)) |
+| `npm run test:scripts` | `node --test "scripts/**/*.test.mjs"`: i18n checker fixture tests |
 | `npm run lint` | `ng lint` (angular-eslint) |
 | `npm run test:ci` | `ng test --watch=false` (Vitest, single run) |
 | `npm run build:app` | production build of the app |

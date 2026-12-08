@@ -198,9 +198,9 @@ A small page with a language switcher and a few translated labels, used to prove
 Ziad approved the Step 4 plan Revision 2 with conditions and authorized executing **Step 4.0 only** for now. The existing text of section 4 above stays as written; this block records the approved Revision 2. Only 4.0 to 4.5 are done (each authorized separately on 2026-12-08; 4.5 = the Proof page bullet plus the proof page test and the browser snackbar / dialog check; 4.2 = the Loader and Keys bullets below; 4.3 = the LanguageService bullet plus its two unit-test items under Tests; 4.4 = the Direction bullet plus its Directionality test item under Tests).
 
 - [x] **4.0 Provider cleanup (done 2026-12-08).** Removed the redundant `{ provide: API_BASE_URL, useValue: DEFAULT_API_BASE_URL }` (and its comment and the unused `@core` import) from `app.config.ts`. `api.config.ts` is unchanged and still defines `API_BASE_URL` with `providedIn: 'root'` and `factory: () => DEFAULT_API_BASE_URL`, so the token keeps its default. Removed the test "is provided by the app config with the default mock API URL"; the factory-default test stays and still imports `API_BASE_URL` through the `@core` alias. Result: `ng build` no warnings; `ng test` 3/3 passed; Prettier `--check` OK; browser smoke check clean. Details in `phase-1-safety-report.md` ("After Step 4.0").
-- [x] **4.1 Library install (done 2026-12-08, on branch `feature/step-4-i18n`, staged, not committed).** `npm install --save-exact @ngx-translate/core@18.1.0 @ngx-translate/http-loader@18.1.0`, after checking the peer dependencies with `npm view`. No `--force`, no `--legacy-peer-deps`; stop on `ERESOLVE` or peer warnings. Result: peers satisfied (both need `@angular/core` / `@angular/common` >=18, core also `rxjs` >=7, http-loader `@ngx-translate/core` >=18.1.0; installed Angular 22.3.2, rxjs 7.8.2); exactly 2 packages added, exact versions 18.1.0 in `package.json`, `package-lock.json` +30 lines, no `ERESOLVE`, no peer warnings. `ng build` no warnings; `ng test` 3/3; `tsc --noEmit` OK for app and spec; no source file changed. Details in `phase-1-safety-report.md` ("After Step 4.1").
-- [x] **Loader (Step 4.2, done 2026-12-08, staged on `feature/step-4-i18n`, not committed).** `provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true })`, after verifying that the `failOnError` option exists in the installed `.d.ts`. `fallbackLang: 'en'`. Result: `failOnError?: boolean` confirmed in `@ngx-translate/http-loader` 18.1.0 `.d.ts`; registered in `app.config.ts` via `provideTranslateService({ loader, fallbackLang: 'en' })`. Nothing injects `TranslateService` yet, so no translation file is requested at runtime until the LanguageService step.
-- [x] **Keys (Step 4.2, done 2026-12-08, staged, not committed).** Nested and camelCase, with the namespaces `app.*`, `language.*`, `messages.*` (the 5 PDF strings verbatim; the Arabic translations were reviewed and approved by Ziad on 2026-12-08) and `proof.*`. Plus a Vitest key-parity test. Result: `public/i18n/en.json` and `ar.json`, 22 keys each, identical structure; `src/app/core/i18n/translation-files.spec.ts` checks key parity, non-empty string values, camelCase segments and the 4 namespaces, and the 5 verbatim strings. `ng test` 7/7. **Arabic reviewed and approved by Ziad on 2026-12-08.**
+- [x] **4.1 Library install (done 2026-12-08, on branch `feature/step-4-i18n`, committed as `12a7aa2`).** `npm install --save-exact @ngx-translate/core@18.1.0 @ngx-translate/http-loader@18.1.0`, after checking the peer dependencies with `npm view`. No `--force`, no `--legacy-peer-deps`; stop on `ERESOLVE` or peer warnings. Result: peers satisfied (both need `@angular/core` / `@angular/common` >=18, core also `rxjs` >=7, http-loader `@ngx-translate/core` >=18.1.0; installed Angular 22.3.2, rxjs 7.8.2); exactly 2 packages added, exact versions 18.1.0 in `package.json`, `package-lock.json` +30 lines, no `ERESOLVE`, no peer warnings. `ng build` no warnings; `ng test` 3/3; `tsc --noEmit` OK for app and spec; no source file changed. Details in `phase-1-safety-report.md` ("After Step 4.1").
+- [x] **Loader (Step 4.2, done 2026-12-08, on `feature/step-4-i18n`, committed as `c53844a`).** `provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true })`, after verifying that the `failOnError` option exists in the installed `.d.ts`. `fallbackLang: 'en'`. Result: `failOnError?: boolean` confirmed in `@ngx-translate/http-loader` 18.1.0 `.d.ts`; registered in `app.config.ts` via `provideTranslateService({ loader, fallbackLang: 'en' })`. Nothing injects `TranslateService` yet, so no translation file is requested at runtime until the LanguageService step.
+- [x] **Keys (Step 4.2, done 2026-12-08, committed as `c53844a`).** Nested and camelCase, with the namespaces `app.*`, `language.*`, `messages.*` (the 5 PDF strings verbatim; the Arabic translations were reviewed and approved by Ziad on 2026-12-08) and `proof.*`. Plus a Vitest key-parity test. Result: `public/i18n/en.json` and `ar.json`, 22 keys each, identical structure; `src/app/core/i18n/translation-files.spec.ts` checks key parity, non-empty string values, camelCase segments and the 4 namespaces, and the 5 verbatim strings. `ng test` 7/7. **Arabic reviewed and approved by Ziad on 2026-12-08.**
 - [x] **LanguageService: the single owner (Step 4.3, done 2026-12-08, committed as `dde44bc`).**
   - Signals for `lang` and `dir`; localStorage key `eap.lang`; invalid values fall back to `en`.
   - `init()` is registered via `provideAppInitializer` and returns a Promise that resolves only after `translate.use` completes (`firstValueFrom`) and `<html lang>` / `<html dir>` are applied, or after the fallback completes.
@@ -224,7 +224,7 @@ Ziad approved the Step 4 plan Revision 2 with conditions and authorized executin
   - Snackbar and dialog: open in `en`, `ar` and `en` again; check `dir` on whichever element the installed CDK actually sets it on, plus the computed `direction` of the dialog and snackbar. (Step 4.4: covered by unit tests in jsdom, `overlay-direction.spec.ts`; the browser part waits for the proof page. Done in Step 4.5 in the browser with headless Chrome.)
 - [ ] **No flash.** Playwright `addInitScript` with a `MutationObserver` recording `app-root` text states. Scenarios: (1) `ar` stored, `ar.json` delayed 2 s: `app-root` stays empty, the first text is Arabic, `dir=rtl`; (2) no raw keys ever; (3) `ar.json` returns 404: English after the fallback, `lang=en`. In all scenarios the first non-empty state is the final one.
 - [ ] **Font.** System fallback for Arabic; a screenshot plus the font name the browser used. Cairo / IBM Plex Sans Arabic are deferred to Phase 2.
-- [x] **Proof page (Step 4.5, done 2026-12-08, staged on `feature/step-4-i18n`, not committed).** `features/language-proof` on route `''`, temporary (replaced by Sign In in Phase 2). It has the switcher, the title, the 5 strings, the current `lang` and `dir`, a `margin-inline-start` box, and snackbar and dialog buttons.
+- [x] **Proof page (Step 4.5, done 2026-12-08, on `feature/step-4-i18n`, committed as `4d0fe13`).** `features/language-proof` on route `''`, temporary (replaced by Sign In in Phase 2). It has the switcher, the title, the 5 strings, the current `lang` and `dir`, a `margin-inline-start` box, and snackbar and dialog buttons.
   - Result: `src/app/features/language-proof/` (`language-proof.ts`, `.html`, `.scss`, `.spec.ts`), lazy route `''` in `app.routes.ts`. The switcher (outlined buttons with `aria-pressed`) calls only `LanguageService.setLanguage`; every visible string uses the `translate` pipe; the snackbar message comes from the ngx-translate `translate()` signal (no `TranslateService` injected; a pipe inside the click binding is not allowed by the Angular template parser); the dialog is an `ng-template` opened with `MatDialog`. Styles use logical properties only (`margin-inline-start`, `border-inline-start`). `ng test` 30/30. Browser (headless Chrome): switch en → ar → en on the page changes the title, the 5 strings, `<html lang/dir>`, the root `dir`, `eap.lang`, the inline-start margin side, and the overlay host `dir` and computed `direction` of the snackbar and dialog. **No flash** and **Font** are deferred (not trivial). Details in `phase-1-safety-report.md` ("After Step 4.5").
 - Out of scope for Step 4: Steps 5 and 6.
 
@@ -385,7 +385,7 @@ Why not supertest: `node:test` and `fetch` ship with Node 22, so no extra depend
   - `POST /login` responses (success and failure) never contain `password`.
   - `db.json` on disk contains no `users` key (file-content assertion).
 
-Script: `"test:mock-api": "node --test mock-api/"`.
+Script: `"test:mock-api": "node --test \"mock-api/**/*.test.mjs\""` (glob instead of the directory; see the Phase 1 close result).
 
 ---
 
@@ -421,7 +421,7 @@ Scope (same in master plan section 9 and here):
   - `good/`: templates and TS using translation keys, numbers, punctuation, brand names → **no findings**.
   - `bad/`: missing key in `ar.json`, empty value, hard-coded template text, hard-coded `placeholder`/`aria-label`, hard-coded snackbar string in TS, wrong verbatim string → **expected findings**.
 - `scripts/check-i18n/check-i18n.test.mjs` (`node --test`) asserts the checker reports exactly the expected findings for `bad/` and none for `good/`.
-- Script: `"test:scripts": "node --test scripts/"`.
+- Script: `"test:scripts": "node --test \"scripts/**/*.test.mjs\""`.
 
 ### 6.3 Vitest smoke test (addition c)
 - `src/app/core/i18n/language.service.spec.ts`:
@@ -444,8 +444,8 @@ Scope (same in master plan section 9 and here):
   "i18n:check": "node scripts/check-i18n.mjs",
   "lint": "ng lint",
   "test:ci": "ng test --watch=false",
-  "test:mock-api": "node --test mock-api/",
-  "test:scripts": "node --test scripts/",
+  "test:mock-api": "node --test \"mock-api/**/*.test.mjs\"",
+  "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
   "build:app": "ng build",
   "verify": "npm run i18n:check && npm run lint && npm run test:ci && npm run test:mock-api && npm run test:scripts && npm run build:app"
 }
@@ -456,10 +456,10 @@ Scope (same in master plan section 9 and here):
 
 ## 7. Full verification + diff review (no automatic commit)
 
-- [ ] `npm run verify` passes.
-- [ ] `ng serve` + `npm run mock-api`: no console errors.
-- [ ] Language proof page: all 6 checks in 4.4.
-- [ ] Mock API manual check with PowerShell `Invoke-RestMethod` for login, 401, 403, pagination, validation.
+- [x] `npm run verify` passes. (2026-12-08 23:18: i18n check 0 findings, lint clean, `ng test` 30/30, mock API tests 54/54, checker tests 7/7, production build initial 348.00 kB.)
+- [x] `ng serve` + `npm run mock-api`: no console errors. (`npm start` runs both through `concurrently`; headless Chrome: 0 page errors, 0 failed requests.)
+- [x] Language proof page: all 6 checks in 4.4. (`check-step45.cjs` re-run on 2026-12-08 after Steps 5-6: startup, en → ar → en with snackbar and dialog, persisted `ar`, invalid `fr`; all clean.)
+- [x] Mock API manual check with PowerShell `Invoke-RestMethod` for login, 401, 403, pagination, validation. (SOP1 and SOP2 login with 36-character tokens; wrong password 401; no token 401; SOP1 delete 403; page 3 = ids 11-15 of 25; invalid POST 400; `/users` 404.)
 - [ ] Bootstrap/Material CSS output inspected (2.3).
 - [ ] **Safety report "after" comparison** in `docs/plans/phase-1-safety-report.md`: generate the after manifest (SHA-256, excluding `.git`, `node_modules`, `.angular`, `dist`), diff it against `docs/plans/manifests/phase-1-before.sha256`, list added / modified / deleted files, and classify every file under `docs/` as **unchanged** or **intended edit** (with reason). Any unexpected change to `docs/` is reported to Ziad.
 - [ ] **Diff review by Ziad.** Commits follow the Git workflow in [ADR 0012](../decisions/0012-git-workflow.md) and master plan section 12 (updated 2026-12-08, after Ziad approved the Git Foundation recommendations).
@@ -475,6 +475,14 @@ Scope (same in master plan section 9 and here):
   - Anything found in this verification step (7) gets its own branch (e.g. `feature/step-7-verification-fixes`), never a direct commit on `main`. Branch names are proposals; each branch and merge needs Ziad's separate approval.
 - [ ] **No commit without Ziad's approval.**
 
+### Phase 1 close result (Steps 5-7, done 2026-12-08)
+Executed as one batched step (revised plan item 1), on branch `feature/step-4-i18n` after the 4.5 commit `4d0fe13`. Code written by cursor-agent: run 17 (`grok-4.7-high`, mock API server, `db.json`, `users.json`, README), run 18 (`--model auto`, `server.test.mjs`), run 19 (`--model auto`, i18n checker, fixtures, tests, CI). Runs 13, 14 (parallel) and 15 (retry) with `--output-format text` were killed by the hang guard after 10 minutes with no output and no file change; from run 17 on, `--output-format stream-json` shows tool activity. Run 19 ended with the service error "Agent Looping Detected" after it had written every file; the result was reviewed and tested in full.
+- **Libraries (declared before install):** `json-server` 0.17.4 (exact), `cors` ^2.8.6, `concurrently` ^10.1.0, and `ng add angular-eslint@22.8.0` (adds `angular-eslint` 22.8.0, `eslint` ^10.14.0 (10.16.0 installed), `typescript-eslint` 8.72.2, `@eslint/js` ^10.0.1, `eslint.config.js`, the `lint` target and `schematicCollections` in `angular.json`). `npm audit`: 0 vulnerabilities. No `--force`, no `--legacy-peer-deps`.
+- **Mock API (5.1-5.7):** as designed, plus these decisions: (1) the router gets an in-memory copy of `db.json`, so tests and demos never write the committed file (data resets on restart); (2) `createMockApiServer()` factory, listening only when run directly, port `MOCK_API_PORT` or 3000; (3) POST stores only the 4 fields with default stats, PUT keeps id and stats; (4) `_page` / `_limit` default to 1 / 5, max 50, invalid values 400 `INVALID_VALUE`; (5) malformed JSON 400, unexpected errors 500 with no stack. 54 tests cover every 5.7 bullet.
+- **Quality gate (6.1-6.5):** `scripts/check-i18n.mjs` runs five check modules (key parity, translation values, verbatim strings, templates with `parseTemplate`, TypeScript with the compiler API) plus allowlist validation; one finding format; exit 1 on any finding. Pipeline pattern (one module per check, shared finding shape, value equal to key counts as untranslated) taken as an idea from Makhzoon `inventory_frontend/scripts/ui-guard/` (read-only); its line-regex detection was not used. The bad fixture yields exactly 15 expected findings; the real repo 0. Allowlist: `SOP1`, `SOP2`, and `Language proof` limited to `src/app/app.routes.ts` (temporary proof page). 6.3 smoke test: the existing `language.service.spec.ts` covers it. CI: `.github/workflows/ci.yml` (checkout v7, setup-node v7, Node 22.23.5, `npm ci`, `npm run verify`).
+- **Deviation:** `node --test mock-api/` and `node --test scripts/` fail on Node 22.23.5 (the directory is loaded as a module), so the scripts use the quoted globs `node --test "mock-api/**/*.test.mjs"` and `"scripts/**/*.test.mjs"`.
+- **`.gitignore`:** Ziad approved (22:29) appending `.env`, `.env.*`, `!.env.example`. The mock API needs no env file.
+- **Manual fixes (listed):** the `*/` inside a test-file JSDoc glob closed the comment (rewritten); `prettier --write` on 3 files; the plan 6.5 npm scripts added to `package.json` by script.
 ## Done criteria for Phase 1
 - [ ] Node v22.23.5; `ng version` shows no engine warning.
 - [ ] Branch is `main`; no commits made without approval.

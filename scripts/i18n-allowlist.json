@@ -1,0 +1,18 @@
+{
+  "$comment": "Documented exceptions for the i18n checker. Prefer translation keys over new entries.",
+  "entries": [
+    {
+      "value": "SOP1",
+      "reason": "Role name from the PDF, shown as-is in both languages."
+    },
+    {
+      "value": "SOP2",
+      "reason": "Role name from the PDF, shown as-is in both languages."
+    },
+    {
+      "value": "Language proof",
+      "reason": "Temporary route title of the proof page, replaced by Sign In in Phase 2.",
+      "files": ["src/app/app.routes.ts"]
+    }
+  ]
+}

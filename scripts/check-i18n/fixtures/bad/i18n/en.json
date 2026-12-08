@@ -1,0 +1,21 @@
+{
+  "app": {
+    "title": "Employee Admin Portal"
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "Wrong username or password"
+    },
+    "employee": {
+      "added": "Employee has been added successfully.",
+      "updated": "Employee details have been updated successfully.",
+      "deleted": "Employee has been deleted successfully.",
+      "deleteConfirm": "Are you sure you want to delete this employee?"
+    }
+  },
+  "demo": {
+    "empty": "",
+    "count": 5,
+    "onlyEn": "Only in English"
+  }
+}

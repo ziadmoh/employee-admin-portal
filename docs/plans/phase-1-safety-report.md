@@ -538,7 +538,7 @@ Not changed: `src/`, `.gitignore`, `docs/plans/manifests/*` (no in-repo manifest
 ### Safety gate (after-step-4-1 vs before-step-4-1, scratch manifests)
 - Before: 66 files (before the install); after the install and before the docs edits: **modified 2** (`package.json`, `package-lock.json`), added 0, deleted 0, unexpected 0 (declared S41-01, S41-02).
 - Final gate (after all edits vs before-step-4-1): **modified 5** (`package.json`, `package-lock.json`, `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md`), **added 0**, **deleted 0**, **unexpected 0**, declared but unchanged 0 (S41-01 to S41-05). `src/`, `.gitignore` and `docs/plans/manifests/*` unchanged.
-- No commit of 4.1 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+- Step 4.1 was staged for Ziad's review and then committed as `12a7aa2` (`build(deps): add ngx-translate core and http-loader 18.1.0`) after his approval on 2026-12-08. No push, no merge.
 ## Intended changes — Step 4.2 (translation loader + key files), branch `feature/step-4-i18n`
 
 Declared before the cursor-agent run (2026-12-08). Step 4.1 is committed as `12a7aa2`. 4.2 = the Revision 2 bullets **Loader** and **Keys** (confirmed by Ziad).
@@ -570,7 +570,7 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 
 ### Safety gate (after-step-4-2 vs before-step-4-2, scratch manifests)
 - Before: 66 files. After: 69 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 3** (`public/i18n/en.json`, `public/i18n/ar.json`, `src/app/core/i18n/translation-files.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S42-01 to S42-07). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent run.
-- No commit of 4.2 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+- Step 4.2 was staged for Ziad's review and then committed as `c53844a` (`feat(i18n): configure ngx-translate HTTP loader and add en/ar translations`) after his approval on 2026-12-08. No push, no merge.
 
 ## Intended changes — Step 4.3 (LanguageService), branch `feature/step-4-i18n`
 
@@ -602,7 +602,7 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 
 ### Safety gate (after-step-4-3 vs before-step-4-3, scratch manifests)
 - Before: 69 files. After: 71 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 2** (`src/app/core/i18n/language.service.ts`, `src/app/core/i18n/language.service.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S43-01 to S43-06). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
-- No commit of 4.3 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+- Step 4.3 was staged for Ziad's review and then committed as `dde44bc` (`feat(i18n): add LanguageService with persisted language and startup initializer`) after his approval on 2026-12-08. No push, no merge.
 
 ## Intended changes — Step 4.4 (Direction), branch `feature/step-4-i18n`
 
@@ -673,28 +673,50 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 
 ### Safety gate (after-step-4-5 vs before-step-4-5, scratch manifests)
 - Before: 74 files. After: 78 files. **Modified 5** (`src/app/app.routes.ts`, 4 docs), **added 4** (the `language-proof` files), **deleted 0**. Unexpected 0, declared but unchanged 0 (S45-01 to S45-09). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
-- No commit of 4.5 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+- Step 4.5 was staged for Ziad's review and then committed as `4d0fe13` (`feat(i18n): add temporary language proof page with switcher and overlay demo`) after he approved the staged diff at 21:53 on 2026-12-08. No push, no merge.
 
+## Intended changes — Steps 5-7 (close Phase 1), branch `feature/step-4-i18n`
+
+Declared on 2026-12-08 before the work (gate before: `before-step-5-7.sha256`, 78 files, identical to the 4.5 after manifest). Allowed changes: S57-01 `package.json`, `package-lock.json` (declared libraries and the plan 6.5 scripts); S57-02 `angular.json` and new `eslint.config.js` (from `ng add angular-eslint`); S57-03 `.gitignore` (the `.env*` block approved by Ziad at 22:29); S57-04 new `mock-api/server.mjs`, `db.json`, `users.json`, `README.md`, `server.test.mjs`; S57-05 new `scripts/check-i18n.mjs`, `scripts/i18n-allowlist.json`, `scripts/check-i18n/**`; S57-06 new `.github/workflows/ci.yml`; S57-07 `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report; S57-08 new `docs/plans/manifests/phase-1-after.sha256` (named in the "After execution" table below).
+
+## After Steps 5-7 (2026-12-08): mock API, quality gate, verification
+
+| Item | Value |
+|---|---|
+| cursor-agent runs | 13 and 14 (`grok-4.7-high`, text output, parallel) and 15 (retry of 13): hang guard, killed after 10 minutes with no output and no file change, nothing written. 17 (`grok-4.7-high`, stream-json): server, data, README, exit 0. 18 (`auto`): `server.test.mjs`, exit 0. 19 (`auto`): checker, fixtures, tests, CI; ended with "Agent Looping Detected" (exit 1) after writing every file; temporary `scripts/_probe-*.mjs` files it created were deleted by the agent itself. Another agent's cursor-agent process (a different project) was left untouched. |
+| Libraries | `json-server` 0.17.4 (exact), `cors` ^2.8.6, `concurrently` ^10.1.0; `ng add angular-eslint@22.8.0`: `angular-eslint` 22.8.0, `eslint` ^10.14.0 (10.16.0), `typescript-eslint` 8.72.2, `@eslint/js` ^10.0.1. `npm audit` 0 vulnerabilities; `npm ls` clean. |
+| `npm run verify` | Green: `check-i18n: OK (0 findings)`, `All files pass linting.`, `ng test` 30/30 (6 files), mock API 54/54, checker 7/7, production build initial 348.00 kB. |
+| Other checks | `tsc --noEmit` app and spec OK; Prettier OK on every new or changed file (3 files formatted); `git diff --check` clean; encoding scan of 35 changed / new files: no BOM, no U+FFFD, no control characters, LF (the `.gitignore` working copy is CRLF like before; the index stores LF via `.gitattributes`). |
+| Runtime | `npm start` (API + app). `Invoke-RestMethod`: SOP1 / SOP2 login, wrong password 401, no token 401, SOP1 delete 403, page 3 = ids 11-15 of 25, invalid POST 400, `/users` 404. `check-step45.cjs`: 4 scenarios, 0 page errors, 0 failed requests, 0 bad statuses. A negative probe on a temporary copy of `src/app` (outside the repo) confirmed that hard-coded template text, a static `title` and snackbar strings are reported while `mat-icon` text and numbers are not. |
+| Deviations | (1) quoted test globs instead of `node --test <dir>`; (2) in-memory router data; (3) `Language proof` allowlisted for `app.routes.ts` only; (4) ADRs 0009 and 0010 left as Proposed. |
+
+### Safety gate (after-step-5-7 vs before-step-5-7, scratch manifests)
+- Before 78 files, after 106 (before the docs pass and the phase manifest). Modified: `.gitignore`, `angular.json`, `package.json`, `package-lock.json` and the 3 docs files; added: `eslint.config.js`, 5 `mock-api` files, 21 `scripts` files, `ci.yml`. Deleted 0. Unexpected 0. `docs/plans/manifests/*` existing files unchanged.
 ---
 ## After execution (to be filled in after Phase 1)
 
 | Item | Value |
 |---|---|
-| Branch | |
-| `git status` | |
-| Node / npm / `ng version` | |
+| Branch | `feature/step-4-i18n` (Phase 1 close committed there; merge into `main` per CHANGELOG 31) |
+| `git status` | Clean after the Phase 1 close commit (see the overnight report for the hash) |
+| Node / npm / `ng version` | Node 22.23.5, npm 10.9.9, Angular CLI 22.3.0, Angular 22.3.2 |
 | After manifest | `docs/plans/manifests/phase-1-after.sha256` |
-| Temp folder used for `ng new`? (if yes, confirm it was removed) | |
-| Bootstrap/Material CSS output inspection result | |
+| Temp folder used for `ng new`? (if yes, confirm it was removed) | See "After Step 2" above |
+| Bootstrap/Material CSS output inspection result | See "After Step 2 final verification" above (grid and utilities only, Material 22 theme) |
 
 ### Diff: added / modified / deleted
 | Change | Path | Notes |
 |---|---|---|
-| | | |
+| Added (79) | the Angular workspace, `src/`, `public/`, `mock-api/`, `scripts/`, `.github/`, configs, `docs/decisions/0012-git-workflow.md`, `docs/plans/02-git-baseline-staging-plan.md` | Phase 1 Steps 2-7 as recorded in the sections above |
+| Modified (8) | `docs/decisions/0003`, `0004`, `0005`, `docs/decisions/README.md`, `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report | Intended edits recorded in the CHANGELOG |
+| Deleted (0) | — | — |
 
 ### `docs/` check
 | Path | Status (unchanged / intended edit / intended addition / unexpected) | Reason |
 |---|---|---|
-| | | |
+| `docs/decisions/0001`, `0002`, `0006`-`0011` | unchanged | — |
+| `docs/decisions/0003`, `0004`, `0005`, `README.md` | intended edit | Ziad's reviews (statuses, Revision 3, ADR 0005 Accepted) |
+| `docs/decisions/0012-git-workflow.md`, `docs/plans/02-git-baseline-staging-plan.md` | intended addition | Git Foundation |
+| `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report | intended edit | Step records |
 
-Result: _(all docs/ files unchanged or intended — or list unexpected changes)_
+Result: all `docs/` files are unchanged or intended edits / additions; no unexpected change. Compared against `docs/plans/manifests/phase-1-before.sha256` (16 files) with the manifests folder excluded; after manifest `docs/plans/manifests/phase-1-after.sha256`.
