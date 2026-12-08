@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "Employee Admin Portal"
+  },
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "arabic": "Arabic"
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "Incorrect username or password"
+    },
+    "employee": {
+      "added": "Employee has been added successfully.",
+      "updated": "Employee details have been updated successfully.",
+      "deleted": "Employee has been deleted successfully.",
+      "deleteConfirm": "Are you sure you want to delete this employee?"
+    }
+  },
+  "demo": {
+    "heading": "Welcome",
+    "placeholder": "Search",
+    "ariaLabel": "Search employees",
+    "titleAttr": "Full name",
+    "snackbar": "Saved",
+    "dialogTitle": "Confirm",
+    "dialogBody": "Continue?",
+    "hint": "Optional hint",
+    "label": "Name"
+  }
+}

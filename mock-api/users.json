@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "sop1.user",
+      "password": "Sop1@123",
+      "role": "SOP1",
+      "name": "Sara Ali"
+    },
+    {
+      "id": "2",
+      "username": "sop2.user",
+      "password": "Sop2@123",
+      "role": "SOP2",
+      "name": "Omar Hassan"
+    }
+  ]
+}

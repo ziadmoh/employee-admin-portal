@@ -1,7 +1,11 @@
+import { Dir } from '@angular/cdk/bidi';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { API_BASE_URL } from '@core/config/api.config';
+import { LanguageService } from '@core/i18n/language.service';
 
 import { App } from './app';
 
@@ -9,8 +13,14 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideTranslateService()],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('lang');
+    document.documentElement.removeAttribute('dir');
   });
 
   it('should create the app', () => {
@@ -24,6 +34,29 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('binds the root container direction through the CDK Dir directive', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    const container = fixture.debugElement.query(By.directive(Dir));
+    expect(container).not.toBeNull();
+    if (container === null) {
+      return;
+    }
+
+    const native = container.nativeElement as HTMLElement;
+    const dir = container.injector.get(Dir);
+    expect(native.getAttribute('dir')).toBe('ltr');
+    expect(dir.value).toBe('ltr');
+    expect(native.querySelector('router-outlet')).not.toBeNull();
+
+    await TestBed.inject(LanguageService).setLanguage('ar');
+    await fixture.whenStable();
+
+    expect(native.getAttribute('dir')).toBe('rtl');
+    expect(dir.value).toBe('rtl');
   });
 });
 

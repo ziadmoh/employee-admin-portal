@@ -1,0 +1,13 @@
+{
+  "$comment": "Fixture allowlist for the good checker case.",
+  "entries": [
+    {
+      "value": "SOP1",
+      "reason": "Role name from the PDF, shown as-is in both languages."
+    },
+    {
+      "value": "SOP2",
+      "reason": "Role name from the PDF, shown as-is in both languages."
+    }
+  ]
+}

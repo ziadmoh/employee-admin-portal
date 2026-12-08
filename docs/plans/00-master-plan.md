@@ -320,7 +320,7 @@ Each phase = one cursor-agent prompt, then review by Ziad before any commit.
 | **6. Tests + README** | Guard test, one effect test, one reducer test, README (setup, commands, users, web component, decisions & trade-offs, AI usage), final review | Step 9 | impeccable `polish` pass |
 | **7. Bonus** | Debounced search with `debounceTime` + `distinctUntilChanged` + `switchMap`, `*appHasRole`, lazy routes + `@defer` | Bonus | |
 
-Suggested timing: Day 1 (Tue) phases 1–2, Day 2 (Wed) phases 3–4, Day 3 (Thu) phases 5–6, bonus if time remains; Friday buffer for review and submission. Ziad expects to finish earlier with cursor-agent; review time is the constraint.
+**Batching (approved by Ziad 2026-12-08 21:06, deadline Fri 2026-12-11):** the remaining Phase 1 work (Steps 5-7) is closed in ONE step, followed by one step per PDF screen / feature (Sign In, employee list, drawer sheet, employee cards, web component, bonus items) and a final review / polish + submission step. Details: `01-phase-1-foundation.md`, "Revised remaining-steps plan". Day 2 (Wed) phases 3–4, Day 3 (Thu) phases 5–6, bonus if time remains; Friday buffer for review and submission. Ziad expects to finish earlier with cursor-agent; review time is the constraint.
 
 ## 8. UI skills for cursor-agent
 
@@ -356,8 +356,8 @@ One command runs everything: `npm run verify`.
 | Script | Does |
 |---|---|
 | `npm run i18n:check` | `scripts/check-i18n.mjs` (parsing-based, [ADR 0009](../decisions/0009-i18n-checker-template-parser.md)): (1) key parity between `en.json` and `ar.json`; (2) missing/empty values; (3) templates (`*.html`): hard-coded visible text and hard-coded attributes `placeholder`, `aria-label`, `title`, `matTooltip` (`alt`) not bound to a translation, parsed with `@angular/compiler` `parseTemplate`; (4) TypeScript (`*.ts`): hard-coded UI strings at known UI call sites (snackbar, dialog, …) via the TypeScript compiler API; (5) exact match of the 5 verbatim strings in section 6; (6) small documented allowlist `scripts/i18n-allowlist.json` (numbers, punctuation, symbols, brand/role names). Checker tested with `good/` and `bad/` fixtures. Scope grows as screens appear in later phases. |
-| `npm run test:mock-api` | `node --test mock-api/`: API contract and security tests (401, 403, role from token, validation, pagination) ([ADR 0010](../decisions/0010-mock-api-testing-approach.md)) |
-| `npm run test:scripts` | `node --test scripts/`: i18n checker fixture tests |
+| `npm run test:mock-api` | `node --test "mock-api/**/*.test.mjs"` (a directory argument does not work on Node 22.23.5): API contract and security tests (401, 403, role from token, validation, pagination) ([ADR 0010](../decisions/0010-mock-api-testing-approach.md)) |
+| `npm run test:scripts` | `node --test "scripts/**/*.test.mjs"`: i18n checker fixture tests |
 | `npm run lint` | `ng lint` (angular-eslint) |
 | `npm run test:ci` | `ng test --watch=false` (Vitest, single run) |
 | `npm run build:app` | production build of the app |

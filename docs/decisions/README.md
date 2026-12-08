@@ -10,7 +10,7 @@ Status values: **Proposed** (waiting for Ziad's approval), **Accepted**, **Super
 | [0002](./0002-ngrx-feature-stores.md) | NgRx Store with feature stores (vs NgRx SignalStore / ComponentStore) | Proposed |
 | [0003](./0003-mock-api-json-server.md) | Mock API with json-server 0.17.4 as data layer + custom middleware | Accepted (2026-12-08) |
 | [0004](./0004-translation-library.md) | Runtime translations with ngx-translate 18 | Accepted (2026-12-08) |
-| [0005](./0005-rtl-approach.md) | RTL via `dir` attribute on `<html>` and CSS logical properties | Proposed |
+| [0005](./0005-rtl-approach.md) | RTL via `dir` attribute on `<html>` and CSS logical properties | Accepted (2026-12-08) |
 | [0006](./0006-angular-elements-separate-build.md) | `<employee-stats>` as an Angular Element in a separate build, with Shadow DOM | Proposed |
 | [0007](./0007-session-persistence-localstorage.md) | Session persistence in localStorage (vs cookies) | Proposed |
 | [0008](./0008-test-runner.md) | Unit tests with Vitest (Angular 22 default) | Accepted (2026-12-08) |

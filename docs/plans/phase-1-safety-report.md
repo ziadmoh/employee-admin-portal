@@ -505,26 +505,218 @@ Anything else is **not** planned to change; if it does, it is **unexpected** and
 - **Unexpected: 0. Declared but not changed: 0.** The 3 accidental `.js` files no longer exist, so the repository is back to the state expected at the end of Step 4.0.
 - `package.json` and `package-lock.json`: unchanged. No commit, no push.
 
+## Intended changes — Step 4.1 (library install), branch `feature/step-4-i18n`
+
+Declared before the install (2026-12-08). Scope: only the library install of Step 4 Revision 2, item 4.1. No source code is written in 4.1, so the cursor-agent CLI was not used.
+
+| ID | Path | Change |
+|---|---|---|
+| S41-01 | `package.json` | Add `@ngx-translate/core` 18.1.0 and `@ngx-translate/http-loader` 18.1.0 to `dependencies` (exact versions, `--save-exact`). |
+| S41-02 | `package-lock.json` | Lock entries for the 2 packages (npm-generated). |
+| S41-03 | `docs/plans/01-phase-1-foundation.md` | Tick 4.1 with its result. |
+| S41-04 | `docs/plans/CHANGELOG-requests.md` | Entries 22-25. |
+| S41-05 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `src/`, `.gitignore`, `docs/plans/manifests/*` (no in-repo manifest is added for 4.1 without approval; the gate manifests are kept in the scratch folder outside the repo), `angular.json`, tsconfig files. `node_modules` is ignored by Git and by the gate; it received exactly 2 new packages.
+
+## After Step 4.1 (2026-12-08): library install
+
+| Item | Value |
+|---|---|
+| Peer check (`npm view`) | `@ngx-translate/core@18.1.0`: peers `rxjs >=7`, `@angular/core >=18`, `@angular/common >=18`. `@ngx-translate/http-loader@18.1.0`: peers `@angular/core >=18`, `@angular/common >=18`, `@ngx-translate/core >=18.1.0`. Both are `latest`. |
+| Installed versions of the host | `@angular/core` 22.3.2, `@angular/common` 22.3.2, `rxjs` 7.8.2: all peers satisfied. |
+| Command | `npm install --save-exact @ngx-translate/core@18.1.0 @ngx-translate/http-loader@18.1.0` (no `--force`, no `--legacy-peer-deps`). |
+| Result | `added 2 packages`, 0 vulnerabilities, no `ERESOLVE`, no peer warnings. Installed: core 18.1.0, http-loader 18.1.0. `npm ls` shows one `rxjs@7.8.2` (deduped). |
+| npm warning | `npm warn cleanup` (EBUSY): npm could not remove a leftover optional-binary directory `node_modules/@angular/build/node_modules/@rolldown/binding-linux-ppc64-gnu` (a Linux binary that is not used on Windows). Not a peer or resolution problem; the install itself succeeded. |
+| `node_modules` | 265 to 267 top-level packages; the only additions are `@ngx-translate/core` and `@ngx-translate/http-loader`. |
+| `ng build` | exit 0, no warnings; initial total 271.41 kB (unchanged, the libraries are not imported yet). |
+| `ng test --watch=false` | 1 file, **3 tests passed**. |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check package.json` | OK. |
+| Browser check | Not run: no runtime code changed (the bundle is byte-for-byte the same size as before). |
+
+### Safety gate (after-step-4-1 vs before-step-4-1, scratch manifests)
+- Before: 66 files (before the install); after the install and before the docs edits: **modified 2** (`package.json`, `package-lock.json`), added 0, deleted 0, unexpected 0 (declared S41-01, S41-02).
+- Final gate (after all edits vs before-step-4-1): **modified 5** (`package.json`, `package-lock.json`, `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md`), **added 0**, **deleted 0**, **unexpected 0**, declared but unchanged 0 (S41-01 to S41-05). `src/`, `.gitignore` and `docs/plans/manifests/*` unchanged.
+- Step 4.1 was staged for Ziad's review and then committed as `12a7aa2` (`build(deps): add ngx-translate core and http-loader 18.1.0`) after his approval on 2026-12-08. No push, no merge.
+## Intended changes — Step 4.2 (translation loader + key files), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent run (2026-12-08). Step 4.1 is committed as `12a7aa2`. 4.2 = the Revision 2 bullets **Loader** and **Keys** (confirmed by Ziad).
+
+| ID | Path | Change |
+|---|---|---|
+| S42-01 | `src/app/app.config.ts` | Add `provideTranslateService` with `provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true })` and `fallbackLang: 'en'`. |
+| S42-02 | `public/i18n/en.json` | New: nested camelCase keys `app.*`, `language.*`, `messages.*`, `proof.*`. |
+| S42-03 | `public/i18n/ar.json` | New: same keys, Arabic draft. |
+| S42-04 | `src/app/core/i18n/translation-files.spec.ts` | New: key parity and key-format tests. |
+| S42-05 | `docs/plans/01-phase-1-foundation.md` | Tick Loader and Keys. |
+| S42-06 | `docs/plans/CHANGELOG-requests.md` | Entry 26. |
+| S42-07 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `src/app/core/i18n/.gitkeep`.
+
+## After Step 4.2 (2026-12-08): translation loader + key files
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode, one run; no re-prompt was needed. Two earlier runs with `claude-opus-5-5-max` stopped at once with "Monthly additional usage limit reached" and wrote nothing; Ziad then excluded Opus. |
+| API check | `@ngx-translate/http-loader` 18.1.0 `.d.ts`: `failOnError?: boolean`, `prefix?`, `suffix?`; `provideTranslateHttpLoader(...)` returns `Provider[]`. `@ngx-translate/core` 18.1.0: `provideTranslateService(config?: RootTranslateServiceConfig)`, `loader?: Provider \| (() => unknown)`, `fallbackLang?: Language`. |
+| Keys | 22 per file, identical structure; the 5 PDF strings verbatim under `messages.auth.invalidCredentials` and `messages.employee.{added,updated,deleted,deleteConfirm}`. Arabic is a draft for Ziad's review. |
+| `ng build` | exit 0, no warnings; initial total 297.29 kB (was 271.41 kB: ngx-translate is now part of the bundle). `dist/.../browser/i18n/` contains `en.json` and `ar.json`. |
+| `ng test --watch=false` | 2 files, **7 tests passed** (3 existing + 4 new). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (4 changed files) | OK. |
+| Browser check (`ng serve`, headless Chrome) | No page errors, no failed requests, no responses >= 400, only the usual Vite / dev-mode console messages. `/i18n/en.json` and `/i18n/ar.json` return 200 `application/json` when requested directly. The app itself does not request them yet (expected: nothing injects `TranslateService` until the LanguageService step). |
+
+### Safety gate (after-step-4-2 vs before-step-4-2, scratch manifests)
+- Before: 66 files. After: 69 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 3** (`public/i18n/en.json`, `public/i18n/ar.json`, `src/app/core/i18n/translation-files.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S42-01 to S42-07). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent run.
+- Step 4.2 was staged for Ziad's review and then committed as `c53844a` (`feat(i18n): configure ngx-translate HTTP loader and add en/ar translations`) after his approval on 2026-12-08. No push, no merge.
+
+## Intended changes — Step 4.3 (LanguageService), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.2 is committed as `c53844a`. 4.3 = the Revision 2 bullet **LanguageService: the single owner** plus the two LanguageService unit-test items of the **Tests** bullet (confirmed by Ziad).
+
+| ID | Path | Change |
+|---|---|---|
+| S43-01 | `src/app/core/i18n/language.service.ts` | New: `LanguageService` (signals `lang` / `dir`, `eap.lang`, `init()`, `setLanguage()`). |
+| S43-02 | `src/app/app.config.ts` | Add `provideAppInitializer(() => inject(LanguageService).init())`; update the loader comment. |
+| S43-03 | `src/app/core/i18n/language.service.spec.ts` | New: 8 unit tests with a fake `TranslateLoader`. |
+| S43-04 | `docs/plans/01-phase-1-foundation.md` | Tick the LanguageService bullet; note the two test items as done. |
+| S43-05 | `docs/plans/CHANGELOG-requests.md` | Entry 27. |
+| S43-06 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/index.html`, `src/app/core/i18n/.gitkeep`.
+
+## After Step 4.3 (2026-12-08): LanguageService
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode. Run 5 (one prompt, 3 files) hung: no output and no file change for about 23 minutes; only its process tree was killed; nothing was written and the gate was clean. Ziad then approved splitting into two prompts with a 10-minute hang guard. Run 6 (service + initializer) and run 7 (spec, given run 6's file) each finished on the first attempt, exit 0; the hang guard did not trigger; no re-prompt was needed; run 7 left the service file byte-identical. |
+| API check | `@ngx-translate/core` 18.1.0: `TranslateService.use(lang): Observable<...>` (shared load; on error it restores the previous `currentLang` and logs `console.warn`; a newer `use()` wins via `lastUseLanguage`), `currentLang: Signal<Language \| null>`, `provideTranslateLoader(...)`, `TranslateLoader.getTranslation(lang): Observable<TranslationObject>`. `fallbackLang: 'en'` loads `en.json` when `TranslateService` is created. |
+| Behaviour | `init()` resolves only after `use()` completes and `<html lang>` / `<html dir>` are set; a failed non-`en` language falls back to `en` with `console.error` and no storage write; if `en` also fails it still resolves with `lang=en dir=ltr` (then `TranslateService.currentLang()` stays `null`). A failed `setLanguage()` returns `false` and changes nothing. |
+| `ng build` | exit 0, no warnings; initial total 298.62 kB (was 297.29 kB). |
+| `ng test --watch=false` | 3 files, **15 tests passed** (7 existing + 8 new). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (3 changed source files) | OK. |
+| Browser check (`ng serve`, headless Chrome 150) | (1) Startup: `/i18n/en.json` 200, `<html lang="en" dir="ltr">`, storage empty. (2) `eap.lang=ar` + reload: `en.json` 200 (fallback) and `ar.json` 200, `<html lang="ar" dir="rtl">`. (3) `eap.lang=fr` + reload: `en.json` 200, `<html lang="en" dir="ltr">`, storage still `fr`. All three: no page errors, no failed requests, no responses >= 400, only the usual Vite / dev-mode console messages. |
+
+### Safety gate (after-step-4-3 vs before-step-4-3, scratch manifests)
+- Before: 69 files. After: 71 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 2** (`src/app/core/i18n/language.service.ts`, `src/app/core/i18n/language.service.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S43-01 to S43-06). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- Step 4.3 was staged for Ziad's review and then committed as `dde44bc` (`feat(i18n): add LanguageService with persisted language and startup initializer`) after his approval on 2026-12-08. No push, no merge.
+
+## Intended changes — Step 4.4 (Direction), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.3 is committed as `dde44bc`. 4.4 = the Revision 2 bullet **Direction** plus its Directionality test item under **Tests** and the snackbar / dialog overlay check.
+
+| ID | Path | Change |
+|---|---|---|
+| S44-01 | `src/app/core/i18n/app-directionality.ts` | New: `AppDirectionality` (root `Directionality` subclass) and `provideAppDirectionality()`. |
+| S44-02 | `src/app/core/i18n/app-directionality.spec.ts` | New: instance, initial value, `change`, lifecycle tests. |
+| S44-03 | `src/app/core/i18n/overlay-direction.spec.ts` | New: MatSnackBar / MatDialog en → ar → en, open-overlay limitation. |
+| S44-04 | `src/app/core/i18n/language.service.ts` | `apply()` also updates `AppDirectionality`. |
+| S44-05 | `src/app/core/i18n/language.service.spec.ts` | Provider + 2 Directionality tests. |
+| S44-06 | `src/app/app.config.ts` | Add `provideAppDirectionality()`. |
+| S44-07 | `src/app/app.ts`, `src/app/app.html` | Root container with the CDK `Dir` directive bound to `language.dir()`. |
+| S44-08 | `src/app/app.spec.ts` | `provideTranslateService()` + root `Dir` container test. |
+| S44-09 | `docs/decisions/0005-rtl-approach.md`, `docs/decisions/README.md` | Evidence, option A, status Accepted. |
+| S44-10 | `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md` | Tick, entry 28, this section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/index.html`, `src/app/app.scss`.
+
+## After Step 4.4 (2026-12-08): Direction
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode, two prompts with the source findings included. Run 8 (7 files), first attempt: only "Connection lost, reconnecting" messages, then no output and no file change for 10 minutes; only its process tree was killed, gate clean, then the one allowed retry finished with exit 0. Run 9 (2 spec files): exit 0 on the first attempt; it left the source files byte-identical. No re-prompt was needed; one manual fix (redundant `standalone: true` removed from a test component). |
+| Source check | Installed CDK / Material 22.3.2: overlays read the root `Directionality` (`_overlay-module-chunk.mjs` 2057, 2065, 2095-2097; CDK `dialog.mjs` 476, 519, 601-608; Material `snack-bar.mjs` 708, 727; Material `dialog.mjs` 424); `Directionality` keeps `ngOnDestroy` and `change` for subclasses (`_directionality-chunk.mjs` 17-62, `_bidi-module-chunk.d.ts` 9-22). Option A chosen; details in ADR 0005. |
+| `dir` location | The CDK writes `dir` on the overlay host (`_overlay-module-chunk.mjs` 936-937), the parent of `.cdk-overlay-pane` with class `cdk-global-overlay-wrapper`. |
+| `ng build` | exit 0, no warnings; initial total 304.02 kB (was 298.62 kB: CDK bidi plus the directive). |
+| `ng test --watch=false` | 5 files, **26 tests passed** (15 existing + 5 AppDirectionality + 1 App + 2 LanguageService + 3 overlay). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (9 changed source files) | OK. |
+| Browser check (`ng serve`, headless Chrome 150) | (1) Startup: `en.json` 200, `<html lang="en" dir="ltr">`, root container `dir="ltr"` (computed `ltr`). (2) `eap.lang=ar` + reload: `ar.json` 200, `<html lang="ar" dir="rtl">`, root container `dir="rtl"` (computed `rtl`). (3) `eap.lang=fr` + reload: `en` / `ltr`, root container `ltr`, storage still `fr`. No page errors, no failed requests, no responses >= 400. Overlays are verified only in unit tests: nothing in the UI opens them before the proof page. |
+
+### Safety gate (after-step-4-4 vs before-step-4-4, scratch manifests)
+- Before: 71 files. After: 74 files. **Modified 11** (6 source / test files, 5 docs), **added 3** (`app-directionality.ts`, `app-directionality.spec.ts`, `overlay-direction.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S44-01 to S44-10). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- Step 4.4 was staged for Ziad's review and then committed as `e8e9729` (`feat(i18n): sync root Directionality and CDK Dir with LanguageService for RTL overlays`) after Ziad approved the staged diff at 21:05 on 2026-12-08. No push, no merge.
+
+## Intended changes — Step 4.5 (proof page) + revised remaining-steps plan, branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.4 is committed as `e8e9729`. 4.5 = the Revision 2 bullet **Proof page** plus its proof page test and the browser snackbar / dialog en → ar → en check. Docs also carry the revised remaining-steps plan and the corrections of the 4.4 "staged" notes.
+
+| ID | Path | Change |
+|---|---|---|
+| S45-01 | `src/app/features/language-proof/language-proof.ts` | New: temporary proof page component. |
+| S45-02 | `src/app/features/language-proof/language-proof.html` | New: switcher, title, current lang / dir, 5 strings, inline-start box, snackbar and dialog buttons, dialog template. |
+| S45-03 | `src/app/features/language-proof/language-proof.scss` | New: logical properties only. |
+| S45-04 | `src/app/features/language-proof/language-proof.spec.ts` | New: 4 unit tests with the real JSON files. |
+| S45-05 | `src/app/app.routes.ts` | Lazy route `''` to the proof page. |
+| S45-06 | `docs/plans/01-phase-1-foundation.md` | Tick Proof page; revised remaining-steps plan; 4.4 note → committed `e8e9729`. |
+| S45-07 | `docs/plans/CHANGELOG-requests.md` | Entry 29; 4.4 note corrected in entry 28. |
+| S45-08 | `docs/plans/phase-1-safety-report.md` | This section; 4.4 note corrected. |
+| S45-09 | `docs/plans/00-master-plan.md` | Short batching note in section 7. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/styles.scss`, `src/index.html`, `src/app/core/**`.
+
+## After Step 4.5 (2026-12-08): proof page
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, print mode. Run 10 (`grok-4.7-xhigh`) and its one retry: empty log, no file change for 10 minutes each; only their process trees were killed, gate clean. Ziad then chose `grok-4.7-high`. Run 11 (`grok-4.7-high`, same prompt, 5 files): exit 0, about 9 minutes. Build failed afterwards: (1) `NG5002 Cannot have a pipe in an action expression` for `(click)="openSnackbar('proof.snackbarMessage' \| translate)"`, which the prompt itself had specified; (2) `ComponentFixture` imported from `@angular/core` instead of `@angular/core/testing`. Fix run 12 (`grok-4.7-high`, 3 files): the snackbar message now comes from the ngx-translate `translate()` signal (no `TranslateService` injected), import fixed; exit 0. One manual fix: `prettier --write` on `language-proof.html` (one button collapsed to a single line). |
+| `ng build` | exit 0, no warnings; initial total 348.00 kB + lazy `language-proof` chunk 143.19 kB (4.4: 304.02 kB initial; Material button, dialog and snackbar are now used). |
+| `ng test --watch=false` | 6 files, **30 tests passed** (26 existing + 4 proof page). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (5 changed source files) | OK after the manual format. |
+| `git diff --check` | clean. |
+| Browser check (`ng serve`, headless Chrome 150, `check-step45.cjs`) | (1) Startup: `en.json` 200, `<html lang="en" dir="ltr">`, root `dir=ltr`, title "Language proof", current en / ltr, 5 messages, inline-start box margin left 32 px. (2) Switcher en → ar → en: ar shows title "إثبات اللغة", `<html lang="ar" dir="rtl">`, root `dir=rtl`, `eap.lang=ar`, box margin right 32 px; snackbar overlay host `dir` and container computed `direction` = ltr / rtl / ltr; dialog overlay host `dir` and container computed `direction` = ltr / rtl / ltr; back to en restores ltr. (3) `eap.lang=ar` + reload: Arabic, rtl. (4) `eap.lang=fr` + reload: English, ltr, storage still `fr`. All: no page errors, no failed requests, no responses >= 400. |
+| Reference repos | Not used in Step 4.5. |
+
+### Safety gate (after-step-4-5 vs before-step-4-5, scratch manifests)
+- Before: 74 files. After: 78 files. **Modified 5** (`src/app/app.routes.ts`, 4 docs), **added 4** (the `language-proof` files), **deleted 0**. Unexpected 0, declared but unchanged 0 (S45-01 to S45-09). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- Step 4.5 was staged for Ziad's review and then committed as `4d0fe13` (`feat(i18n): add temporary language proof page with switcher and overlay demo`) after he approved the staged diff at 21:53 on 2026-12-08. No push, no merge.
+
+## Intended changes — Steps 5-7 (close Phase 1), branch `feature/step-4-i18n`
+
+Declared on 2026-12-08 before the work (gate before: `before-step-5-7.sha256`, 78 files, identical to the 4.5 after manifest). Allowed changes: S57-01 `package.json`, `package-lock.json` (declared libraries and the plan 6.5 scripts); S57-02 `angular.json` and new `eslint.config.js` (from `ng add angular-eslint`); S57-03 `.gitignore` (the `.env*` block approved by Ziad at 22:29); S57-04 new `mock-api/server.mjs`, `db.json`, `users.json`, `README.md`, `server.test.mjs`; S57-05 new `scripts/check-i18n.mjs`, `scripts/i18n-allowlist.json`, `scripts/check-i18n/**`; S57-06 new `.github/workflows/ci.yml`; S57-07 `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report; S57-08 new `docs/plans/manifests/phase-1-after.sha256` (named in the "After execution" table below).
+
+## After Steps 5-7 (2026-12-08): mock API, quality gate, verification
+
+| Item | Value |
+|---|---|
+| cursor-agent runs | 13 and 14 (`grok-4.7-high`, text output, parallel) and 15 (retry of 13): hang guard, killed after 10 minutes with no output and no file change, nothing written. 17 (`grok-4.7-high`, stream-json): server, data, README, exit 0. 18 (`auto`): `server.test.mjs`, exit 0. 19 (`auto`): checker, fixtures, tests, CI; ended with "Agent Looping Detected" (exit 1) after writing every file; temporary `scripts/_probe-*.mjs` files it created were deleted by the agent itself. Another agent's cursor-agent process (a different project) was left untouched. |
+| Libraries | `json-server` 0.17.4 (exact), `cors` ^2.8.6, `concurrently` ^10.1.0; `ng add angular-eslint@22.8.0`: `angular-eslint` 22.8.0, `eslint` ^10.14.0 (10.16.0), `typescript-eslint` 8.72.2, `@eslint/js` ^10.0.1. `npm audit` 0 vulnerabilities; `npm ls` clean. |
+| `npm run verify` | Green: `check-i18n: OK (0 findings)`, `All files pass linting.`, `ng test` 30/30 (6 files), mock API 54/54, checker 7/7, production build initial 348.00 kB. |
+| Other checks | `tsc --noEmit` app and spec OK; Prettier OK on every new or changed file (3 files formatted); `git diff --check` clean; encoding scan of 35 changed / new files: no BOM, no U+FFFD, no control characters, LF (the `.gitignore` working copy is CRLF like before; the index stores LF via `.gitattributes`). |
+| Runtime | `npm start` (API + app). `Invoke-RestMethod`: SOP1 / SOP2 login, wrong password 401, no token 401, SOP1 delete 403, page 3 = ids 11-15 of 25, invalid POST 400, `/users` 404. `check-step45.cjs`: 4 scenarios, 0 page errors, 0 failed requests, 0 bad statuses. A negative probe on a temporary copy of `src/app` (outside the repo) confirmed that hard-coded template text, a static `title` and snackbar strings are reported while `mat-icon` text and numbers are not. |
+| Deviations | (1) quoted test globs instead of `node --test <dir>`; (2) in-memory router data; (3) `Language proof` allowlisted for `app.routes.ts` only; (4) ADRs 0009 and 0010 left as Proposed. |
+
+### Safety gate (after-step-5-7 vs before-step-5-7, scratch manifests)
+- Before 78 files, after 106 (before the docs pass and the phase manifest). Modified: `.gitignore`, `angular.json`, `package.json`, `package-lock.json` and the 3 docs files; added: `eslint.config.js`, 5 `mock-api` files, 21 `scripts` files, `ci.yml`. Deleted 0. Unexpected 0. `docs/plans/manifests/*` existing files unchanged.
 ---
 ## After execution (to be filled in after Phase 1)
 
 | Item | Value |
 |---|---|
-| Branch | |
-| `git status` | |
-| Node / npm / `ng version` | |
+| Branch | `feature/step-4-i18n` (Phase 1 close committed there; merge into `main` per CHANGELOG 31) |
+| `git status` | Clean after the Phase 1 close commit (see the overnight report for the hash) |
+| Node / npm / `ng version` | Node 22.23.5, npm 10.9.9, Angular CLI 22.3.0, Angular 22.3.2 |
 | After manifest | `docs/plans/manifests/phase-1-after.sha256` |
-| Temp folder used for `ng new`? (if yes, confirm it was removed) | |
-| Bootstrap/Material CSS output inspection result | |
+| Temp folder used for `ng new`? (if yes, confirm it was removed) | See "After Step 2" above |
+| Bootstrap/Material CSS output inspection result | See "After Step 2 final verification" above (grid and utilities only, Material 22 theme) |
 
 ### Diff: added / modified / deleted
 | Change | Path | Notes |
 |---|---|---|
-| | | |
+| Added (79) | the Angular workspace, `src/`, `public/`, `mock-api/`, `scripts/`, `.github/`, configs, `docs/decisions/0012-git-workflow.md`, `docs/plans/02-git-baseline-staging-plan.md` | Phase 1 Steps 2-7 as recorded in the sections above |
+| Modified (8) | `docs/decisions/0003`, `0004`, `0005`, `docs/decisions/README.md`, `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report | Intended edits recorded in the CHANGELOG |
+| Deleted (0) | — | — |
 
 ### `docs/` check
 | Path | Status (unchanged / intended edit / intended addition / unexpected) | Reason |
 |---|---|---|
-| | | |
+| `docs/decisions/0001`, `0002`, `0006`-`0011` | unchanged | — |
+| `docs/decisions/0003`, `0004`, `0005`, `README.md` | intended edit | Ziad's reviews (statuses, Revision 3, ADR 0005 Accepted) |
+| `docs/decisions/0012-git-workflow.md`, `docs/plans/02-git-baseline-staging-plan.md` | intended addition | Git Foundation |
+| `docs/plans/00-master-plan.md`, `01-phase-1-foundation.md`, `CHANGELOG-requests.md`, this report | intended edit | Step records |
 
-Result: _(all docs/ files unchanged or intended — or list unexpected changes)_
+Result: all `docs/` files are unchanged or intended edits / additions; no unexpected change. Compared against `docs/plans/manifests/phase-1-before.sha256` (16 files) with the manifests folder excluded; after manifest `docs/plans/manifests/phase-1-after.sha256`.

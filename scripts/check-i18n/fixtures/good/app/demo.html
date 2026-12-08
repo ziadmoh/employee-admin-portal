@@ -1,0 +1,36 @@
+<section>
+  <h1>{{ 'demo.heading' | translate }}</h1>
+  <p>42</p>
+  <p>—</p>
+  <p>SOP1</p>
+  <p>SOP2</p>
+  <mat-icon>home</mat-icon>
+  <input
+    [placeholder]="'demo.placeholder' | translate"
+    [attr.aria-label]="'demo.ariaLabel' | translate"
+    [title]="'demo.titleAttr' | translate"
+  />
+  @if (showHint) {
+    <p>{{ 'demo.hint' | translate }}</p>
+  } @else {
+    <p>{{ 'demo.label' | translate }}</p>
+  }
+  @for (role of roles; track role) {
+    <span>{{ role }}</span>
+  } @empty {
+    <span>0</span>
+  }
+  @switch (tab) {
+    @case ('a') {
+      <span>{{ 'language.english' | translate }}</span>
+    }
+    @default {
+      <span>{{ 'language.arabic' | translate }}</span>
+    }
+  }
+  @defer {
+    <span>{{ 'app.title' | translate }}</span>
+  } @placeholder {
+    <span>...</span>
+  }
+</section>

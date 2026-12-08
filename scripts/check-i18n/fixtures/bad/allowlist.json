@@ -1,0 +1,12 @@
+{
+  "$comment": "Fixture allowlist that includes one invalid entry for tests.",
+  "entries": [
+    {
+      "value": "SOP1",
+      "reason": "Role name from the PDF, shown as-is in both languages."
+    },
+    {
+      "value": "Orphan"
+    }
+  ]
+}
