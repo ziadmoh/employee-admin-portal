@@ -505,6 +505,40 @@ Anything else is **not** planned to change; if it does, it is **unexpected** and
 - **Unexpected: 0. Declared but not changed: 0.** The 3 accidental `.js` files no longer exist, so the repository is back to the state expected at the end of Step 4.0.
 - `package.json` and `package-lock.json`: unchanged. No commit, no push.
 
+## Intended changes — Step 4.1 (library install), branch `feature/step-4-i18n`
+
+Declared before the install (2026-12-08). Scope: only the library install of Step 4 Revision 2, item 4.1. No source code is written in 4.1, so the cursor-agent CLI was not used.
+
+| ID | Path | Change |
+|---|---|---|
+| S41-01 | `package.json` | Add `@ngx-translate/core` 18.1.0 and `@ngx-translate/http-loader` 18.1.0 to `dependencies` (exact versions, `--save-exact`). |
+| S41-02 | `package-lock.json` | Lock entries for the 2 packages (npm-generated). |
+| S41-03 | `docs/plans/01-phase-1-foundation.md` | Tick 4.1 with its result. |
+| S41-04 | `docs/plans/CHANGELOG-requests.md` | Entries 22-25. |
+| S41-05 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `src/`, `.gitignore`, `docs/plans/manifests/*` (no in-repo manifest is added for 4.1 without approval; the gate manifests are kept in the scratch folder outside the repo), `angular.json`, tsconfig files. `node_modules` is ignored by Git and by the gate; it received exactly 2 new packages.
+
+## After Step 4.1 (2026-12-08): library install
+
+| Item | Value |
+|---|---|
+| Peer check (`npm view`) | `@ngx-translate/core@18.1.0`: peers `rxjs >=7`, `@angular/core >=18`, `@angular/common >=18`. `@ngx-translate/http-loader@18.1.0`: peers `@angular/core >=18`, `@angular/common >=18`, `@ngx-translate/core >=18.1.0`. Both are `latest`. |
+| Installed versions of the host | `@angular/core` 22.3.2, `@angular/common` 22.3.2, `rxjs` 7.8.2: all peers satisfied. |
+| Command | `npm install --save-exact @ngx-translate/core@18.1.0 @ngx-translate/http-loader@18.1.0` (no `--force`, no `--legacy-peer-deps`). |
+| Result | `added 2 packages`, 0 vulnerabilities, no `ERESOLVE`, no peer warnings. Installed: core 18.1.0, http-loader 18.1.0. `npm ls` shows one `rxjs@7.8.2` (deduped). |
+| npm warning | `npm warn cleanup` (EBUSY): npm could not remove a leftover optional-binary directory `node_modules/@angular/build/node_modules/@rolldown/binding-linux-ppc64-gnu` (a Linux binary that is not used on Windows). Not a peer or resolution problem; the install itself succeeded. |
+| `node_modules` | 265 to 267 top-level packages; the only additions are `@ngx-translate/core` and `@ngx-translate/http-loader`. |
+| `ng build` | exit 0, no warnings; initial total 271.41 kB (unchanged, the libraries are not imported yet). |
+| `ng test --watch=false` | 1 file, **3 tests passed**. |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check package.json` | OK. |
+| Browser check | Not run: no runtime code changed (the bundle is byte-for-byte the same size as before). |
+
+### Safety gate (after-step-4-1 vs before-step-4-1, scratch manifests)
+- Before: 66 files (before the install); after the install and before the docs edits: **modified 2** (`package.json`, `package-lock.json`), added 0, deleted 0, unexpected 0 (declared S41-01, S41-02).
+- Final gate (after all edits vs before-step-4-1): **modified 5** (`package.json`, `package-lock.json`, `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md`), **added 0**, **deleted 0**, **unexpected 0**, declared but unchanged 0 (S41-01 to S41-05). `src/`, `.gitignore` and `docs/plans/manifests/*` unchanged.
+- No commit of 4.1 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
 ---
 ## After execution (to be filled in after Phase 1)
 
