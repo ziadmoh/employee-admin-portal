@@ -9,6 +9,7 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
+import { provideAppDirectionality } from '@core/i18n/app-directionality';
 import { LanguageService } from '@core/i18n/language.service';
 
 import { routes } from './app.routes';
@@ -24,6 +25,8 @@ export const appConfig: ApplicationConfig = {
       loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true }),
       fallbackLang: 'en',
     }),
+    // Root Directionality for overlays (dialog, snackbar); updated by LanguageService.
+    provideAppDirectionality(),
     // Waits for the first translation file before the first render.
     provideAppInitializer(() => inject(LanguageService).init()),
   ],

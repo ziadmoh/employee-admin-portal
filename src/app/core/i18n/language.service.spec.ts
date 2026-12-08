@@ -1,3 +1,4 @@
+import { Directionality, type Direction } from '@angular/cdk/bidi';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '@ngx-translate/core';
 import { of, Subject, throwError, type Observable } from 'rxjs';
 
+import { provideAppDirectionality } from './app-directionality';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from './language.service';
 
 class FakeTranslateLoader implements TranslateLoader {
@@ -43,6 +45,7 @@ describe('LanguageService', () => {
           loader: provideTranslateLoader(() => loader),
           fallbackLang: 'en',
         }),
+        provideAppDirectionality(),
       ],
     });
   });
@@ -196,6 +199,44 @@ describe('LanguageService', () => {
     expect(document.documentElement.getAttribute('lang')).toBe('en');
     expect(document.documentElement.getAttribute('dir')).toBe('ltr');
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull();
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('keeps the root Directionality in sync with init() and setLanguage()', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ar');
+    const language = TestBed.inject(LanguageService);
+    const directionality = TestBed.inject(Directionality);
+    const emitted: Direction[] = [];
+    directionality.change.subscribe((dir) => emitted.push(dir));
+
+    await language.init();
+
+    expect(directionality.value).toBe('rtl');
+
+    await language.setLanguage('en');
+
+    expect(directionality.value).toBe('ltr');
+    expect(emitted).toEqual(['rtl', 'ltr']);
+  });
+
+  it('does not change Directionality when setLanguage fails', async () => {
+    const errorSpy = silenceConsole();
+    const language = TestBed.inject(LanguageService);
+    const directionality = TestBed.inject(Directionality);
+
+    await language.init();
+
+    expect(directionality.value).toBe('ltr');
+
+    const emitted: Direction[] = [];
+    directionality.change.subscribe((dir) => emitted.push(dir));
+    loader.fail('ar');
+
+    const applied = await language.setLanguage('ar');
+
+    expect(applied).toBe(false);
+    expect(directionality.value).toBe('ltr');
+    expect(emitted).toEqual([]);
     expect(errorSpy).toHaveBeenCalled();
   });
 });

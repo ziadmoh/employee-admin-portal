@@ -2,6 +2,8 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
+import { AppDirectionality } from './app-directionality';
+
 export type AppLanguage = 'en' | 'ar';
 export type TextDirection = 'ltr' | 'rtl';
 
@@ -20,6 +22,7 @@ export function isAppLanguage(value: unknown): value is AppLanguage {
 export class LanguageService {
   private readonly translate = inject(TranslateService);
   private readonly document = inject(DOCUMENT);
+  private readonly directionality = inject(AppDirectionality);
 
   private readonly langState = signal<AppLanguage>(DEFAULT_LANGUAGE);
   private requestId = 0;
@@ -86,6 +89,7 @@ export class LanguageService {
     const root = this.document.documentElement;
     root.setAttribute('lang', lang);
     root.setAttribute('dir', this.dir());
+    this.directionality.setDirection(this.dir());
   }
 
   private readStoredLanguage(): string | null {

@@ -603,6 +603,42 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 ### Safety gate (after-step-4-3 vs before-step-4-3, scratch manifests)
 - Before: 69 files. After: 71 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 2** (`src/app/core/i18n/language.service.ts`, `src/app/core/i18n/language.service.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S43-01 to S43-06). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
 - No commit of 4.3 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+
+## Intended changes — Step 4.4 (Direction), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.3 is committed as `dde44bc`. 4.4 = the Revision 2 bullet **Direction** plus its Directionality test item under **Tests** and the snackbar / dialog overlay check.
+
+| ID | Path | Change |
+|---|---|---|
+| S44-01 | `src/app/core/i18n/app-directionality.ts` | New: `AppDirectionality` (root `Directionality` subclass) and `provideAppDirectionality()`. |
+| S44-02 | `src/app/core/i18n/app-directionality.spec.ts` | New: instance, initial value, `change`, lifecycle tests. |
+| S44-03 | `src/app/core/i18n/overlay-direction.spec.ts` | New: MatSnackBar / MatDialog en → ar → en, open-overlay limitation. |
+| S44-04 | `src/app/core/i18n/language.service.ts` | `apply()` also updates `AppDirectionality`. |
+| S44-05 | `src/app/core/i18n/language.service.spec.ts` | Provider + 2 Directionality tests. |
+| S44-06 | `src/app/app.config.ts` | Add `provideAppDirectionality()`. |
+| S44-07 | `src/app/app.ts`, `src/app/app.html` | Root container with the CDK `Dir` directive bound to `language.dir()`. |
+| S44-08 | `src/app/app.spec.ts` | `provideTranslateService()` + root `Dir` container test. |
+| S44-09 | `docs/decisions/0005-rtl-approach.md`, `docs/decisions/README.md` | Evidence, option A, status Accepted. |
+| S44-10 | `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md` | Tick, entry 28, this section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/index.html`, `src/app/app.scss`.
+
+## After Step 4.4 (2026-12-08): Direction
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode, two prompts with the source findings included. Run 8 (7 files), first attempt: only "Connection lost, reconnecting" messages, then no output and no file change for 10 minutes; only its process tree was killed, gate clean, then the one allowed retry finished with exit 0. Run 9 (2 spec files): exit 0 on the first attempt; it left the source files byte-identical. No re-prompt was needed; one manual fix (redundant `standalone: true` removed from a test component). |
+| Source check | Installed CDK / Material 22.3.2: overlays read the root `Directionality` (`_overlay-module-chunk.mjs` 2057, 2065, 2095-2097; CDK `dialog.mjs` 476, 519, 601-608; Material `snack-bar.mjs` 708, 727; Material `dialog.mjs` 424); `Directionality` keeps `ngOnDestroy` and `change` for subclasses (`_directionality-chunk.mjs` 17-62, `_bidi-module-chunk.d.ts` 9-22). Option A chosen; details in ADR 0005. |
+| `dir` location | The CDK writes `dir` on the overlay host (`_overlay-module-chunk.mjs` 936-937), the parent of `.cdk-overlay-pane` with class `cdk-global-overlay-wrapper`. |
+| `ng build` | exit 0, no warnings; initial total 304.02 kB (was 298.62 kB: CDK bidi plus the directive). |
+| `ng test --watch=false` | 5 files, **26 tests passed** (15 existing + 5 AppDirectionality + 1 App + 2 LanguageService + 3 overlay). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (9 changed source files) | OK. |
+| Browser check (`ng serve`, headless Chrome 150) | (1) Startup: `en.json` 200, `<html lang="en" dir="ltr">`, root container `dir="ltr"` (computed `ltr`). (2) `eap.lang=ar` + reload: `ar.json` 200, `<html lang="ar" dir="rtl">`, root container `dir="rtl"` (computed `rtl`). (3) `eap.lang=fr` + reload: `en` / `ltr`, root container `ltr`, storage still `fr`. No page errors, no failed requests, no responses >= 400. Overlays are verified only in unit tests: nothing in the UI opens them before the proof page. |
+
+### Safety gate (after-step-4-4 vs before-step-4-4, scratch manifests)
+- Before: 71 files. After: 74 files. **Modified 11** (6 source / test files, 5 docs), **added 3** (`app-directionality.ts`, `app-directionality.spec.ts`, `overlay-direction.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S44-01 to S44-10). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- No commit of 4.4 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
 ---
 ## After execution (to be filled in after Phase 1)
 
