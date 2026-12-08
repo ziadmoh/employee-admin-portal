@@ -539,6 +539,38 @@ Not changed: `src/`, `.gitignore`, `docs/plans/manifests/*` (no in-repo manifest
 - Before: 66 files (before the install); after the install and before the docs edits: **modified 2** (`package.json`, `package-lock.json`), added 0, deleted 0, unexpected 0 (declared S41-01, S41-02).
 - Final gate (after all edits vs before-step-4-1): **modified 5** (`package.json`, `package-lock.json`, `docs/plans/01-phase-1-foundation.md`, `docs/plans/CHANGELOG-requests.md`, `docs/plans/phase-1-safety-report.md`), **added 0**, **deleted 0**, **unexpected 0**, declared but unchanged 0 (S41-01 to S41-05). `src/`, `.gitignore` and `docs/plans/manifests/*` unchanged.
 - No commit of 4.1 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+## Intended changes — Step 4.2 (translation loader + key files), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent run (2026-12-08). Step 4.1 is committed as `12a7aa2`. 4.2 = the Revision 2 bullets **Loader** and **Keys** (confirmed by Ziad).
+
+| ID | Path | Change |
+|---|---|---|
+| S42-01 | `src/app/app.config.ts` | Add `provideTranslateService` with `provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true })` and `fallbackLang: 'en'`. |
+| S42-02 | `public/i18n/en.json` | New: nested camelCase keys `app.*`, `language.*`, `messages.*`, `proof.*`. |
+| S42-03 | `public/i18n/ar.json` | New: same keys, Arabic draft. |
+| S42-04 | `src/app/core/i18n/translation-files.spec.ts` | New: key parity and key-format tests. |
+| S42-05 | `docs/plans/01-phase-1-foundation.md` | Tick Loader and Keys. |
+| S42-06 | `docs/plans/CHANGELOG-requests.md` | Entry 26. |
+| S42-07 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `src/app/core/i18n/.gitkeep`.
+
+## After Step 4.2 (2026-12-08): translation loader + key files
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode, one run; no re-prompt was needed. Two earlier runs with `claude-opus-5-5-max` stopped at once with "Monthly additional usage limit reached" and wrote nothing; Ziad then excluded Opus. |
+| API check | `@ngx-translate/http-loader` 18.1.0 `.d.ts`: `failOnError?: boolean`, `prefix?`, `suffix?`; `provideTranslateHttpLoader(...)` returns `Provider[]`. `@ngx-translate/core` 18.1.0: `provideTranslateService(config?: RootTranslateServiceConfig)`, `loader?: Provider \| (() => unknown)`, `fallbackLang?: Language`. |
+| Keys | 22 per file, identical structure; the 5 PDF strings verbatim under `messages.auth.invalidCredentials` and `messages.employee.{added,updated,deleted,deleteConfirm}`. Arabic is a draft for Ziad's review. |
+| `ng build` | exit 0, no warnings; initial total 297.29 kB (was 271.41 kB: ngx-translate is now part of the bundle). `dist/.../browser/i18n/` contains `en.json` and `ar.json`. |
+| `ng test --watch=false` | 2 files, **7 tests passed** (3 existing + 4 new). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (4 changed files) | OK. |
+| Browser check (`ng serve`, headless Chrome) | No page errors, no failed requests, no responses >= 400, only the usual Vite / dev-mode console messages. `/i18n/en.json` and `/i18n/ar.json` return 200 `application/json` when requested directly. The app itself does not request them yet (expected: nothing injects `TranslateService` until the LanguageService step). |
+
+### Safety gate (after-step-4-2 vs before-step-4-2, scratch manifests)
+- Before: 66 files. After: 69 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 3** (`public/i18n/en.json`, `public/i18n/ar.json`, `src/app/core/i18n/translation-files.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S42-01 to S42-07). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent run.
+- No commit of 4.2 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
 ---
 ## After execution (to be filled in after Phase 1)
 

@@ -1,0 +1,36 @@
+{
+  "app": {
+    "title": "Employee Admin Portal"
+  },
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "arabic": "Arabic",
+    "switchToEnglish": "Switch to English",
+    "switchToArabic": "Switch to Arabic"
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "Incorrect username or password"
+    },
+    "employee": {
+      "added": "Employee has been added successfully.",
+      "updated": "Employee details have been updated successfully.",
+      "deleted": "Employee has been deleted successfully.",
+      "deleteConfirm": "Are you sure you want to delete this employee?"
+    }
+  },
+  "proof": {
+    "title": "Language proof",
+    "description": "Temporary page that proves translation loading, language persistence and text direction.",
+    "currentLanguage": "Current language",
+    "currentDirection": "Current direction",
+    "inlineStartBox": "This box uses margin-inline-start.",
+    "openSnackbar": "Open snackbar",
+    "snackbarMessage": "This snackbar follows the current direction.",
+    "openDialog": "Open dialog",
+    "dialogTitle": "Direction check",
+    "dialogBody": "This dialog follows the current direction.",
+    "close": "Close"
+  }
+}

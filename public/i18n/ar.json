@@ -1,0 +1,36 @@
+{
+  "app": {
+    "title": "بوابة إدارة الموظفين"
+  },
+  "language": {
+    "label": "اللغة",
+    "english": "الإنجليزية",
+    "arabic": "العربية",
+    "switchToEnglish": "التبديل إلى الإنجليزية",
+    "switchToArabic": "التبديل إلى العربية"
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة"
+    },
+    "employee": {
+      "added": "تمت إضافة الموظف بنجاح.",
+      "updated": "تم تحديث بيانات الموظف بنجاح.",
+      "deleted": "تم حذف الموظف بنجاح.",
+      "deleteConfirm": "هل أنت متأكد من أنك تريد حذف هذا الموظف؟"
+    }
+  },
+  "proof": {
+    "title": "إثبات اللغة",
+    "description": "صفحة مؤقتة تثبت تحميل الترجمة والاحتفاظ باللغة واتجاه النص.",
+    "currentLanguage": "اللغة الحالية",
+    "currentDirection": "الاتجاه الحالي",
+    "inlineStartBox": "هذا المربع يستخدم margin-inline-start.",
+    "openSnackbar": "فتح شريط الإشعار",
+    "snackbarMessage": "شريط الإشعار هذا يتبع الاتجاه الحالي.",
+    "openDialog": "فتح مربع الحوار",
+    "dialogTitle": "التحقق من الاتجاه",
+    "dialogBody": "مربع الحوار هذا يتبع الاتجاه الحالي.",
+    "close": "إغلاق"
+  }
+}
