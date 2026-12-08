@@ -1,0 +1,112 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  min-block-size: 100%;
+}
+
+.sign-in {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: 4rem 1rem 2.5rem;
+  background: var(--eap-page-bg, #f5f5f5);
+}
+
+.sign-in__language {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+}
+
+.sign-in__card {
+  inline-size: min(100%, 360px);
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.sign-in__header {
+  display: grid;
+  place-items: center;
+  padding: 1.6rem 1.25rem;
+  background: var(--eap-accent, #57b846);
+}
+
+.sign-in__title {
+  margin: 0;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sign-in__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem 2rem 2.5rem;
+}
+
+.sign-in__alert {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  background: #fdecea;
+  color: #c62828;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sign-in__field {
+  inline-size: 100%;
+
+  @include mat.form-field-overrides(
+    (
+      filled-container-color: #ebebeb,
+      filled-container-shape: 999px,
+      filled-active-indicator-color: transparent,
+      filled-focus-active-indicator-color: transparent,
+      filled-hover-active-indicator-color: transparent,
+      filled-disabled-active-indicator-color: transparent,
+      filled-error-active-indicator-color: transparent,
+      filled-error-focus-active-indicator-color: transparent,
+      filled-error-hover-active-indicator-color: transparent,
+      filled-label-text-color: #333,
+      filled-focus-label-text-color: #333,
+      filled-hover-label-text-color: #333,
+      filled-input-text-color: #222,
+      filled-caret-color: var(--eap-accent, #57b846),
+      container-text-weight: 700,
+      filled-label-text-weight: 700,
+    )
+  );
+}
+
+.sign-in__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin-block-start: 0.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--eap-accent, #57b846),
+      filled-label-text-color: #fff,
+      filled-container-shape: 999px,
+      filled-state-layer-color: #fff,
+    )
+  );
+}
+
+.sign-in__spinner {
+  --mdc-circular-progress-active-indicator-color: #fff;
+}

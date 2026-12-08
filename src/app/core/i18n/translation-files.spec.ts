@@ -3,7 +3,17 @@ import en from '../../../../public/i18n/en.json';
 
 const CAMEL_CASE_SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 
-const NAMESPACES = ['app', 'language', 'messages', 'proof'];
+const NAMESPACES = [
+  'app',
+  'auth',
+  'employees',
+  'errors',
+  'language',
+  'layout',
+  'messages',
+  'titles',
+  'validation',
+];
 
 interface TranslationLeaf {
   readonly path: string;

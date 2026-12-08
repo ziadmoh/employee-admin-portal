@@ -1,11 +1,15 @@
 import { Dir } from '@angular/cdk/bidi';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 
 import { API_BASE_URL } from '@core/config/api.config';
+import { provideAppDirectionality } from '@core/i18n/app-directionality';
 import { LanguageService } from '@core/i18n/language.service';
+import { selectIsAuthenticated } from '@features/auth/data-access/store';
 
 import { App } from './app';
 
@@ -13,7 +17,15 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideTranslateService()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideTranslateService(),
+        provideAppDirectionality(),
+        provideMockStore({
+          selectors: [{ selector: selectIsAuthenticated, value: false }],
+        }),
+      ],
     }).compileComponents();
   });
 

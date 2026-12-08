@@ -8,11 +8,6 @@
     {
       "value": "SOP2",
       "reason": "Role name from the PDF, shown as-is in both languages."
-    },
-    {
-      "value": "Language proof",
-      "reason": "Temporary route title of the proof page, replaced by Sign In in Phase 2.",
-      "files": ["src/app/app.routes.ts"]
     }
   ]
 }
