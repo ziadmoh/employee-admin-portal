@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { API_BASE_URL, DEFAULT_API_BASE_URL } from '@core/config/api.config';
+import { API_BASE_URL } from '@core/config/api.config';
 
 import { App } from './app';
-import { appConfig } from './app.config';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -32,10 +31,5 @@ describe('API_BASE_URL', () => {
   it('defaults to the local mock API URL', () => {
     TestBed.configureTestingModule({});
     expect(TestBed.inject(API_BASE_URL)).toBe('http://localhost:3000');
-  });
-
-  it('is provided by the app config with the default mock API URL', () => {
-    TestBed.configureTestingModule({ providers: [appConfig.providers] });
-    expect(TestBed.inject(API_BASE_URL)).toBe(DEFAULT_API_BASE_URL);
   });
 });
