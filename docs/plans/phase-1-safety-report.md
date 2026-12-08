@@ -571,6 +571,38 @@ Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files
 ### Safety gate (after-step-4-2 vs before-step-4-2, scratch manifests)
 - Before: 66 files. After: 69 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 3** (`public/i18n/en.json`, `public/i18n/ar.json`, `src/app/core/i18n/translation-files.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S42-01 to S42-07). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent run.
 - No commit of 4.2 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
+
+## Intended changes — Step 4.3 (LanguageService), branch `feature/step-4-i18n`
+
+Declared before the cursor-agent runs (2026-12-08). Step 4.2 is committed as `c53844a`. 4.3 = the Revision 2 bullet **LanguageService: the single owner** plus the two LanguageService unit-test items of the **Tests** bullet (confirmed by Ziad).
+
+| ID | Path | Change |
+|---|---|---|
+| S43-01 | `src/app/core/i18n/language.service.ts` | New: `LanguageService` (signals `lang` / `dir`, `eap.lang`, `init()`, `setLanguage()`). |
+| S43-02 | `src/app/app.config.ts` | Add `provideAppInitializer(() => inject(LanguageService).init())`; update the loader comment. |
+| S43-03 | `src/app/core/i18n/language.service.spec.ts` | New: 8 unit tests with a fake `TranslateLoader`. |
+| S43-04 | `docs/plans/01-phase-1-foundation.md` | Tick the LanguageService bullet; note the two test items as done. |
+| S43-05 | `docs/plans/CHANGELOG-requests.md` | Entry 27. |
+| S43-06 | `docs/plans/phase-1-safety-report.md` | This section. |
+
+Not changed: `package.json`, `package-lock.json`, `angular.json`, tsconfig files, `.gitignore`, `docs/plans/manifests/*`, `public/i18n/*`, `src/index.html`, `src/app/core/i18n/.gitkeep`.
+
+## After Step 4.3 (2026-12-08): LanguageService
+
+| Item | Value |
+|---|---|
+| Code author | cursor-agent CLI 2026.12.04-3564be9, `--model grok-4.7-xhigh`, print mode. Run 5 (one prompt, 3 files) hung: no output and no file change for about 23 minutes; only its process tree was killed; nothing was written and the gate was clean. Ziad then approved splitting into two prompts with a 10-minute hang guard. Run 6 (service + initializer) and run 7 (spec, given run 6's file) each finished on the first attempt, exit 0; the hang guard did not trigger; no re-prompt was needed; run 7 left the service file byte-identical. |
+| API check | `@ngx-translate/core` 18.1.0: `TranslateService.use(lang): Observable<...>` (shared load; on error it restores the previous `currentLang` and logs `console.warn`; a newer `use()` wins via `lastUseLanguage`), `currentLang: Signal<Language \| null>`, `provideTranslateLoader(...)`, `TranslateLoader.getTranslation(lang): Observable<TranslationObject>`. `fallbackLang: 'en'` loads `en.json` when `TranslateService` is created. |
+| Behaviour | `init()` resolves only after `use()` completes and `<html lang>` / `<html dir>` are set; a failed non-`en` language falls back to `en` with `console.error` and no storage write; if `en` also fails it still resolves with `lang=en dir=ltr` (then `TranslateService.currentLang()` stays `null`). A failed `setLanguage()` returns `false` and changes nothing. |
+| `ng build` | exit 0, no warnings; initial total 298.62 kB (was 297.29 kB). |
+| `ng test --watch=false` | 3 files, **15 tests passed** (7 existing + 8 new). |
+| `tsc -p tsconfig.app.json --noEmit` / `tsc -p tsconfig.spec.json --noEmit` | both exit 0. |
+| Prettier `--check` (3 changed source files) | OK. |
+| Browser check (`ng serve`, headless Chrome 150) | (1) Startup: `/i18n/en.json` 200, `<html lang="en" dir="ltr">`, storage empty. (2) `eap.lang=ar` + reload: `en.json` 200 (fallback) and `ar.json` 200, `<html lang="ar" dir="rtl">`. (3) `eap.lang=fr` + reload: `en.json` 200, `<html lang="en" dir="ltr">`, storage still `fr`. All three: no page errors, no failed requests, no responses >= 400, only the usual Vite / dev-mode console messages. |
+
+### Safety gate (after-step-4-3 vs before-step-4-3, scratch manifests)
+- Before: 69 files. After: 71 files. **Modified 4** (`src/app/app.config.ts`, the 3 docs), **added 2** (`src/app/core/i18n/language.service.ts`, `src/app/core/i18n/language.service.spec.ts`), **deleted 0**. Unexpected 0, declared but unchanged 0 (S43-01 to S43-06). `node_modules`, `.git/index` and HEAD were unchanged by the cursor-agent runs.
+- No commit of 4.3 was made; the changes are staged on `feature/step-4-i18n` for Ziad's review. No push, no merge.
 ---
 ## After execution (to be filled in after Phase 1)
 
