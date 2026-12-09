@@ -1,6 +1,6 @@
 # ADR 0002: NgRx Store with feature stores (vs NgRx SignalStore / ComponentStore)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR 0001: Standalone, feature-based architecture
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context

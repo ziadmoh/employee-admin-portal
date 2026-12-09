@@ -50,39 +50,51 @@ Autonomous overnight run on the Employee Admin Portal assignment, following Ziad
 - ADR 0013 (bonus features) added; ADR index updated. docs/plans/CHANGELOG-requests.md entries 31 and 32 closed. Stale "staged, not committed" notes for steps 4.1 / 4.2 fixed (a32ac65).
 - projects/employee-stats-element/README.md describes inputs, output and invalid-input behaviour.
 
-## G. Build and automated checks (npm run verify + tsc --noEmit + Prettier)
+## Follow-up (2026-12-09, after Ziad's review)
 
-| Check                            | Result                                                                                 |
-| -------------------------------- | -------------------------------------------------------------------------------------- |
-| check-i18n                       | OK, 0 findings                                                                         |
-| ng lint                          | All files pass                                                                         |
-| Vitest                           | 104 / 104                                                                              |
-| Mock API tests                   | 54 / 54                                                                                |
-| Script tests                     | 7 / 7                                                                                  |
-| tsc --noEmit (app and spec)      | 0 errors                                                                               |
-| Prettier check                   | clean                                                                                  |
-| ng build (app)                   | OK, initial 549.03 kB (124.79 kB transferred) (warning: over the 500 kB budget, see I) |
-| ng build employee-stats-element  | OK, 133.23 kB (39.77 kB transferred)                                                   |
-| git diff --check, encoding check | clean                                                                                  |
+Ziad reviewed section I and asked for every item, including the optional trade-offs, with the push approved at the end only. Done on `feature/followup-section-i` (code) and `feature/followup-docs` (docs), each merged into main with `--no-ff`:
+
+1. **Header role label:** "Editor (SOP1)" / "Administrator (SOP2)" in en, "محرر (SOP1)" / "مسؤول (SOP2)" in ar (keys `layout.roles.sop1/sop2`), from the effective role. New app-shell spec.
+2. **Name link:** the Name cell and the mobile card name are `routerLink`s to the details page. Rows have no tabindex/keydown (table semantics intact); a mouse click on the rest of the row still opens details and ignores clicks inside links and buttons. Mobile cards use a stretched link with edit/delete above it. Specs and `check-followup.cjs` cover it.
+3. **Stored role no longer trusted:** new `GET /me` on the mock API, `verifySession$` after restore, `verified` flag and `selectEffectiveRole` (SOP1 until verified); the 403 stays. ADR 0014. Browser: a tampered SOP2 role on a SOP1 session gets /me 200, no delete buttons, and the stored role is corrected to SOP1.
+4. **Open overlay direction:** an open confirm dialog now flips with the language through the public CDK API (`Dialog.getDialogById` + `OverlayRef.setDirection`). Snack bars (4 s) stay a snapshot; documented in ADR 0005 and the README.
+5. **Bundle:** README explains the about 550 kB initial bundle and what is lazy; the initial warning budget is 600 kB, error 1 MB.
+6. **ADRs:** all of 0001-0014 are Accepted.
+7. **Branch:** `feature/phase-6-readme` deleted with `git branch -d`.
+8. **Docs:** README, this report, ADR 0005/0014 and the request log (entry 33) updated.
+
+## G. Build and automated checks (after the follow-up, on main)
+
+| Check                            | Result                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| check-i18n                       | OK, 0 findings                                                                           |
+| ng lint                          | All files pass                                                                           |
+| Vitest                           | 114 / 114                                                                                |
+| Mock API tests                   | 56 / 56                                                                                  |
+| Script tests                     | 7 / 7                                                                                    |
+| tsc --noEmit (app and spec)      | 0 errors                                                                                 |
+| Prettier check                   | clean                                                                                    |
+| ng build (app)                   | OK, initial 550.22 kB (124.83 kB transferred), within the 600 kB warning budget          |
+| ng build employee-stats-element  | OK, 133.23 kB (39.77 kB transferred)                                                     |
+| git diff --check, encoding check | clean                                                                                    |
+| Browser (Playwright)             | check-followup, check-p3b, check-p7 and final-shots pass, no console errors, no overflow |
 
 ## H. Git status
 
-- Branch main, working tree clean, HEAD is the merge of feature/phase-9-report. Nothing pushed.
-- Overnight commits on main (oldest first): e9b3615, abade3c (merge), 1547ed2, 5a81f32, 018ec15 (merge), 3865431, 9e4e3ce, f912cf9 (merge), f682ad8, cc01c72 (merge), 5b76f2b, eae2f82 (merge), a32ac65, 01efeec, ca02464 (merge), 78037d2, 29e1ad2, 817aee7, 9d9dee7, 7bddfbc, ac3e9b3 (merge), fa3c917, 9e51d7c (merge), 1bbaac9, 9d6612a (merge), then this report and its merge.
-- Local feature branches (all merged with --no-ff): feature/step-4-i18n, feature/phase-2-auth, feature/phase-3-employees, feature/phase-4-web-component, feature/phase-6-docs, feature/phase-7-bonus, feature/phase-8-final-review, feature/phase-8b-review-fixes, feature/phase-8c-bundle, feature/phase-9-report. feature/phase-6-readme is empty (created as a placeholder, never used); it can be deleted with git branch -d if you agree.
+- Branch main, working tree clean. Follow-up commits: 6329a73 (open dialog direction), eb4464f (GET /me + least privilege), c6cbf34 (role label), 46adc22 (name link), 4d495cd (budget), then the docs commit and the two `--no-ff` merges.
+- Overnight commits are listed in the first version of this section (git log `e9b3615..ad25b33`).
+- Local branches: main plus the feature branches feature/step-4-i18n, phase-2-auth, phase-3-employees, phase-4-web-component, phase-6-docs, phase-7-bonus, phase-8-final-review, phase-8b-review-fixes, phase-8c-bundle, phase-9-report, followup-section-i and followup-docs. `feature/phase-6-readme` was deleted.
+- **Push:** approved by Ziad for the end of the follow-up, but `git remote -v` shows no remote, so nothing was pushed and no remote was added.
 
 ## I. Remaining issues, risks and decisions needing your approval
 
-1. **Push and submission (needs you).** Nothing is pushed. The assignment asks for the repository link by Fri 2026-12-11. Next step after your review: push main (and decide whether to push the feature branches), then send the link.
-2. **Bundle budget.** The initial bundle is about 549 kB against the default 500 kB warning budget (Material + NgRx + ngx-translate). It is a warning, not an error. Options: keep it and mention it, or raise the warning budget in angular.json. I did not change the budget.
-3. **Client-side role.** The role restored from localStorage is trusted by the UI; editing it shows the delete button, but the mock API still returns 403 for SOP1. Acceptable for a mock, explained as a trade-off; a real app would derive permissions from the server.
-4. **Raw role code in the header** (SOP1 / SOP2) is shown as a code, not translated. Decide if you want a translated label.
-5. **ADR statuses.** 8 of the 13 ADRs (including 0010, 0012 and 0013) are still "Proposed"; mark them Accepted if you agree.
-6. **Mock data in the running dev server.** The npm start process started at 23:54 keeps test edits in memory (for example "Nour Eldin Edited" in the screenshots). mock-api/db.json is unchanged; restarting npm start resets the data.
-7. **Empty branch feature/phase-6-readme** can be deleted (see H).
-8. **Clickable rows for screen readers.** Rows and mobile cards are focusable and open details on Enter / Space, but have no role or label. Adding role="link" was rejected (see B). A cleaner option is a real link on the name cell; say if you want it.
-9. **Known limitation:** an overlay that is already open does not flip direction when the language changes (documented in ADR 0005).
+1. **Remote and submission (needs you).** Create or name the GitHub repository (ADR 0011) and add it as a remote; then push main and the feature branches and submit the link by Fri 2026-12-11.
+2. **Mock token** is a random string without expiry, kept in memory by the mock API; restarting the API signs everyone out (by design for a mock).
+3. **Snack bars** that are already open keep their direction for their 4 seconds (ADR 0005).
+4. **One extra request** (GET /me) on every app start with a stored session (ADR 0014).
 
 ## Screenshots
+
+Follow-up: %TEMP%\overnight\screenshots\followup\ (header-role-ar, name-link-hover-ar, list-mobile-ar).
 
 %TEMP%\overnight\screenshots\final\ on the laptop: 01-sign-in, 02-employees-list, 03-drawer-add, 04-drawer-validation, 05-delete-confirm, 06-details, 07-list-mobile, each in en and ar.
