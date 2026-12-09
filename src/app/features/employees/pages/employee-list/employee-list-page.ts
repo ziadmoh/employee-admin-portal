@@ -314,7 +314,7 @@ export class EmployeeListPage {
     if (this.drawerState() !== null) {
       this.drawerState.set(null);
     }
-    this.restoreFocus();
+    this.restoreFocusAfterDrawer();
   }
 
   /** Navigates to the employee details route while preserving list query params. */
@@ -345,17 +345,29 @@ export class EmployeeListPage {
   protected onDeleteClick(event: Event, employee: Employee): void {
     event.stopPropagation();
 
+    const trigger =
+      event.currentTarget instanceof HTMLElement
+        ? event.currentTarget
+        : event.target instanceof HTMLElement
+          ? event.target.closest('button')
+          : null;
+
+    const focusAfterConfirm = this.resolveFocusAfterDelete(trigger);
+
     const data: ConfirmDialogData = {
       titleKey: 'employees.delete.title',
       messageKey: 'messages.employee.deleteConfirm',
       confirmKey: 'common.delete',
       cancelKey: 'common.cancel',
+      employeeName: employee.name,
     };
 
     const dialogRef = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
       data,
       width: '400px',
       autoFocus: 'dialog',
+      // Material would restore to the delete button; after confirm that row is pending-hidden.
+      restoreFocus: false,
     });
 
     // A dialog is a root overlay, so it would outlive this page on a logout or session expiry.
@@ -366,8 +378,22 @@ export class EmployeeListPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((confirmed) => {
         if (confirmed === true) {
-          this.store.dispatch(EmployeesActions.deleteEmployee({ id: employee.id }));
+          this.store.dispatch(EmployeesActions.deleteRequested({ id: employee.id, employee }));
+          queueMicrotask(() => {
+            const target =
+              focusAfterConfirm?.isConnected === true
+                ? focusAfterConfirm
+                : this.searchInput()?.nativeElement;
+            target?.focus();
+          });
+          return;
         }
+
+        queueMicrotask(() => {
+          if (trigger?.isConnected) {
+            trigger.focus();
+          }
+        });
       });
   }
 
@@ -400,10 +426,63 @@ export class EmployeeListPage {
     this.goToPage(this.currentPage());
   }
 
-  private restoreFocus(): void {
+  /**
+   * Prefers the next row/card name link after the deleted row; otherwise the search field.
+   */
+  private resolveFocusAfterDelete(trigger: HTMLElement | null): HTMLElement | null {
+    if (!trigger) {
+      return null;
+    }
+
+    const row = trigger.closest('tr.employee-list__row');
+    if (row?.parentElement) {
+      let sibling = row.nextElementSibling;
+      while (sibling) {
+        if (sibling.classList.contains('employee-list__row')) {
+          const link = sibling.querySelector<HTMLElement>('.employee-list__name-link');
+          if (link) {
+            return link;
+          }
+        }
+        sibling = sibling.nextElementSibling;
+      }
+    }
+
+    const card = trigger.closest('.employee-list__card');
+    if (card) {
+      let sibling = card.nextElementSibling;
+      while (sibling) {
+        if (sibling.classList.contains('employee-list__card')) {
+          const link = sibling.querySelector<HTMLElement>('.employee-list__name-link');
+          if (link) {
+            return link;
+          }
+        }
+        sibling = sibling.nextElementSibling;
+      }
+    }
+
+    return this.searchInput()?.nativeElement ?? null;
+  }
+
+  /** Restores focus to the drawer trigger, or Add / list heading when the trigger is gone. */
+  private restoreFocusAfterDrawer(): void {
     queueMicrotask(() => {
-      this.focusReturnEl?.focus();
+      const trigger = this.focusReturnEl;
       this.focusReturnEl = null;
+
+      if (trigger?.isConnected) {
+        trigger.focus();
+        return;
+      }
+
+      const addButton = document.querySelector<HTMLElement>('.employee-list__add');
+      if (addButton) {
+        addButton.focus();
+        return;
+      }
+
+      document.getElementById('employee-list-title')?.focus();
     });
   }
 }

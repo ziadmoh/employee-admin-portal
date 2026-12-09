@@ -45,6 +45,11 @@ export interface EmployeesState {
   readonly page: EmployeesPageState;
   readonly details: EmployeesDetailsState;
   readonly mutation: EmployeesMutationState;
+  /**
+   * Employees hidden after confirm while the undo snack is open (or DELETE in flight).
+   * Logout / session expiry resets this without sending DELETE (see deleteRequested$ comment).
+   */
+  readonly pendingDeletions: Readonly<Record<string, Employee>>;
 }
 
 /** Initial employees feature state. */
@@ -67,7 +72,19 @@ export const initialEmployeesState: EmployeesState = {
     status: 'idle',
     error: null,
   },
+  pendingDeletions: {},
 };
+
+function withoutPending(
+  pending: Readonly<Record<string, Employee>>,
+  id: string,
+): Readonly<Record<string, Employee>> {
+  if (!(id in pending)) {
+    return pending;
+  }
+  const rest = Object.fromEntries(Object.entries(pending).filter(([key]) => key !== id));
+  return rest;
+}
 
 const employeesReducer = createReducer(
   initialEmployeesState,
@@ -126,20 +143,41 @@ const employeesReducer = createReducer(
       error,
     },
   })),
-  on(
-    EmployeesActions.createEmployee,
-    EmployeesActions.updateEmployee,
-    EmployeesActions.deleteEmployee,
-    (state) => ({
-      ...state,
-      mutation: {
-        status: 'saving' as const,
-        error: null,
-      },
-    }),
-  ),
-  on(EmployeesActions.createEmployeeSuccess, EmployeesActions.deleteEmployeeSuccess, (state) => ({
+  on(EmployeesActions.createEmployee, EmployeesActions.updateEmployee, (state) => ({
     ...state,
+    mutation: {
+      status: 'saving' as const,
+      error: null,
+    },
+  })),
+  on(EmployeesActions.deleteRequested, (state, { id, employee }) => ({
+    ...state,
+    pendingDeletions: {
+      ...state.pendingDeletions,
+      [id]: employee,
+    },
+  })),
+  on(EmployeesActions.deleteUndone, (state, { id }) => ({
+    ...state,
+    pendingDeletions: withoutPending(state.pendingDeletions, id),
+  })),
+  on(EmployeesActions.deleteEmployee, (state) => ({
+    ...state,
+    mutation: {
+      status: 'saving' as const,
+      error: null,
+    },
+  })),
+  on(EmployeesActions.createEmployeeSuccess, (state) => ({
+    ...state,
+    mutation: {
+      status: 'idle' as const,
+      error: null,
+    },
+  })),
+  on(EmployeesActions.deleteEmployeeSuccess, (state, { id }) => ({
+    ...state,
+    pendingDeletions: withoutPending(state.pendingDeletions, id),
     mutation: {
       status: 'idle' as const,
       error: null,
@@ -157,7 +195,6 @@ const employeesReducer = createReducer(
   on(
     EmployeesActions.createEmployeeFailure,
     EmployeesActions.updateEmployeeFailure,
-    EmployeesActions.deleteEmployeeFailure,
     (state, { error }) => ({
       ...state,
       mutation: {
@@ -166,6 +203,16 @@ const employeesReducer = createReducer(
       },
     }),
   ),
+  on(EmployeesActions.deleteEmployeeFailure, (state, { id, error }) => ({
+    ...state,
+    pendingDeletions: withoutPending(state.pendingDeletions, id),
+    mutation: {
+      status: 'error' as const,
+      error,
+    },
+  })),
+  // Pending deletes are dropped here on purpose: do not send DELETE after logout / expiry
+  // (deleteRequested$ also cancels the undo snack so the commit path never runs).
   on(AuthActions.logout, AuthActions.sessionExpired, () => ({
     ...initialEmployeesState,
   })),
@@ -177,9 +224,15 @@ const employeesReducer = createReducer(
 export const employeesFeature = createFeature({
   name: 'employees',
   reducer: employeesReducer,
-  extraSelectors: ({ selectPage, selectDetails, selectMutation }) => {
-    const selectItems = createSelector(selectPage, (page) => page.items);
-    const selectTotal = createSelector(selectPage, (page) => page.total);
+  extraSelectors: ({ selectPage, selectDetails, selectMutation, selectPendingDeletions }) => {
+    const selectRawItems = createSelector(selectPage, (page) => page.items);
+    const selectRawTotal = createSelector(selectPage, (page) => page.total);
+    const selectItems = createSelector(selectRawItems, selectPendingDeletions, (items, pending) =>
+      items.filter((employee) => !(employee.id in pending)),
+    );
+    const selectTotal = createSelector(selectRawTotal, selectPendingDeletions, (total, pending) =>
+      Math.max(0, total - Object.keys(pending).length),
+    );
     const selectCurrentPage = createSelector(selectPage, (page) => page.page);
     const selectPageSize = createSelector(selectPage, (page) => page.pageSize);
     const selectSearch = createSelector(selectPage, (page) => page.search);
@@ -200,6 +253,7 @@ export const employeesFeature = createFeature({
     const selectMutationError = createSelector(selectMutation, (mutation) => mutation.error);
 
     return {
+      selectRawItems,
       selectItems,
       selectTotal,
       selectCurrentPage,
@@ -226,6 +280,8 @@ export const {
   selectPage,
   selectDetails,
   selectMutation,
+  selectPendingDeletions,
+  selectRawItems,
   selectItems,
   selectTotal,
   selectCurrentPage,

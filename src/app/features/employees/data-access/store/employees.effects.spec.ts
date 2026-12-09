@@ -1,24 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
+import { firstValueFrom, Observable, of, Subject, throwError, toArray } from 'rxjs';
 
 import { mapHttpErrorToApiError, type ApiError } from '@core/http/api-error';
+import { NotificationService } from '@core/notifications/notification.service';
+import { AuthActions } from '@features/auth/data-access/store/auth.actions';
 import { selectIsSop2 } from '@features/auth/data-access/store';
 import en from '../../../../../../public/i18n/en.json';
 
 import type { Employee, EmployeesPage } from '../../models/employee.model';
 import { EmployeesApi } from '../employees.api';
 import { EmployeesActions } from './employees.actions';
-import { deleteEmployee$, loadPage$, mutationFailure$ } from './employees.effects';
+import {
+  deleteEmployee$,
+  deleteRequested$,
+  loadPage$,
+  mutationFailure$,
+} from './employees.effects';
 import {
   EMPLOYEES_PAGE_SIZE,
   selectCurrentPage,
-  selectItems,
   selectPageSize,
+  selectRawItems,
   selectSearch,
 } from './employees.reducer';
 
@@ -47,7 +53,32 @@ describe('employeesEffects', () => {
     remove: ReturnType<typeof vi.fn>;
   };
   let store: MockStore;
-  let snackBar: { open: ReturnType<typeof vi.fn> };
+  let notifications: {
+    success: ReturnType<typeof vi.fn>;
+    error: ReturnType<typeof vi.fn>;
+    undo: ReturnType<typeof vi.fn>;
+    dismiss: ReturnType<typeof vi.fn>;
+  };
+
+  function createUndoSnackRef(options?: {
+    action$?: Subject<void>;
+    dismissed$?: Subject<{ dismissedByAction: boolean }>;
+  }): {
+    onAction: ReturnType<typeof vi.fn>;
+    afterDismissed: ReturnType<typeof vi.fn>;
+    dismiss: ReturnType<typeof vi.fn>;
+  } {
+    const action$ = options?.action$ ?? new Subject<void>();
+    const dismissed$ = options?.dismissed$ ?? new Subject<{ dismissedByAction: boolean }>();
+    return {
+      onAction: vi.fn(() => action$.asObservable()),
+      afterDismissed: vi.fn(() => dismissed$.asObservable()),
+      dismiss: vi.fn(() => {
+        dismissed$.next({ dismissedByAction: false });
+        dismissed$.complete();
+      }),
+    };
+  }
 
   beforeEach(async () => {
     actions$ = of();
@@ -55,7 +86,12 @@ describe('employeesEffects', () => {
       list: vi.fn(),
       remove: vi.fn(),
     };
-    snackBar = { open: vi.fn() };
+    notifications = {
+      success: vi.fn(),
+      error: vi.fn(),
+      undo: vi.fn(),
+      dismiss: vi.fn(),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,14 +100,14 @@ describe('employeesEffects', () => {
           selectors: [
             { selector: selectIsSop2, value: true },
             { selector: selectCurrentPage, value: 1 },
-            { selector: selectItems, value: [employee] },
+            { selector: selectRawItems, value: [employee] },
             { selector: selectPageSize, value: EMPLOYEES_PAGE_SIZE },
             { selector: selectSearch, value: '' },
           ],
         }),
         provideTranslateService(),
         { provide: EmployeesApi, useValue: employeesApi },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: NotificationService, useValue: notifications },
       ],
     });
 
@@ -112,11 +148,71 @@ describe('employeesEffects', () => {
     expect(result).toEqual(EmployeesActions.loadPageFailure({ error: apiError }));
   });
 
+  it('deleteRequested$ dispatches deleteUndone and skips the API when Undo is clicked', async () => {
+    const action$ = new Subject<void>();
+    const dismissed$ = new Subject<{ dismissedByAction: boolean }>();
+    const snackRef = createUndoSnackRef({ action$, dismissed$ });
+    notifications.undo.mockReturnValue(snackRef);
+
+    actions$ = of(EmployeesActions.deleteRequested({ id: employee.id, employee }));
+
+    const resultPromise = firstValueFrom(TestBed.runInInjectionContext(() => deleteRequested$()));
+
+    action$.next();
+    action$.complete();
+    dismissed$.next({ dismissedByAction: true });
+    dismissed$.complete();
+
+    await expect(resultPromise).resolves.toEqual(
+      EmployeesActions.deleteUndone({ id: employee.id }),
+    );
+    expect(employeesApi.remove).not.toHaveBeenCalled();
+    expect(notifications.undo).toHaveBeenCalledWith('messages.employee.deleted');
+  });
+
+  it('deleteRequested$ dispatches deleteEmployee once when the snack closes without Undo', async () => {
+    const dismissed$ = new Subject<{ dismissedByAction: boolean }>();
+    const snackRef = createUndoSnackRef({ dismissed$ });
+    notifications.undo.mockReturnValue(snackRef);
+
+    actions$ = of(EmployeesActions.deleteRequested({ id: employee.id, employee }));
+
+    const resultPromise = firstValueFrom(TestBed.runInInjectionContext(() => deleteRequested$()));
+
+    dismissed$.next({ dismissedByAction: false });
+    dismissed$.complete();
+
+    await expect(resultPromise).resolves.toEqual(
+      EmployeesActions.deleteEmployee({ id: employee.id }),
+    );
+    expect(employeesApi.remove).not.toHaveBeenCalled();
+  });
+
+  it('deleteRequested$ cancels without DELETE on logout', async () => {
+    const dismissed$ = new Subject<{ dismissedByAction: boolean }>();
+    const snackRef = createUndoSnackRef({ dismissed$ });
+    notifications.undo.mockReturnValue(snackRef);
+
+    const actionsSubject = new Subject<Action>();
+    actions$ = actionsSubject.asObservable();
+
+    const resultPromise = firstValueFrom(TestBed.runInInjectionContext(() => deleteRequested$()));
+
+    actionsSubject.next(EmployeesActions.deleteRequested({ id: employee.id, employee }));
+    actionsSubject.next(AuthActions.logout());
+
+    await expect(resultPromise).resolves.toEqual(
+      EmployeesActions.deleteUndone({ id: employee.id }),
+    );
+    expect(snackRef.dismiss).toHaveBeenCalled();
+    expect(employeesApi.remove).not.toHaveBeenCalled();
+  });
+
   it('deleteEmployee$ reloads the current page after a successful delete', async () => {
     employeesApi.remove.mockReturnValue(of({}));
     store.overrideSelector(selectIsSop2, true);
     store.overrideSelector(selectCurrentPage, 2);
-    store.overrideSelector(selectItems, [employee, { ...employee, id: '2' }]);
+    store.overrideSelector(selectRawItems, [employee, { ...employee, id: '2' }]);
     store.overrideSelector(selectPageSize, EMPLOYEES_PAGE_SIZE);
     store.refreshState();
 
@@ -137,7 +233,7 @@ describe('employeesEffects', () => {
     employeesApi.remove.mockReturnValue(of({}));
     store.overrideSelector(selectIsSop2, true);
     store.overrideSelector(selectCurrentPage, 3);
-    store.overrideSelector(selectItems, [employee]);
+    store.overrideSelector(selectRawItems, [employee]);
     store.overrideSelector(selectPageSize, EMPLOYEES_PAGE_SIZE);
     store.refreshState();
 
@@ -164,22 +260,34 @@ describe('employeesEffects', () => {
     expect(employeesApi.remove).not.toHaveBeenCalled();
     expect(result).toEqual(
       EmployeesActions.deleteEmployeeFailure({
+        id: '1',
         error: { status: 403, messageKey: 'errors.forbidden' },
       }),
     );
+  });
+
+  it('deleteEmployee$ restores via failure action when the API errors', async () => {
+    const apiError: ApiError = { status: 500, messageKey: 'errors.server' };
+    employeesApi.remove.mockReturnValue(throwError(() => apiError));
+    store.overrideSelector(selectIsSop2, true);
+    store.refreshState();
+
+    actions$ = of(EmployeesActions.deleteEmployee({ id: '1' }));
+
+    const result = await firstValueFrom(TestBed.runInInjectionContext(() => deleteEmployee$()));
+
+    expect(result).toEqual(EmployeesActions.deleteEmployeeFailure({ id: '1', error: apiError }));
   });
 
   it('mutationFailure$ shows the distinct forbidden message for a 403', async () => {
     const forbidden = mapHttpErrorToApiError(403);
     expect(forbidden.messageKey).toBe('errors.forbidden');
 
-    actions$ = of(EmployeesActions.deleteEmployeeFailure({ error: forbidden }));
+    actions$ = of(EmployeesActions.deleteEmployeeFailure({ id: '1', error: forbidden }));
 
     await firstValueFrom(TestBed.runInInjectionContext(() => mutationFailure$()));
 
-    expect(snackBar.open).toHaveBeenCalledWith(en.errors.forbidden, undefined, {
-      duration: 4000,
-    });
+    expect(notifications.error).toHaveBeenCalledWith('errors.forbidden');
     expect(en.errors.forbidden).toBe('You do not have permission to do this.');
   });
 });

@@ -176,12 +176,15 @@
   background: transparent;
 
   // Modern sets density -1 (48px rows); Reference keeps the Material defaults (52px / 56px).
+  // min-height so Modern Arabic (line-height 1.6) does not clip cell text.
   .mat-mdc-row {
-    height: var(--eap-row-height, 52px);
+    height: auto;
+    min-height: var(--eap-row-height, 52px);
   }
 
   .mat-mdc-header-row {
-    height: var(--eap-header-row-height, 56px);
+    height: auto;
+    min-height: var(--eap-header-row-height, 56px);
     background: var(--eap-surface);
   }
 
@@ -301,6 +304,20 @@
   &--active {
     background: var(--eap-info);
     color: var(--eap-on-accent);
+  }
+
+  &--nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    min-inline-size: auto;
+    padding-inline: 0.4rem;
+
+    .mat-icon {
+      font-size: 1.15rem;
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+    }
   }
 
   &:focus-visible {

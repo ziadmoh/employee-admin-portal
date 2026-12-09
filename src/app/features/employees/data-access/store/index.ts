@@ -22,6 +22,8 @@ export {
   selectPageError,
   selectPageSize,
   selectPageStatus,
+  selectPendingDeletions,
+  selectRawItems,
   selectSearch,
   selectTotal,
   selectTotalPages,
