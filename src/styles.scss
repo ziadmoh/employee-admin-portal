@@ -163,6 +163,10 @@ html[data-theme='modern'] {
   --eap-radius-dialog: 16px;
   --eap-row-height: 48px;
   --eap-header-row-height: 48px;
+  --eap-details-avatar-bg: var(--eap-accent-container);
+  --eap-details-avatar-fg: var(--eap-accent);
+  --eap-info-soft: rgb(11 107 203 / 12%);
+  --eap-ring-track: #e8eef5;
 
   @include mat.theme-overrides(
     (

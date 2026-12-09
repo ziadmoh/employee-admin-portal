@@ -130,13 +130,15 @@
     },
     "details": {
       "back": "العودة إلى الموظفين",
+      "breadcrumb": "مسار التنقل",
+      "basicInfo": "المعلومات الأساسية",
       "loading": "جاري تحميل الموظف…",
       "notFound": "الموظف غير موجود",
       "retry": "إعادة المحاولة",
       "cards": {
         "performance": "الأداء",
         "annualLeave": "الإجازة السنوية",
-        "attendance": "الحضور"
+        "attendance": "نسبة الحضور"
       }
     }
   }

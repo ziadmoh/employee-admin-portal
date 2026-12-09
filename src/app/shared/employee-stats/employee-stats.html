@@ -7,6 +7,7 @@
         [class.employee-stats__card--good]="card.tone === 'good'"
         [class.employee-stats__card--average]="card.tone === 'average'"
         [class.employee-stats__card--low]="card.tone === 'low'"
+        [class.employee-stats__card--performance]="card.id === 'performance'"
         (click)="onCardActivate(card.id)"
       >
         <span class="employee-stats__card-top">
@@ -53,10 +54,57 @@
           </span>
         </span>
 
-        <span class="employee-stats__value-row">
-          <span class="employee-stats__value">{{ card.value }}</span>
-          @if (card.suffix) {
-            <bdi class="employee-stats__suffix" dir="ltr">{{ card.suffix }}</bdi>
+        <span class="employee-stats__body">
+          <span class="employee-stats__metrics">
+            <span class="employee-stats__value-row">
+              <bdi class="employee-stats__value">{{ card.value }}</bdi>
+              @if (card.suffix) {
+                <bdi class="employee-stats__suffix" dir="ltr">{{ card.suffix }}</bdi>
+              }
+            </span>
+
+            @if (card.leaveProgress !== null) {
+              <span
+                class="employee-stats__leave-track"
+                role="progressbar"
+                [attr.aria-valuenow]="card.leaveProgress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-label]="card.caption"
+              >
+                <span
+                  class="employee-stats__leave-fill"
+                  [style.inline-size.%]="card.leaveProgress"
+                ></span>
+              </span>
+            }
+          </span>
+
+          @if (card.ring; as ring) {
+            <span class="employee-stats__ring" role="img" [attr.aria-label]="ring.ariaLabel">
+              <svg viewBox="0 0 44 44" focusable="false" aria-hidden="true">
+                <circle
+                  class="employee-stats__ring-track"
+                  cx="22"
+                  cy="22"
+                  r="18"
+                  fill="none"
+                  stroke-width="4"
+                />
+                <circle
+                  class="employee-stats__ring-value"
+                  cx="22"
+                  cy="22"
+                  r="18"
+                  fill="none"
+                  stroke-width="4"
+                  [attr.stroke-dasharray]="ring.circumference"
+                  [attr.stroke-dashoffset]="ring.dashOffset"
+                  transform="rotate(-90 22 22)"
+                />
+              </svg>
+              <bdi class="employee-stats__ring-label" dir="ltr">{{ ring.percentLabel }}</bdi>
+            </span>
           }
         </span>
 

@@ -130,13 +130,15 @@
     },
     "details": {
       "back": "Back to employees",
+      "breadcrumb": "Breadcrumb",
+      "basicInfo": "Basic information",
       "loading": "Loading employee…",
       "notFound": "Employee not found",
       "retry": "Retry",
       "cards": {
         "performance": "Performance",
         "annualLeave": "Annual leave",
-        "attendance": "Attendance"
+        "attendance": "Attendance %"
       }
     }
   }

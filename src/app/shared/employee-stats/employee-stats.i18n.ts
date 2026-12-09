@@ -7,6 +7,7 @@ interface EmployeeStatsDictionary {
   readonly cards: Readonly<Record<EmployeeStatsCardId, string>>;
   readonly ratings: Readonly<Record<string, string>>;
   readonly performanceOf: string;
+  readonly performanceRingAria: string;
   readonly leaveCaption: string;
   readonly attendanceCaption: Readonly<Record<'good' | 'average' | 'low', string>>;
   readonly empty: string;
@@ -16,20 +17,23 @@ const EN: EmployeeStatsDictionary = {
   cards: {
     performance: 'Performance',
     annualLeave: 'Annual leave',
-    attendance: 'Attendance',
+    attendance: 'Attendance %',
   },
   ratings: {
     Excellent: 'Excellent',
-    'Very good': 'Very good',
     Good: 'Good',
+    Fair: 'Fair',
     'Needs improvement': 'Needs improvement',
+    // Legacy API rating strings still translate if shown elsewhere.
+    'Very good': 'Very good',
     'Not rated': 'Not rated',
   },
   performanceOf: '/100',
-  leaveCaption: 'days left of {{total}} · {{used}} used',
+  performanceRingAria: 'Performance {{score}} out of 100',
+  leaveCaption: '{{remaining}} of 21 days left',
   attendanceCaption: {
-    good: 'Good attendance',
-    average: 'Average attendance',
+    good: 'Excellent attendance',
+    average: 'Good attendance',
     low: 'Low attendance',
   },
   empty: 'No data',
@@ -39,20 +43,22 @@ const AR: EmployeeStatsDictionary = {
   cards: {
     performance: 'الأداء',
     annualLeave: 'الإجازة السنوية',
-    attendance: 'الحضور',
+    attendance: 'نسبة الحضور',
   },
   ratings: {
     Excellent: 'ممتاز',
-    'Very good': 'جيد جداً',
     Good: 'جيد',
+    Fair: 'مقبول',
     'Needs improvement': 'يحتاج إلى تحسين',
+    'Very good': 'جيد جداً',
     'Not rated': 'غير مقيّم',
   },
   performanceOf: '/100',
-  leaveCaption: 'متبقية من أصل {{total}} يومًا · المستخدم {{used}}',
+  performanceRingAria: 'الأداء {{score}} من 100',
+  leaveCaption: '{{remaining}} من أصل 21 يوماً متبقية',
   attendanceCaption: {
-    good: 'حضور جيد',
-    average: 'حضور متوسط',
+    good: 'حضور ممتاز',
+    average: 'حضور جيد',
     low: 'حضور منخفض',
   },
   empty: 'لا توجد بيانات',

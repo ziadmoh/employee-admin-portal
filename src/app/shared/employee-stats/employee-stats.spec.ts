@@ -2,7 +2,12 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { EmployeeStatsComponent } from './employee-stats';
+import {
+  leaveProgressPercent,
+  leaveUsedDays,
+  ratingFromPerformance,
+  EmployeeStatsComponent,
+} from './employee-stats';
 import type { EmployeeStats } from './employee-stats.model';
 
 const SAMPLE_EMPLOYEE: EmployeeStats = {
@@ -32,11 +37,15 @@ describe('EmployeeStatsComponent', () => {
     }).compileComponents();
   });
 
-  function cardTexts(host: HTMLElement): string[] {
+  function shadowOf(host: HTMLElement): ShadowRoot {
     const root = host.querySelector('app-employee-stats');
     const shadow = root?.shadowRoot;
     expect(shadow).toBeTruthy();
-    return Array.from(shadow!.querySelectorAll('.employee-stats__card')).map((card) =>
+    return shadow!;
+  }
+
+  function cardTexts(host: HTMLElement): string[] {
+    return Array.from(shadowOf(host).querySelectorAll('.employee-stats__card')).map((card) =>
       (card.textContent ?? '').replace(/\s+/g, ' ').trim(),
     );
   }
@@ -55,9 +64,27 @@ describe('EmployeeStatsComponent', () => {
     expect(texts[1]).toContain('Annual leave');
     expect(texts[1]).toContain('13');
     expect(texts[1]).toContain('21');
-    expect(texts[1]).toContain('8');
-    expect(texts[2]).toContain('Attendance');
+    expect(texts[1]).toContain('of 21 days left');
+    expect(texts[2]).toContain('Attendance %');
     expect(texts[2]).toContain('96%');
+    expect(texts[2]).toContain('Excellent attendance');
+  });
+
+  it('exposes a performance ring with aria-label and dash offset', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const shadow = shadowOf(fixture.nativeElement);
+    const ring = shadow.querySelector('.employee-stats__ring');
+    expect(ring?.getAttribute('role')).toBe('img');
+    expect(ring?.getAttribute('aria-label')).toBe('Performance 87 out of 100');
+
+    const valueCircle = shadow.querySelector('.employee-stats__ring-value');
+    const circumference = Number(valueCircle?.getAttribute('stroke-dasharray'));
+    const dashOffset = Number(valueCircle?.getAttribute('stroke-dashoffset'));
+    expect(circumference).toBeCloseTo(2 * Math.PI * 18, 5);
+    expect(dashOffset).toBeCloseTo(circumference * (1 - 0.87), 5);
   });
 
   it('uses Arabic labels and dir="rtl" when lang is ar', async () => {
@@ -74,10 +101,23 @@ describe('EmployeeStatsComponent', () => {
     expect(texts[0]).toContain('الأداء');
     expect(texts[0]).toContain('ممتاز');
     expect(texts[1]).toContain('الإجازة السنوية');
-    expect(texts[2]).toContain('الحضور');
+    expect(texts[2]).toContain('نسبة الحضور');
+    expect(texts[2]).toContain('حضور ممتاز');
+
+    const ring = shadowOf(fixture.nativeElement).querySelector('.employee-stats__ring');
+    expect(ring?.getAttribute('aria-label')).toBe('الأداء 87 من 100');
   });
 
-  it('shows an unknown rating as-is', async () => {
+  it('derives performance badges at 49/50/70/85 boundaries', () => {
+    expect(ratingFromPerformance(49)).toBe('Needs improvement');
+    expect(ratingFromPerformance(50)).toBe('Fair');
+    expect(ratingFromPerformance(69)).toBe('Fair');
+    expect(ratingFromPerformance(70)).toBe('Good');
+    expect(ratingFromPerformance(84)).toBe('Good');
+    expect(ratingFromPerformance(85)).toBe('Excellent');
+  });
+
+  it('renders the derived Fair badge instead of the API rating string', async () => {
     const fixture = TestBed.createComponent(EmployeeStatsHost);
     fixture.componentInstance.employee = {
       ...fixture.componentInstance.employee!,
@@ -87,7 +127,34 @@ describe('EmployeeStatsComponent', () => {
     await fixture.whenStable();
 
     const texts = cardTexts(fixture.nativeElement);
-    expect(texts[0]).toContain('Legendary');
+    expect(texts[0]).toContain('Fair');
+    expect(texts[0]).not.toContain('Legendary');
+  });
+
+  it('clamps leave progress against the 21-day allowance', () => {
+    expect(leaveUsedDays(13)).toBe(8);
+    expect(leaveProgressPercent(13)).toBeCloseTo((8 / 21) * 100, 5);
+    expect(leaveUsedDays(25)).toBe(0);
+    expect(leaveProgressPercent(25)).toBe(0);
+    expect(leaveUsedDays(0)).toBe(21);
+    expect(leaveProgressPercent(0)).toBe(100);
+  });
+
+  it('shows attendance captions for the 90/75 thresholds', async () => {
+    const cases: [number, string][] = [
+      [90, 'Excellent attendance'],
+      [75, 'Good attendance'],
+      [74, 'Low attendance'],
+    ];
+    for (const [attendancePercentage, caption] of cases) {
+      // A fresh fixture per case: the host input is a plain field (no signal).
+      const fixture = TestBed.createComponent(EmployeeStatsHost);
+      fixture.componentInstance.employee = { ...SAMPLE_EMPLOYEE, attendancePercentage };
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(cardTexts(fixture.nativeElement)[2]).toContain(caption);
+      fixture.destroy();
+    }
   });
 
   it('emits cardClick with the right card id', async () => {

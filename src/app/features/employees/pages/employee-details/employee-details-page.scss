@@ -7,65 +7,180 @@
 .employee-details {
   display: grid;
   gap: 1.25rem;
+  min-inline-size: 0;
 }
 
-.employee-details__back,
+.employee-details__breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.employee-details__breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--eap-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.employee-details__breadcrumb-item[aria-current='page'] {
+  color: var(--eap-header);
+  overflow-wrap: anywhere;
+}
+
+.employee-details__breadcrumb-link,
 .employee-details__back-link {
-  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   color: var(--eap-header);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
 }
 
-.employee-details__back:hover,
-.employee-details__back-link:hover {
+.employee-details__breadcrumb-link:hover,
+.employee-details__back-link:hover,
+.employee-details__email-link:hover,
+.employee-details__basic-value[href]:hover {
   text-decoration: underline;
 }
 
-.employee-details__back:focus-visible,
-.employee-details__back-link:focus-visible {
+.employee-details__breadcrumb-link:focus-visible,
+.employee-details__back-link:focus-visible,
+.employee-details__email-link:focus-visible,
+.employee-details__basic-value[href]:focus-visible {
   outline: 2px solid var(--eap-focus-ring);
   outline-offset: 2px;
 }
 
-.employee-details__header {
+.employee-details__chevron {
+  font-size: 1.1rem;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  color: var(--eap-muted);
+}
+
+.employee-details__chevron--start {
+  margin-inline-end: 0.1rem;
+}
+
+:host-context(html[dir='rtl']) .employee-details__email-link {
+  // Truncate the end of the address, not the start, in RTL.
+  direction: ltr;
+  text-align: right;
+}
+
+.employee-details__identity {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.employee-details__header,
+.employee-details__basic {
+  min-inline-size: 0;
   padding: 1.25rem 1.35rem;
   background: var(--eap-panel);
   border-radius: var(--eap-radius-card, 0.5rem);
   box-shadow: var(--eap-shadow-card, 0 2px 10px rgb(0 0 0 / 8%));
 }
 
+.employee-details__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.employee-details__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: 0.65rem;
+  // Reference figure: blue tile; Modern overrides via --eap-details-avatar-*.
+  background: var(--eap-details-avatar-bg, #03a9f4);
+  color: var(--eap-details-avatar-fg, #fff);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.employee-details__identity-text {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
 .employee-details__name {
-  margin: 0 0 1rem;
+  margin: 0;
   color: var(--eap-text);
-  font-size: 1.65rem;
+  // 1.65rem on desktop, smaller on phones so long names do not take the whole screen.
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.65rem);
   font-weight: 700;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
-// Bootstrap grid: `row g-3` on the list, `col-12 col-md-4` on each item (stacked on
-// small screens, three columns from md). Only the bottom margin of <dl> is reset here so
-// the row's negative gutter margins stay intact.
-.employee-details__meta {
-  margin-block-end: 0;
+.employee-details__email-link {
+  color: var(--eap-info);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  // One line with an ellipsis instead of breaking the domain.
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.employee-details__meta-row {
+.employee-details__basic {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.employee-details__basic-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.employee-details__basic-icon {
+  flex-shrink: 0;
+  margin-block-start: 0.1rem;
+  color: var(--eap-info);
+  font-size: 1.25rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.employee-details__basic-copy {
   display: grid;
   gap: 0.15rem;
+  min-inline-size: 0;
 }
 
-.employee-details__meta-row dt {
+.employee-details__basic-label {
   color: var(--eap-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-.employee-details__meta-row dd {
-  margin: 0;
+.employee-details__basic-value {
   color: var(--eap-text);
   font-size: 0.95rem;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
@@ -102,10 +217,46 @@
   );
 }
 
+.employee-details__skeleton {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.employee-details__skeleton-crumb {
+  inline-size: min(14rem, 55%);
+  block-size: 0.95rem;
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    90deg,
+    var(--eap-skeleton-a) 0%,
+    var(--eap-skeleton-b) 50%,
+    var(--eap-skeleton-a) 100%
+  );
+  background-size: 200% 100%;
+}
+
+.employee-details__skeleton-card {
+  min-block-size: 7.5rem;
+  border: 1px solid var(--eap-card-border);
+  border-radius: var(--eap-radius-card, 0.75rem);
+  background: linear-gradient(
+    90deg,
+    var(--eap-skeleton-a) 0%,
+    var(--eap-skeleton-b) 50%,
+    var(--eap-skeleton-a) 100%
+  );
+  background-size: 200% 100%;
+  box-shadow: var(--eap-shadow-card, 0 2px 10px rgb(0 0 0 / 6%));
+}
+
+.employee-details__skeleton-card--header {
+  min-block-size: 6.5rem;
+}
+
 .employee-details__stats-skeleton {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .employee-details__stats-skeleton-card {
@@ -128,8 +279,27 @@
   min-block-size: 8.5rem;
 }
 
-@media (max-width: 767.98px) {
+.employee-details__visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .employee-details__identity {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 900px) {
   .employee-details__stats-skeleton {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
