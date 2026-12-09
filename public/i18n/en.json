@@ -30,7 +30,11 @@
     "sessionExpired": "Your session has expired. Please sign in again."
   },
   "layout": {
-    "logoutAria": "Sign out"
+    "logoutAria": "Sign out",
+    "roles": {
+      "sop1": "Editor (SOP1)",
+      "sop2": "Administrator (SOP2)"
+    }
   },
   "validation": {
     "required": "{{field}} is required",
