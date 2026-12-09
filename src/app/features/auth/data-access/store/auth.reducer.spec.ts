@@ -68,6 +68,21 @@ describe('authReducer', () => {
     });
   });
 
+  it('clears the login error without clearing the session', () => {
+    const errored = {
+      ...initialAuthState,
+      status: 'error' as const,
+      error,
+    };
+    const state = authFeature.reducer(errored, AuthActions.clearLoginError());
+
+    expect(state).toEqual({
+      ...initialAuthState,
+      status: 'idle',
+      error: null,
+    });
+  });
+
   it('clears the session on logout', () => {
     const signedIn = {
       session,
