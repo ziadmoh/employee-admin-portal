@@ -134,6 +134,46 @@ describe('employeesReducer', () => {
     expect(done.mutation).toEqual({ status: 'idle', error: null });
   });
 
+  it('replaces details.employee on updateEmployeeSuccess when ids match', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadDetailsSuccess({ employee }),
+    );
+    const updated: Employee = {
+      ...employee,
+      name: 'Ahmed Updated',
+      email: 'ahmed.updated@example.com',
+    };
+
+    const state = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.updateEmployeeSuccess({ employee: updated }),
+    );
+
+    expect(state.details.employee).toEqual(updated);
+    expect(state.mutation).toEqual({ status: 'idle', error: null });
+  });
+
+  it('leaves details.employee untouched on updateEmployeeSuccess when ids differ', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadDetailsSuccess({ employee }),
+    );
+    const other: Employee = {
+      ...employee,
+      id: '2',
+      name: 'Other Employee',
+    };
+
+    const state = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.updateEmployeeSuccess({ employee: other }),
+    );
+
+    expect(state.details.employee).toEqual(employee);
+    expect(state.mutation).toEqual({ status: 'idle', error: null });
+  });
+
   it('stores mutation error on deleteEmployeeFailure', () => {
     const saving = employeesFeature.reducer(
       initialEmployeesState,

@@ -138,18 +138,22 @@ const employeesReducer = createReducer(
       },
     }),
   ),
-  on(
-    EmployeesActions.createEmployeeSuccess,
-    EmployeesActions.updateEmployeeSuccess,
-    EmployeesActions.deleteEmployeeSuccess,
-    (state) => ({
-      ...state,
-      mutation: {
-        status: 'idle' as const,
-        error: null,
-      },
-    }),
-  ),
+  on(EmployeesActions.createEmployeeSuccess, EmployeesActions.deleteEmployeeSuccess, (state) => ({
+    ...state,
+    mutation: {
+      status: 'idle' as const,
+      error: null,
+    },
+  })),
+  on(EmployeesActions.updateEmployeeSuccess, (state, { employee }) => ({
+    ...state,
+    details:
+      state.details.employee?.id === employee.id ? { ...state.details, employee } : state.details,
+    mutation: {
+      status: 'idle' as const,
+      error: null,
+    },
+  })),
   on(
     EmployeesActions.createEmployeeFailure,
     EmployeesActions.updateEmployeeFailure,
