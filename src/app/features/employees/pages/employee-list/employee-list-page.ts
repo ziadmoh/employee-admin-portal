@@ -281,12 +281,16 @@ export class EmployeeListPage {
       cancelKey: 'common.cancel',
     };
 
-    this.dialog
-      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
-        data,
-        width: '400px',
-        autoFocus: 'dialog',
-      })
+    const dialogRef = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data,
+      width: '400px',
+      autoFocus: 'dialog',
+    });
+
+    // A dialog is a root overlay, so it would outlive this page on a logout or session expiry.
+    this.destroyRef.onDestroy(() => dialogRef.close());
+
+    dialogRef
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((confirmed) => {

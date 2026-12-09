@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -7,11 +6,11 @@ import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
 import type { ApiError } from '@core/http/api-error';
 import type { Session } from '@core/auth/auth.models';
-import { clearSession, readSession, writeSession } from '@core/auth/session-storage';
+import { clearSession, readSession } from '@core/auth/session-storage';
 
 import { AuthApi } from '../auth.api';
 import { AuthActions } from './auth.actions';
-import { login$, loginSuccess$, logout$ } from './auth.effects';
+import { login$, loginSuccess$ } from './auth.effects';
 
 describe('authEffects', () => {
   const session: Session = {
@@ -27,21 +26,18 @@ describe('authEffects', () => {
   let actions$: Observable<Action>;
   let authApi: { login: ReturnType<typeof vi.fn> };
   let router: { navigateByUrl: ReturnType<typeof vi.fn> };
-  let dialog: { closeAll: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     localStorage.clear();
     actions$ = of();
     authApi = { login: vi.fn() };
     router = { navigateByUrl: vi.fn().mockResolvedValue(true) };
-    dialog = { closeAll: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         provideMockActions(() => actions$),
         { provide: AuthApi, useValue: authApi },
         { provide: Router, useValue: router },
-        { provide: MatDialog, useValue: dialog },
       ],
     });
   });
@@ -83,16 +79,5 @@ describe('authEffects', () => {
 
     expect(readSession()).toEqual(session);
     expect(router.navigateByUrl).toHaveBeenCalledWith('/employees');
-  });
-
-  it('logout$ closes dialogs, clears the session, and navigates to /sign-in', async () => {
-    writeSession(session);
-    actions$ = of(AuthActions.logout());
-
-    await firstValueFrom(TestBed.runInInjectionContext(() => logout$()));
-
-    expect(dialog.closeAll).toHaveBeenCalledOnce();
-    expect(readSession()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/sign-in');
   });
 });
