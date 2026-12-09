@@ -246,4 +246,19 @@ describe('SignInPage', () => {
     expect(password.name).toBe('password');
     expect(password.autocomplete).toBe('current-password');
   });
+
+  it('renders the brand panel with the tagline translation key', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(SignInPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const brand = fixture.nativeElement.querySelector('.sign-in__brand') as HTMLElement | null;
+    const tagline = fixture.nativeElement.querySelector(
+      '.sign-in__brand-tagline',
+    ) as HTMLElement | null;
+
+    expect(brand).not.toBeNull();
+    expect(tagline?.textContent?.trim()).toBe(en.auth.signIn.tagline);
+  });
 });

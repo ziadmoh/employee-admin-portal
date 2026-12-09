@@ -12,6 +12,7 @@ import { LanguageService } from '@core/i18n/language.service';
 import { NotificationService } from '@core/notifications/notification.service';
 import { EmployeeStatsComponent } from '@shared/employee-stats/employee-stats';
 import type { EmployeeStatsCardId } from '@shared/employee-stats/employee-stats.model';
+import { initialsFromName } from '@shared/utils/initials-from-name';
 
 import {
   EmployeesActions,
@@ -99,21 +100,4 @@ export class EmployeeDetailsPage {
   protected onCardClick(cardId: EmployeeStatsCardId): void {
     this.notifications.success(`employees.details.cards.${cardId}`);
   }
-}
-
-/** Two-letter initials from an employee name (first + last word when possible). */
-export function initialsFromName(name: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter((part) => part.length > 0);
-  if (parts.length === 0) {
-    return '';
-  }
-  if (parts.length === 1) {
-    return Array.from(parts[0]).slice(0, 2).join('').toLocaleUpperCase();
-  }
-  const first = Array.from(parts[0])[0] ?? '';
-  const last = Array.from(parts[parts.length - 1])[0] ?? '';
-  return `${first}${last}`.toLocaleUpperCase();
 }

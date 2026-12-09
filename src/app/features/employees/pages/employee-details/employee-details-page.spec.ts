@@ -17,7 +17,7 @@ import {
   selectDetailsStatus,
   selectIsDetailsLoading,
 } from '../../data-access/store';
-import { EmployeeDetailsPage, initialsFromName } from './employee-details-page';
+import { EmployeeDetailsPage } from './employee-details-page';
 
 describe('EmployeeDetailsPage', () => {
   const employee: Employee = {
@@ -145,11 +145,6 @@ describe('EmployeeDetailsPage', () => {
       annualLeave: employee.annualLeave,
       attendancePercentage: employee.attendancePercentage,
     });
-  });
-
-  it('derives two-letter initials from the employee name', () => {
-    expect(initialsFromName('Ahmed Mohamed')).toBe('AM');
-    expect(initialsFromName('Madonna')).toBe('MA');
   });
 
   it('shows the not-found state for a 404', async () => {

@@ -15,6 +15,7 @@ import {
   selectCurrentUser,
   selectEffectiveRole,
 } from '@features/auth/data-access/store';
+import { initialsFromName } from '@shared/utils/initials-from-name';
 
 /** Literal i18n keys for role labels (kept as a map so both keys are referenced). */
 const ROLE_LABEL_KEYS = {
@@ -51,17 +52,8 @@ export class AppShell {
   protected readonly activeTheme = this.themeService.theme;
 
   protected readonly userInitials = computed(() => {
-    const name = this.currentUser()?.name?.trim();
-    if (!name) {
-      return '';
-    }
-
-    const parts = name.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) {
-      return parts[0].slice(0, 2).toUpperCase();
-    }
-
-    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+    const name = this.currentUser()?.name;
+    return name ? initialsFromName(name) : '';
   });
 
   /** Switches UI language from the user menu. */

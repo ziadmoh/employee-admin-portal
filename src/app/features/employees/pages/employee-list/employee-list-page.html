@@ -178,13 +178,18 @@
                   {{ 'employees.columns.name' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let employee">
-                  <a
-                    class="employee-list__name-link"
-                    [routerLink]="['/employees', employee.id]"
-                    queryParamsHandling="preserve"
-                  >
-                    <bdi>{{ employee.name }}</bdi>
-                  </a>
+                  <div class="employee-list__name-cell">
+                    <span class="employee-list__avatar" aria-hidden="true">{{
+                      employeeInitials(employee.name)
+                    }}</span>
+                    <a
+                      class="employee-list__name-link"
+                      [routerLink]="['/employees', employee.id]"
+                      queryParamsHandling="preserve"
+                    >
+                      <bdi>{{ employee.name }}</bdi>
+                    </a>
+                  </div>
                 </td>
               </ng-container>
 
@@ -272,6 +277,9 @@
             @for (employee of items(); track employee.id) {
               <article class="employee-list__card">
                 <div class="employee-list__card-heading">
+                  <span class="employee-list__avatar" aria-hidden="true">{{
+                    employeeInitials(employee.name)
+                  }}</span>
                   <div class="employee-list__card-identity">
                     <a
                       class="employee-list__name-link employee-list__name-link--stretched"
@@ -353,6 +361,7 @@
                 type="button"
                 class="employee-list__page-btn employee-list__page-btn--nav"
                 [disabled]="currentPage() <= 1"
+                [attr.aria-label]="'pagination.previous' | translate"
                 (click)="goToPage(currentPage() - 1)"
               >
                 <mat-icon
@@ -361,28 +370,37 @@
                   aria-hidden="true"
                   >chevron_left</mat-icon
                 >
-                <span>{{ 'pagination.previous' | translate }}</span>
+                <span class="employee-list__page-nav-label">{{
+                  'pagination.previous' | translate
+                }}</span>
               </button>
 
-              @for (page of pageNumbers(); track page) {
-                <button
-                  type="button"
-                  class="employee-list__page-btn"
-                  [class.employee-list__page-btn--active]="page === currentPage()"
-                  [attr.aria-current]="page === currentPage() ? 'page' : null"
-                  (click)="goToPage(page)"
-                >
-                  {{ page }}
-                </button>
+              @for (item of pageItems(); track item.kind === 'page' ? item.page : item.id) {
+                @if (item.kind === 'page') {
+                  <button
+                    type="button"
+                    class="employee-list__page-btn"
+                    [class.employee-list__page-btn--active]="item.page === currentPage()"
+                    [attr.aria-current]="item.page === currentPage() ? 'page' : null"
+                    (click)="goToPage(item.page)"
+                  >
+                    {{ item.page }}
+                  </button>
+                } @else {
+                  <span class="employee-list__page-ellipsis" aria-hidden="true">…</span>
+                }
               }
 
               <button
                 type="button"
                 class="employee-list__page-btn employee-list__page-btn--nav"
                 [disabled]="currentPage() >= totalPages()"
+                [attr.aria-label]="'pagination.next' | translate"
                 (click)="goToPage(currentPage() + 1)"
               >
-                <span>{{ 'pagination.next' | translate }}</span>
+                <span class="employee-list__page-nav-label">{{
+                  'pagination.next' | translate
+                }}</span>
                 <mat-icon
                   fontSet="material-symbols-outlined"
                   class="eap-icon--directional"

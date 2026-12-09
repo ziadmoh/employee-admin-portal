@@ -20,10 +20,28 @@
   position: absolute;
   inset-block-start: 1rem;
   inset-inline-end: 1rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.35rem;
+}
+
+/* Reference: transparent wrapper so the card keeps its original centred layout. */
+.sign-in__split {
+  display: contents;
+}
+
+.sign-in__brand {
+  display: none;
+}
+
+.sign-in__subtitle {
+  display: none;
+}
+
+.sign-in__demo-badge {
+  display: none;
 }
 
 .sign-in__card {
@@ -197,6 +215,8 @@
   line-height: 1.2;
   text-align: start;
   white-space: normal;
+  block-size: auto;
+  min-block-size: 44px;
 
   @include mat.button-overrides(
     (
@@ -207,14 +227,14 @@
   );
 }
 
+/* Reference: no box, so the label and username keep their original stacking. */
+.sign-in__demo-copy {
+  display: contents;
+}
+
 .sign-in__demo-label,
 .sign-in__demo-username {
   display: block;
-}
-
-.sign-in__demo-button {
-  block-size: auto;
-  min-block-size: 44px;
 }
 
 .sign-in__demo-label {
@@ -247,5 +267,304 @@
 
   .sign-in__demo-button {
     inline-size: 100%;
+  }
+}
+
+/* ——— Modern theme ——— */
+:host-context(html[data-theme='modern']) {
+  .sign-in__demo-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    min-inline-size: 0;
+  }
+
+  .sign-in {
+    padding: 4rem 1rem 1.5rem;
+    background:
+      radial-gradient(
+        120% 80% at 10% -10%,
+        var(--eap-accent-container, #e6f4ea) 0%,
+        transparent 55%
+      ),
+      var(--eap-page-bg, #f6f8fa);
+  }
+
+  .sign-in__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: min(100%, 1040px);
+    overflow: hidden;
+    background: var(--eap-surface, #fff);
+    border: 1px solid var(--eap-border, #e3e8ef);
+    border-radius: 18px;
+    box-shadow: var(--eap-shadow-raised, 0 8px 24px rgb(16 24 40 / 12%));
+  }
+
+  .sign-in__brand {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-block-size: 7.5rem;
+    padding: 1.25rem 1.35rem;
+    overflow: hidden;
+    background: linear-gradient(
+      155deg,
+      var(--eap-brand-panel-from, #1e7b3a) 0%,
+      var(--eap-brand-panel-to, #155d2b) 100%
+    );
+    color: var(--eap-on-accent, #fff);
+  }
+
+  .sign-in__brand-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    background:
+      radial-gradient(
+          circle at 18% 22%,
+          var(--eap-brand-dot, rgb(255 255 255 / 55%)) 0 1.5px,
+          transparent 2px
+        )
+        0 0 / 18px 18px,
+      radial-gradient(
+        circle at 82% 78%,
+        var(--eap-brand-ring, rgb(255 255 255 / 35%)) 0 28%,
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 70% 18%,
+        var(--eap-brand-glow, rgb(255 255 255 / 22%)) 0 18%,
+        transparent 20%
+      );
+  }
+
+  .sign-in__brand-copy {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.45rem;
+    max-inline-size: 22rem;
+  }
+
+  .sign-in__brand-name {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .sign-in__brand-tagline {
+    display: none;
+    margin: 0;
+    color: var(--eap-brand-fg-muted, rgb(255 255 255 / 88%));
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .sign-in__card {
+    inline-size: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sign-in__header {
+    place-items: start;
+    padding: 1.75rem 1.75rem 0.35rem;
+    background: transparent;
+  }
+
+  .sign-in__title {
+    color: var(--eap-text, #1b2a3b);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .sign-in__subtitle {
+    display: block;
+    margin: 0.4rem 0 0;
+    color: var(--eap-muted, #5e6c84);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .sign-in__form {
+    gap: 1.1rem;
+    padding: 1.25rem 1.75rem 1.1rem;
+  }
+
+  .sign-in__field {
+    @include mat.form-field-overrides(
+      (
+        filled-container-color: var(--eap-field-fill, #eef2f6),
+        filled-container-shape: var(--eap-field-radius, 10px),
+        container-text-size: 1rem,
+        container-text-weight: 500,
+        filled-label-text-weight: 600,
+      )
+    );
+
+    .mat-mdc-text-field-wrapper {
+      min-block-size: 3.35rem;
+    }
+
+    .mat-mdc-form-field-infix {
+      min-block-size: 3.35rem;
+      padding-block: 0.85rem;
+    }
+  }
+
+  .sign-in__submit {
+    block-size: 3.15rem;
+    margin-block-start: 0.15rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--eap-field-radius, 10px),
+      )
+    );
+  }
+
+  .sign-in__demo {
+    gap: 0.55rem;
+    padding: 1.1rem 1.75rem 1.75rem;
+  }
+
+  .sign-in__demo-title {
+    color: var(--eap-text, #1b2a3b);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .sign-in__demo-actions {
+    gap: 0.65rem;
+  }
+
+  .sign-in__demo-button {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+    min-block-size: 3.5rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    @include mat.button-overrides(
+      (
+        outlined-container-shape: 12px,
+        outlined-outline-color: var(--eap-border, #e3e8ef),
+        outlined-label-text-color: var(--eap-text, #1b2a3b),
+      )
+    );
+
+    &:hover {
+      background: var(--eap-row-hover, #f3f6f9);
+      border-color: var(--eap-field-outline, #cbd5e1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--eap-focus-ring, #0b6bcb);
+      outline-offset: 2px;
+    }
+  }
+
+  .sign-in__demo-badge {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 999px;
+    background: var(--eap-accent-container, #e6f4ea);
+    color: var(--eap-accent, #1e7b3a);
+
+    .mat-icon {
+      font-size: 1.1rem;
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+    }
+  }
+
+  .sign-in__demo-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .sign-in__demo-username {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(html[data-theme='modern']) .sign-in__demo-button {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  :host-context(html[data-theme='modern']) {
+    .sign-in__split {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      min-block-size: 34rem;
+    }
+
+    .sign-in__brand {
+      align-content: center;
+      min-block-size: 100%;
+      padding: 2.5rem 2.25rem;
+    }
+
+    .sign-in__brand-name {
+      font-size: 2rem;
+    }
+
+    .sign-in__brand-tagline {
+      display: block;
+    }
+
+    .sign-in__header {
+      padding: 2rem 2rem 0.25rem;
+    }
+
+    .sign-in__form {
+      padding: 1.35rem 2rem 1.15rem;
+    }
+
+    .sign-in__demo {
+      padding: 1.15rem 2rem 2rem;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  :host-context(html[data-theme='modern']) {
+    .sign-in {
+      padding: 3.5rem 0.75rem 1rem;
+      align-items: start;
+    }
+
+    .sign-in__split {
+      margin-block-start: 0.25rem;
+      border-radius: 16px;
+    }
+
+    .sign-in__demo-actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

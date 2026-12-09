@@ -4,150 +4,175 @@
     <app-language-switcher />
   </div>
 
-  <section class="sign-in__card" aria-labelledby="sign-in-title">
-    <header class="sign-in__header">
-      <h1 id="sign-in-title" class="sign-in__title">{{ 'auth.signIn.title' | translate }}</h1>
-    </header>
-
-    <form
-      id="sign-in-form"
-      name="signIn"
-      class="sign-in__form"
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-      novalidate
-    >
-      @if (bannerReason(); as reason) {
-        <p
-          class="sign-in__notice"
-          [class.sign-in__notice--warning]="reason === 'expired'"
-          role="status"
-          aria-live="polite"
-        >
-          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon>
-          <span>
-            @switch (reason) {
-              @case ('auth') {
-                {{ 'auth.signIn.banner.auth' | translate }}
-              }
-              @case ('expired') {
-                {{ 'auth.signIn.banner.expired' | translate }}
-              }
-              @case ('signedOut') {
-                {{ 'auth.signIn.banner.signedOut' | translate }}
-              }
-            }
-          </span>
-        </p>
-      }
-
-      @if (loginErrorKey(); as errorKey) {
-        <p class="sign-in__alert" role="alert">{{ errorKey | translate }}</p>
-      }
-
-      <mat-form-field
-        appearance="fill"
-        class="sign-in__field eap-pill-field"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
-      >
-        <mat-label>{{ 'auth.signIn.username' | translate }}</mat-label>
-        <input
-          matInput
-          id="username"
-          name="username"
-          type="text"
-          formControlName="username"
-          autocomplete="username"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-          [attr.aria-required]="true"
-        />
-        @if (form.controls.username.hasError('required') && form.controls.username.touched) {
-          <mat-error>
-            {{ 'validation.required' | translate: { field: ('auth.signIn.username' | translate) } }}
-          </mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field
-        appearance="fill"
-        class="sign-in__field eap-pill-field"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
-      >
-        <mat-label>{{ 'auth.signIn.password' | translate }}</mat-label>
-        <input
-          matInput
-          id="password"
-          name="password"
-          [type]="passwordVisible() ? 'text' : 'password'"
-          formControlName="password"
-          autocomplete="current-password"
-          [attr.aria-required]="true"
-        />
-        <button
-          matIconButton
-          matSuffix
-          type="button"
-          class="sign-in__visibility"
-          [attr.aria-label]="
-            (passwordVisible() ? 'auth.signIn.hidePassword' : 'auth.signIn.showPassword')
-              | translate
-          "
-          [attr.aria-pressed]="passwordVisible()"
-          aria-controls="password"
-          (click)="togglePasswordVisibility()"
-        >
-          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
-            {{ passwordVisible() ? 'visibility_off' : 'visibility' }}
-          </mat-icon>
-        </button>
-        @if (form.controls.password.hasError('required') && form.controls.password.touched) {
-          <mat-error>
-            {{ 'validation.required' | translate: { field: ('auth.signIn.password' | translate) } }}
-          </mat-error>
-        }
-      </mat-form-field>
-
-      <button type="submit" matButton="filled" class="sign-in__submit" [disabled]="isLoggingIn()">
-        @if (isLoggingIn()) {
-          <mat-progress-spinner
-            class="sign-in__spinner"
-            diameter="18"
-            strokeWidth="3"
-            mode="indeterminate"
-            aria-hidden="true"
-          />
-        }
-        <span>{{ 'auth.signIn.submit' | translate }}</span>
-      </button>
-    </form>
-
-    <div class="sign-in__demo">
-      <h2 class="sign-in__demo-title">{{ 'auth.signIn.demo.title' | translate }}</h2>
-      <p class="sign-in__demo-hint">{{ 'auth.signIn.demo.hint' | translate }}</p>
-      <div class="sign-in__demo-actions">
-        <button
-          type="button"
-          matButton="outlined"
-          class="sign-in__demo-button"
-          (click)="fillDemoAccount('sop1')"
-        >
-          <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop1' | translate }}</span>
-          <bdi class="sign-in__demo-username">{{ demoAccounts.sop1.username }}</bdi>
-        </button>
-        <button
-          type="button"
-          matButton="outlined"
-          class="sign-in__demo-button"
-          (click)="fillDemoAccount('sop2')"
-        >
-          <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop2' | translate }}</span>
-          <bdi class="sign-in__demo-username">{{ demoAccounts.sop2.username }}</bdi>
-        </button>
+  <div class="sign-in__split">
+    <aside class="sign-in__brand">
+      <div class="sign-in__brand-pattern" aria-hidden="true"></div>
+      <div class="sign-in__brand-copy">
+        <p class="sign-in__brand-name">{{ 'app.title' | translate }}</p>
+        <p class="sign-in__brand-tagline">{{ 'auth.signIn.tagline' | translate }}</p>
       </div>
-    </div>
-  </section>
+    </aside>
+
+    <section class="sign-in__card" aria-labelledby="sign-in-title">
+      <header class="sign-in__header">
+        <h1 id="sign-in-title" class="sign-in__title">{{ 'auth.signIn.title' | translate }}</h1>
+        <p class="sign-in__subtitle">{{ 'auth.signIn.welcome' | translate }}</p>
+      </header>
+
+      <form
+        id="sign-in-form"
+        name="signIn"
+        class="sign-in__form"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+        @if (bannerReason(); as reason) {
+          <p
+            class="sign-in__notice"
+            [class.sign-in__notice--warning]="reason === 'expired'"
+            role="status"
+            aria-live="polite"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon>
+            <span>
+              @switch (reason) {
+                @case ('auth') {
+                  {{ 'auth.signIn.banner.auth' | translate }}
+                }
+                @case ('expired') {
+                  {{ 'auth.signIn.banner.expired' | translate }}
+                }
+                @case ('signedOut') {
+                  {{ 'auth.signIn.banner.signedOut' | translate }}
+                }
+              }
+            </span>
+          </p>
+        }
+
+        @if (loginErrorKey(); as errorKey) {
+          <p class="sign-in__alert" role="alert">{{ errorKey | translate }}</p>
+        }
+
+        <mat-form-field
+          appearance="fill"
+          class="sign-in__field eap-pill-field"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <mat-label>{{ 'auth.signIn.username' | translate }}</mat-label>
+          <input
+            matInput
+            id="username"
+            name="username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            [attr.aria-required]="true"
+          />
+          @if (form.controls.username.hasError('required') && form.controls.username.touched) {
+            <mat-error>
+              {{
+                'validation.required' | translate: { field: ('auth.signIn.username' | translate) }
+              }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field
+          appearance="fill"
+          class="sign-in__field eap-pill-field"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <mat-label>{{ 'auth.signIn.password' | translate }}</mat-label>
+          <input
+            matInput
+            id="password"
+            name="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            [attr.aria-required]="true"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            class="sign-in__visibility"
+            [attr.aria-label]="
+              (passwordVisible() ? 'auth.signIn.hidePassword' : 'auth.signIn.showPassword')
+                | translate
+            "
+            [attr.aria-pressed]="passwordVisible()"
+            aria-controls="password"
+            (click)="togglePasswordVisibility()"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+              {{ passwordVisible() ? 'visibility_off' : 'visibility' }}
+            </mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <mat-error>
+              {{
+                'validation.required' | translate: { field: ('auth.signIn.password' | translate) }
+              }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <button type="submit" matButton="filled" class="sign-in__submit" [disabled]="isLoggingIn()">
+          @if (isLoggingIn()) {
+            <mat-progress-spinner
+              class="sign-in__spinner"
+              diameter="18"
+              strokeWidth="3"
+              mode="indeterminate"
+              aria-hidden="true"
+            />
+          }
+          <span>{{ 'auth.signIn.submit' | translate }}</span>
+        </button>
+      </form>
+
+      <div class="sign-in__demo">
+        <h2 class="sign-in__demo-title">{{ 'auth.signIn.demo.title' | translate }}</h2>
+        <p class="sign-in__demo-hint">{{ 'auth.signIn.demo.hint' | translate }}</p>
+        <div class="sign-in__demo-actions">
+          <button
+            type="button"
+            matButton="outlined"
+            class="sign-in__demo-button"
+            (click)="fillDemoAccount('sop1')"
+          >
+            <span class="sign-in__demo-badge" aria-hidden="true">
+              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+            </span>
+            <span class="sign-in__demo-copy">
+              <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop1' | translate }}</span>
+              <bdi class="sign-in__demo-username">{{ demoAccounts.sop1.username }}</bdi>
+            </span>
+          </button>
+          <button
+            type="button"
+            matButton="outlined"
+            class="sign-in__demo-button"
+            (click)="fillDemoAccount('sop2')"
+          >
+            <span class="sign-in__demo-badge" aria-hidden="true">
+              <mat-icon fontSet="material-symbols-outlined">admin_panel_settings</mat-icon>
+            </span>
+            <span class="sign-in__demo-copy">
+              <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop2' | translate }}</span>
+              <bdi class="sign-in__demo-username">{{ demoAccounts.sop2.username }}</bdi>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>

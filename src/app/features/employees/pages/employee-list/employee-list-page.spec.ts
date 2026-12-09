@@ -294,6 +294,20 @@ describe('EmployeeListPage', () => {
     expect(link?.getAttribute('href')).toBe('/employees/1');
   });
 
+  it('renders an initials avatar element beside each employee name', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const avatars = fixture.nativeElement.querySelectorAll(
+      '.employee-list__table .employee-list__avatar',
+    ) as NodeListOf<HTMLElement>;
+    expect(avatars.length).toBe(employees.length);
+    expect(avatars[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(avatars[0]?.textContent?.trim()).toBe('TH');
+  });
+
   it('navigates when a non-link row cell is clicked', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
