@@ -1,59 +1,233 @@
-# EmployeeAdminPortal
+# Employee Admin Portal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular 22 admin portal for managing employee records with two roles (SOP1, SOP2).
+Built for the Senior Frontend assignment: Sign In, a paginated employee list, an
+add / edit drawer sheet, delete confirmation, an employee details page with three
+stats cards, and the same cards packaged as a reusable `<employee-stats>` web component.
+English and Arabic (RTL) are supported on every screen.
 
-## Development server
+## Tech stack
 
-To start a local development server, run:
+| Area          | Choice                                                                                |
+| ------------- | ------------------------------------------------------------------------------------- |
+| Framework     | Angular 22.3 (standalone components, zoneless, signals)                               |
+| UI            | Angular Material / CDK 22.3 for components, Bootstrap 5 grid for layout               |
+| State         | NgRx Store + Effects 22 (`auth` root feature, `employees` lazy feature), RxJS         |
+| i18n          | @ngx-translate 18 (runtime JSON files in `public/i18n`), CDK `Directionality` for RTL |
+| Web component | @angular/elements 22.3.2, separate build project, Shadow DOM                          |
+| Mock API      | json-server 0.17.4 with custom middleware (`mock-api/`)                               |
+| Tests         | Vitest via `ng test`, `node:test` for the mock API and scripts                        |
+| Quality       | ESLint (angular-eslint), Prettier, an i18n checker (`scripts/check-i18n.mjs`)         |
 
-```bash
-ng serve
-```
+## Prerequisites
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js 22 LTS and npm 10
+- Free ports 4200 (app) and 3000 (mock API)
+- Internet access for 
+pm ci and the production builds (they inline the Google Fonts CSS)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Setup and run
 
 ```bash
-ng build
+npm ci            # install exact dependencies from package-lock.json
+npm start         # starts the mock API (http://localhost:3000) and the app (http://localhost:4200)
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Or start them separately:
 
 ```bash
-ng test
+npm run mock-api  # mock API only, port 3000 (override with MOCK_API_PORT)
+npx ng serve      # Angular dev server only, port 4200
 ```
 
-## Running end-to-end tests
+Open http://localhost:4200 and sign in with one of the test users.
 
-For end-to-end (e2e) testing, run:
+## Test users
+
+| Role | Username    | Password   | Can delete                                 |
+| ---- | ----------- | ---------- | ------------------------------------------ |
+| SOP1 | `sop1.user` | `Sop1@123` | No (delete button hidden, API returns 403) |
+| SOP2 | `sop2.user` | `Sop2@123` | Yes                                        |
+
+The users live in `mock-api/users.json`, the employees in `mock-api/db.json`.
+The mock API keeps data in memory, so a restart resets it. Endpoints, validation and
+error shapes are documented in [mock-api/README.md](mock-api/README.md).
+
+## Commands
+
+| Command                 | What it does                                                           |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `npm start`             | Mock API + Angular app together                                        |
+| `npm run mock-api`      | Mock API only                                                          |
+| `npm test`              | Unit tests in watch mode (Vitest)                                      |
+| `npm run test:ci`       | Unit tests once                                                        |
+| `npm run test:mock-api` | Mock API contract and security tests                                   |
+| `npm run test:scripts`  | Tests for the i18n checker                                             |
+| `npm run lint`          | ESLint for the app and the element project                             |
+| `npm run i18n:check`    | Fails on hard-coded template text or missing / unused translation keys |
+| `npm run build:app`     | Production build of the app (`dist/employee-admin-portal`)             |
+| `npm run build:element` | Production build of the web component (`dist/employee-stats-element`)  |
+| `npm run verify`        | All of the above checks and both builds, as run in CI                  |
+
+Required unit tests from the assignment:
+
+- Auth Guard: `src/app/core/auth/auth.guard.spec.ts`
+- NgRx effects: `src/app/features/auth/data-access/store/auth.effects.spec.ts`,
+  `src/app/features/employees/data-access/store/employees.effects.spec.ts`
+- NgRx reducers: `src/app/features/auth/data-access/store/auth.reducer.spec.ts`,
+  `src/app/features/employees/data-access/store/employees.reducer.spec.ts`
+
+## Web component `<employee-stats>`
+
+The three employee cards (performance, annual leave, attendance) are one standalone
+component, `src/app/shared/employee-stats`. The details page uses it directly, and the
+`projects/employee-stats-element` build wraps it with Angular Elements. The component
+has no dependency on the router, the NgRx store or ngx-translate. It carries its own
+small en / ar dictionary and uses Shadow DOM, so page styles and component styles don't
+affect each other.
+
+### Build
 
 ```bash
-ng e2e
+npm run build:element
+# output: dist/employee-stats-element/browser/main.js (single ES module, no index.html)
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Use it in a plain HTML page
 
-## Additional Resources
+```html
+<script type="module" src="dist/employee-stats-element/browser/main.js"></script>
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+<employee-stats
+  lang="en"
+  employee='{"performance":{"score":87,"rating":"Excellent"},"annualLeave":{"total":21,"used":8,"remaining":13},"attendancePercentage":96}'
+></employee-stats>
+
+<script type="module">
+  const el = document.querySelector('employee-stats');
+  await customElements.whenDefined('employee-stats');
+  el.addEventListener('cardClick', (event) => console.log(event.detail)); // 'performance' | 'annualLeave' | 'attendance'
+  el.lang = 'ar'; // text and layout direction switch to Arabic / RTL
+  el.employee = {
+    performance: { score: 72, rating: 'Good' },
+    annualLeave: { total: 21, used: 15, remaining: 6 },
+    attendancePercentage: 88,
+  };
+</script>
+```
+
+| API                                | Type                                                          | Notes                                                         |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `employee` (property or attribute) | object, or a JSON string in the attribute                     | Missing or invalid data shows an empty state; it never throws |
+| `lang` (property or attribute)     | `'en' \| 'ar'`                                                | Any other value falls back to `en`; sets `dir` on the element |
+| `cardClick` (DOM event)            | `CustomEvent<'performance' \| 'annualLeave' \| 'attendance'>` | Fired when a card is clicked or activated with the keyboard   |
+
+A complete demo is in [examples/employee-stats-plain.html](examples/employee-stats-plain.html).
+ES modules don't load from `file://`, so serve the repository root with any static server:
+
+```bash
+npm run build:element
+npx http-server -p 8080 .
+# open http://localhost:8080/examples/employee-stats-plain.html
+```
+
+The demo page sets aggressive global styles (crimson monospace text) to show that they
+don't leak into the cards, and logs every `cardClick` event.
+
+Theming: the cards read optional CSS custom properties from the page
+(`--eap-text`, `--eap-panel`, `--eap-info`, `--eap-muted`, `--eap-header`,
+`--eap-success`), with built-in defaults.
+
+## Project structure
+
+```text
+src/app/
+  core/        app-wide services: auth (guards, session), http (interceptor, ApiError),
+               i18n (LanguageService, directionality, title strategy), layout (app shell), config
+  features/
+    auth/      Sign In page and the auth NgRx feature
+    employees/ list, details, drawer sheet, the employees NgRx feature (lazy routes)
+  shared/      employee-stats (also the web component), confirm dialog, language switcher,
+               directives (*appHasRole)
+projects/employee-stats-element/   Angular Elements entry for <employee-stats>
+mock-api/      json-server mock API with middleware and tests
+scripts/       i18n checker and its tests
+public/i18n/   en.json and ar.json
+docs/          plans and decision records (ADRs)
+```
+
+## How it works
+
+- **Auth:** `POST /login` returns a mock token and the user. The session is stored in
+  `localStorage` and restored at startup, so a refresh keeps the user signed in.
+  `authGuard` protects every page except Sign In; `guestGuard` sends signed-in users away from it.
+- **Interceptor:** adds `Authorization: Bearer <token>` to API requests, maps errors to a
+  typed `ApiError` in one place, and on `401` ends the session and returns to Sign In.
+- **Employees:** the list page reads `page` from the URL, dispatches `loadPage`, and the
+  effect requests `GET /employees?_page=N&_limit=5` (server-side pagination). Add, edit
+  and delete go through effects, show the required snack bar messages and then reload the
+  current page so the list always shows the latest data. Clicking a row opens the details
+  page; the edit and delete icons stop propagation.
+- **Roles:** SOP1 never sees the delete button. The delete effect also refuses for SOP1,
+  and the mock API returns 403, so the rule holds at three levels.
+- **i18n and RTL:** every user-facing string is a translation key. Switching language
+  updates the text, `<html lang/dir>` and the CDK `Directionality`, so Material overlays
+  (drawer, dialog, snack bar) follow the direction. Layout uses CSS logical properties.
+  The Arabic text was drafted with an AI tool and reviewed for meaning and consistency.
+- **Responsive:** every screen works on desktop; on small screens the employee list
+  switches from the table to stacked cards.
+
+## Bonus tasks
+
+- **Search:** the list has a search box. Typing is debounced (300 ms), the term is kept in
+  the URL as `?q=` (with `page` reset to 1), and the effect calls
+  `GET /employees?q=...&_page=N&_limit=5` with `switchMap`, so an outdated response is
+  cancelled and never overwrites a newer one. Reloading or sharing the URL keeps the search.
+- **Permissions directive:** `*appHasRole="'SOP2'"`
+  (`src/app/shared/directives/has-role`) shows or hides actions by the signed-in user's
+  role. The delete buttons in the table and the mobile cards use it.
+- **Lazy loading and `@defer`:** Sign In and the employees feature (with its NgRx state) are
+  lazy routes, and the stats cards on the details page are inside `@defer (on viewport)`
+  with placeholder and loading blocks, so they load in a separate chunk.
+
+## Decisions and trade-offs
+
+Full records are in [docs/decisions](docs/decisions/README.md). The main ones:
+
+| Decision                                                                 | Alternatives considered                                         | Why                                                                                                                  |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| NgRx Store + Effects with feature stores (`auth` root, `employees` lazy) | NgRx SignalStore, ComponentStore, plain services                | The assignment asks for NgRx; classic Store makes actions, reducers, selectors and effects explicit and easy to test |
+| Standalone, zoneless, signal-based components, OnPush                    | NgModules, Zone.js                                              | Angular 22 defaults; less code and predictable change detection                                                      |
+| ngx-translate with runtime JSON                                          | Angular built-in i18n (`$localize`)                             | Language switch at runtime without separate builds per locale                                                        |
+| RTL through `dir` + CDK `Directionality` + logical CSS                   | Separate RTL stylesheets                                        | One stylesheet; overlays follow the direction automatically                                                          |
+| json-server 0.17.4 + custom middleware                                   | MSW, a hand-written Express server                              | Real HTTP with pagination and full-text search for free; middleware adds login, tokens, roles and validation         |
+| Session in `localStorage`                                                | HttpOnly cookie                                                 | No real backend; a production app should use an HttpOnly cookie and refresh tokens                                   |
+| `<employee-stats>` as one shared component, Shadow DOM, own dictionary   | A copy of the cards for the element, or ngx-translate inside it | One source of truth; the element stays independent of the app and its styles are isolated                            |
+| Vitest via `ng test`                                                     | Karma / Jasmine, Jest                                           | Angular 22 default runner, fast and headless                                                                         |
+| Custom i18n checker in CI                                                | Manual review                                                   | Catches hard-coded text and missing keys before review                                                               |
+
+**Left out on purpose:** the "Forgot Username / Password" link and the bulk-select
+checkboxes / top Delete button (marked not required), real authentication, and charts
+on the details page (not required).
+
+**Known limitations:**
+
+- An overlay that is already open doesn't flip direction when the language changes; it
+  uses the new direction the next time it opens.
+- The main bundle is slightly above the default 500 kB warning budget (about 549 kB raw, about 125 kB transferred), because Material components used by the shell and the auth
+  effects are in the initial chunk. Feature routes are lazy-loaded.
+- The mock token is a random string without expiry; the API only checks that it exists.
+
+**With more time I would:**
+
+- add end-to-end tests (Playwright) for both roles and both languages;
+- add an HttpOnly cookie session with token expiry and refresh;
+- trim the initial bundle by lazy-loading the snack bar and the shell's Material pieces;
+- add sorting, column filters and bulk delete to the list;
+- publish `<employee-stats>` as a versioned npm package with its own changelog.
+
+## Use of AI tools
+
+AI coding tools helped generate parts of the code, tests and the Arabic translations.
+Every change was reviewed, adjusted where needed, and checked with lint, unit tests, the
+i18n checker, both builds, and manual checks in the browser in English and Arabic for both roles.
