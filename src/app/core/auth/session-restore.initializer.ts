@@ -7,6 +7,7 @@ import { readSession } from './session-storage';
 
 /**
  * Dispatches `sessionRestored` with the stored session before first navigation.
+ * Role claims in localStorage are not trusted until `verifySession$` confirms via GET /me.
  */
 export function restoreSession(): void {
   const store = inject(Store);

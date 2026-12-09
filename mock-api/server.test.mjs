@@ -395,6 +395,40 @@ describe('401', () => {
   }
 });
 
+describe('GET /me', () => {
+  /** @type {import('http').Server} */
+  let server;
+  /** @type {string} */
+  let baseUrl;
+
+  before(async () => {
+    ({ server, baseUrl } = await startServer());
+  });
+
+  after(async () => {
+    await closeServer(server);
+  });
+
+  it('without a token returns 401 Unauthorized', async () => {
+    const { res, body } = await api(baseUrl, '/me');
+    assert.equal(res.status, 401);
+    assert.deepEqual(body, { message: 'Unauthorized' });
+  });
+
+  it('with a valid SOP1 token returns the SOP1 user', async () => {
+    const sop1 = await login(baseUrl, 'SOP1');
+    assert.equal(sop1.res.status, 200);
+
+    const { res, body } = await api(baseUrl, '/me', { token: sop1.body.token });
+    assert.equal(res.status, 200);
+    assert.deepEqual(Object.keys(body).sort(), ['id', 'name', 'role', 'username']);
+    assert.equal(body.role, 'SOP1');
+    assert.equal(body.username, 'sop1.user');
+    assert.equal(body.name, 'Sara Ali');
+    assert.equal(body.id, sop1.body.user.id);
+  });
+});
+
 describe('403', () => {
   /** @type {import('http').Server} */
   let server;

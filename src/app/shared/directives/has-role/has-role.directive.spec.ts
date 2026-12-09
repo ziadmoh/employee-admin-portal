@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
-import { selectUserRole } from '@features/auth/data-access/store';
+import { selectEffectiveRole } from '@features/auth/data-access/store';
 
 import { HasRoleDirective } from './has-role.directive';
 
@@ -34,7 +34,7 @@ describe('HasRoleDirective', () => {
       imports: [HostWithElseComponent, HostWithRolesInputComponent],
       providers: [
         provideMockStore({
-          selectors: [{ selector: selectUserRole, value: 'SOP1' }],
+          selectors: [{ selector: selectEffectiveRole, value: 'SOP1' }],
         }),
       ],
     }).compileComponents();
@@ -47,7 +47,7 @@ describe('HasRoleDirective', () => {
   });
 
   it('renders for a matching role and hides for another role', async () => {
-    store.overrideSelector(selectUserRole, 'SOP2');
+    store.overrideSelector(selectEffectiveRole, 'SOP2');
     store.refreshState();
 
     const fixture = TestBed.createComponent(HostWithElseComponent);
@@ -58,7 +58,7 @@ describe('HasRoleDirective', () => {
     expect(fixture.nativeElement.querySelector('.gated')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.denied')).toBeNull();
 
-    store.overrideSelector(selectUserRole, 'SOP1');
+    store.overrideSelector(selectEffectiveRole, 'SOP1');
     store.refreshState();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -68,7 +68,7 @@ describe('HasRoleDirective', () => {
   });
 
   it('renders the else template when the role does not match', async () => {
-    store.overrideSelector(selectUserRole, 'SOP1');
+    store.overrideSelector(selectEffectiveRole, 'SOP1');
     store.refreshState();
 
     const fixture = TestBed.createComponent(HostWithElseComponent);
@@ -80,7 +80,7 @@ describe('HasRoleDirective', () => {
   });
 
   it('updates the view when the role changes', async () => {
-    store.overrideSelector(selectUserRole, 'SOP1');
+    store.overrideSelector(selectEffectiveRole, 'SOP1');
     store.refreshState();
 
     const fixture = TestBed.createComponent(HostWithElseComponent);
@@ -89,7 +89,7 @@ describe('HasRoleDirective', () => {
 
     expect(fixture.nativeElement.querySelector('.allowed')).toBeNull();
 
-    store.overrideSelector(selectUserRole, 'SOP2');
+    store.overrideSelector(selectEffectiveRole, 'SOP2');
     store.refreshState();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -99,7 +99,7 @@ describe('HasRoleDirective', () => {
   });
 
   it('accepts a readonly array of roles', async () => {
-    store.overrideSelector(selectUserRole, 'SOP2');
+    store.overrideSelector(selectEffectiveRole, 'SOP2');
     store.refreshState();
 
     const fixture = TestBed.createComponent(HostWithRolesInputComponent);

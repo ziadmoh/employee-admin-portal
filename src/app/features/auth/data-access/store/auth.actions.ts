@@ -1,7 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 import type { ApiError } from '@core/http/api-error';
-import type { Session } from '@core/auth/auth.models';
+import type { AuthUser, Session } from '@core/auth/auth.models';
 
 /** Auth feature actions (source: Auth). */
 export const AuthActions = createActionGroup({
@@ -12,6 +12,8 @@ export const AuthActions = createActionGroup({
     'Login Failure': props<{ error: ApiError }>(),
     Logout: emptyProps(),
     'Session Restored': props<{ session: Session | null }>(),
+    'Session Verified': props<{ user: AuthUser }>(),
+    'Session Verification Failed': props<{ error: ApiError }>(),
     'Session Expired': emptyProps(),
   },
 });
