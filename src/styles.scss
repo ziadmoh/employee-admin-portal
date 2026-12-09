@@ -68,7 +68,15 @@
   --eap-track: rgb(255 255 255 / 35%);
   --eap-warning-accent: #f59e0b;
   --eap-focus-ring: #03a9f4;
+  /* Header / filled accent buttons: ring must stay ≥3:1 against dark / green surfaces. */
+  --eap-focus-ring-on-dark: #ffffff;
   --eap-content-max: 1320px;
+  --eap-snackbar-bg: #323232;
+  --eap-snackbar-fg: #ffffff;
+  --eap-snackbar-action: #57b846;
+  --eap-snackbar-error-bg: #c62828;
+  --eap-snackbar-error-fg: #ffffff;
+  --eap-snackbar-error-action: #ffcdd2;
 }
 
 html {
@@ -159,7 +167,14 @@ html[data-theme='modern'] {
   --eap-track: rgb(255 255 255 / 35%);
   --eap-warning-accent: #b54708;
   --eap-focus-ring: #0b6bcb;
+  --eap-focus-ring-on-dark: #ffffff;
   --eap-content-max: 1200px;
+  --eap-snackbar-bg: #1b2a3b;
+  --eap-snackbar-fg: #ffffff;
+  --eap-snackbar-action: #7dcea0;
+  --eap-snackbar-error-bg: #d92d20;
+  --eap-snackbar-error-fg: #ffffff;
+  --eap-snackbar-error-action: #fecaca;
   --eap-radius-dialog: 16px;
   --eap-row-height: 48px;
   --eap-header-row-height: 48px;
@@ -239,6 +254,16 @@ html[data-theme='modern'][dir='rtl'] body {
   letter-spacing: 0;
 }
 
+/* Tables / cards inherit body line-height; keep cells from clipping Arabic glyphs. */
+html[data-theme='modern'][dir='rtl'] {
+  .employee-list__table .mat-mdc-cell,
+  .employee-list__table .mat-mdc-header-cell,
+  .employee-list__card,
+  .employee-details__basic-value {
+    line-height: 1.6;
+  }
+}
+
 body {
   // Default the application to a light color theme. This can be changed to
   // `dark` to enable the dark color theme, or to `light dark` to defer to the
@@ -265,6 +290,95 @@ html[dir='rtl'] body {
 app-root {
   display: block;
   min-block-size: 100%;
+}
+
+/* Keyboard focus: visible ring on every interactive control (mouse clicks stay quiet). */
+:where(
+  a,
+  button,
+  summary,
+  [href],
+  input,
+  select,
+  textarea,
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  outline: 2px solid var(--eap-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Filled green / danger / slate-header controls need a light ring (≥3:1 on dark fills). */
+.employee-list__header :where(a, button):focus-visible,
+.employee-list__add:focus-visible,
+.employee-list__retry:focus-visible,
+.employee-list__clear-search:focus-visible,
+.employee-drawer__submit:focus-visible,
+.confirm-dialog__confirm:focus-visible,
+.sign-in__submit:focus-visible,
+button[matButton='filled']:focus-visible,
+a[mat-flat-button]:focus-visible {
+  outline-color: var(--eap-focus-ring-on-dark, var(--eap-focus-ring));
+}
+
+.employee-list__page-btn--active:focus-visible {
+  outline-color: var(--eap-focus-ring-on-dark, var(--eap-focus-ring));
+}
+
+.employee-list__title:focus-visible {
+  outline: 2px solid var(--eap-focus-ring-on-dark, var(--eap-focus-ring));
+  outline-offset: 2px;
+}
+
+/* Directional icons (chevrons, logout) flip in RTL. */
+[dir='rtl'] .eap-icon--directional {
+  transform: scaleX(-1);
+}
+
+/* Snack bars: token colours; Reference stays dark panel + green action (PDF-like). */
+.eap-snackbar.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--eap-snackbar-bg);
+  --mat-snack-bar-supporting-text-color: var(--eap-snackbar-fg);
+  --mat-snack-bar-button-color: var(--eap-snackbar-action);
+}
+
+.eap-snackbar--error.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--eap-snackbar-error-bg);
+  --mat-snack-bar-supporting-text-color: var(--eap-snackbar-error-fg);
+  --mat-snack-bar-button-color: var(--eap-snackbar-error-action);
+}
+
+.eap-snackbar--success.mat-mdc-snack-bar-container,
+.eap-snackbar--undo.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--eap-snackbar-bg);
+  --mat-snack-bar-supporting-text-color: var(--eap-snackbar-fg);
+  --mat-snack-bar-button-color: var(--eap-snackbar-action);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  // Material ripples / drawer / dialog motion (functionality preserved).
+  .mat-ripple-element,
+  .mdc-button__ripple,
+  .mdc-icon-button__ripple,
+  .mdc-list-item__ripple {
+    display: none !important;
+  }
+
+  .mat-drawer-transition .mat-drawer-content,
+  .mat-drawer,
+  .mat-mdc-dialog-container,
+  .mat-mdc-snack-bar-container {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* Pill-shaped filled form field (Sign In, Figure 1). Global because the MDC wrapper is outside component encapsulation. */

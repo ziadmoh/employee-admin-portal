@@ -55,4 +55,35 @@ describe('ConfirmDialog', () => {
 
     expect(dialogRef.close).toHaveBeenCalledWith(false);
   });
+
+  it('renders the employee name inside bdi when provided', async () => {
+    TestBed.resetTestingModule();
+    dialogRef = { close: vi.fn() };
+
+    await TestBed.configureTestingModule({
+      imports: [ConfirmDialog],
+      providers: [
+        provideTranslateService(),
+        { provide: MatDialogRef, useValue: dialogRef },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            ...data,
+            employeeName: 'Thomas Hardy',
+          } satisfies ConfirmDialogData,
+        },
+      ],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', en);
+    await translate.use('en');
+
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const subject = fixture.nativeElement.querySelector('.confirm-dialog__subject bdi');
+    expect(subject?.textContent?.trim()).toBe('Thomas Hardy');
+  });
 });

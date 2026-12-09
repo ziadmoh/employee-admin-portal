@@ -19,6 +19,8 @@ export interface ConfirmDialogData {
   readonly messageKey: string;
   readonly confirmKey: string;
   readonly cancelKey: string;
+  /** Optional subject name rendered in `<bdi>` under the message (e.g. delete confirm). */
+  readonly employeeName?: string;
 }
 
 /**

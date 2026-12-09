@@ -90,7 +90,12 @@
           <mat-divider />
 
           <button type="button" mat-menu-item class="app-shell__logout" (click)="logout()">
-            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">logout</mat-icon>
+            <mat-icon
+              fontSet="material-symbols-outlined"
+              class="eap-icon--directional"
+              aria-hidden="true"
+              >logout</mat-icon
+            >
             <span>{{ 'layout.logout' | translate }}</span>
           </button>
         </mat-menu>
