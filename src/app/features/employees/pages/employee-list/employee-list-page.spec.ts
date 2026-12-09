@@ -123,7 +123,7 @@ describe('EmployeeListPage', () => {
         {
           provide: MatDialog,
           useValue: {
-            open: vi.fn().mockReturnValue({ afterClosed: () => of(false) }),
+            open: vi.fn().mockReturnValue({ afterClosed: () => of(false), close: dialogClose }),
           },
         },
       ],
@@ -136,6 +136,8 @@ describe('EmployeeListPage', () => {
     translate.setTranslation('en', en);
     await translate.use('en');
   }
+
+  const dialogClose = vi.fn();
 
   afterEach(() => {
     store?.resetSelectors();
@@ -168,6 +170,25 @@ describe('EmployeeListPage', () => {
         '.employee-list__table .employee-list__action--delete',
       ).length,
     ).toBeGreaterThan(0);
+  });
+
+  it('closes an open delete dialog when the page is destroyed', async () => {
+    await setup();
+    dialogClose.mockClear();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const deleteButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.employee-list__table .employee-list__action--delete',
+    );
+    deleteButton.click();
+    expect(TestBed.inject(MatDialog).open).toHaveBeenCalledOnce();
+    expect(dialogClose).not.toHaveBeenCalled();
+
+    fixture.destroy();
+
+    expect(dialogClose).toHaveBeenCalledOnce();
   });
 
   it('does not navigate when edit is clicked', async () => {

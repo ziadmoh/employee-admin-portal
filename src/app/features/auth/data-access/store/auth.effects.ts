@@ -1,5 +1,4 @@
 import { inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -67,12 +66,11 @@ export const loginSuccess$ = createEffect(
 
 /** Clears the session and returns to Sign In after logout. */
 export const logout$ = createEffect(
-  (actions$ = inject(Actions), router = inject(Router), dialog = inject(MatDialog)) =>
+  (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(AuthActions.logout),
       tap(() => {
         clearSession();
-        dialog.closeAll();
         void router.navigateByUrl('/sign-in');
       }),
     ),
@@ -84,7 +82,6 @@ export const sessionExpired$ = createEffect(
   (
     actions$ = inject(Actions),
     router = inject(Router),
-    dialog = inject(MatDialog),
     snackBar = inject(MatSnackBar),
     translate = inject(TranslateService),
   ) =>
@@ -92,7 +89,6 @@ export const sessionExpired$ = createEffect(
       ofType(AuthActions.sessionExpired),
       tap(() => {
         clearSession();
-        dialog.closeAll();
         snackBar.open(translate.instant('auth.sessionExpired'), undefined, {
           duration: 4000,
         });
