@@ -60,6 +60,28 @@
   inline-size: min(100%, 22rem);
 }
 
+.employee-list__search-shortcut {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0.25rem;
+  pointer-events: none;
+}
+
+.employee-list__kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.35rem;
+  min-block-size: 1.35rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--eap-border);
+  border-radius: var(--eap-radius-control, 0.25rem);
+  background: var(--eap-surface);
+  color: var(--eap-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
 .employee-list__add {
   display: inline-flex;
   align-items: center;
@@ -84,12 +106,41 @@
   );
 }
 
+.employee-list__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .employee-list__state {
   display: grid;
   place-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   padding: 2.5rem 1.25rem;
   text-align: center;
+}
+
+.employee-list__state-icon {
+  font-size: 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--eap-muted);
+}
+
+.employee-list__state--error {
+  background: var(--eap-alert-bg);
+  color: var(--eap-alert-text);
+
+  .employee-list__state-icon,
+  .employee-list__state-text {
+    color: var(--eap-alert-text);
+  }
 }
 
 .employee-list__state-text {
@@ -98,7 +149,15 @@
   font-size: 0.95rem;
 }
 
-.employee-list__retry {
+.employee-list__state-hint {
+  margin: 0;
+  max-inline-size: 28rem;
+  color: var(--eap-muted);
+  font-size: 0.875rem;
+}
+
+.employee-list__retry,
+.employee-list__clear-search {
   @include mat.button-overrides(
     (
       filled-container-color: var(--eap-header),
@@ -146,6 +205,10 @@
 }
 
 .employee-list__name-link {
+  display: inline-block;
+  // Padded hit area without growing the row (negative margin cancels padding).
+  padding-block: 0.45rem;
+  margin-block: -0.45rem;
   color: inherit;
   text-decoration: none;
 
@@ -160,10 +223,20 @@
   }
 }
 
+.employee-list__phone {
+  white-space: nowrap;
+}
+
 .employee-list__actions {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
+}
+
+.employee-list__action {
+  // Desktop target floor without enlarging icons / Reference visuals.
+  min-inline-size: 24px;
+  min-block-size: 24px;
 }
 
 .employee-list__action--edit {
@@ -233,5 +306,88 @@
   &:focus-visible {
     outline: 2px solid var(--eap-focus-ring);
     outline-offset: 2px;
+  }
+}
+
+.employee-list__skeleton-table {
+  display: grid;
+  gap: 0;
+  padding-block: 0.25rem;
+}
+
+.employee-list__skeleton-header,
+.employee-list__skeleton-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr 1.6fr 0.9fr 0.7fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  border-block-end: 1px solid var(--eap-border);
+}
+
+.employee-list__skeleton-row:nth-child(odd) {
+  background: var(--eap-row-odd);
+}
+
+.employee-list__skeleton-block {
+  display: block;
+  block-size: 0.75rem;
+  border-radius: var(--eap-radius-control, 0.25rem);
+  background: linear-gradient(
+    90deg,
+    var(--eap-skeleton-a) 0%,
+    var(--eap-skeleton-b) 50%,
+    var(--eap-skeleton-a) 100%
+  );
+  background-size: 200% 100%;
+  animation: employee-list-shimmer 1.4s ease-in-out infinite;
+
+  &--title {
+    block-size: 1rem;
+    inline-size: 55%;
+  }
+
+  &--line {
+    block-size: 0.7rem;
+    inline-size: 80%;
+  }
+}
+
+@keyframes employee-list-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .employee-list__skeleton-block {
+    animation: none;
+  }
+}
+
+// Mid-width table: keep Name / Email / Phone / Actions fully readable; address ellipsis
+// (see template comment). Synced with EMPLOYEE_LIST_CARD_BREAKPOINT_PX = 900.
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .employee-list__table {
+    .mat-column-address {
+      max-inline-size: 9.5rem;
+    }
+  }
+
+  .employee-list__address {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-inline-size: 9.5rem;
+  }
+
+  .employee-list__table .mat-mdc-cell,
+  .employee-list__table .mat-mdc-header-cell {
+    white-space: nowrap;
   }
 }

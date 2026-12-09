@@ -10,7 +10,11 @@
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <section class="employee-list" aria-labelledby="employee-list-title">
+    <section
+      class="employee-list"
+      [class.employee-list--cards]="isCardLayout()"
+      aria-labelledby="employee-list-title"
+    >
       <header class="employee-list__header">
         <h1 id="employee-list-title" class="employee-list__title">
           <span class="employee-list__title-lead">{{
@@ -46,10 +50,12 @@
               >search</mat-icon
             >
             <input
+              #searchInput
               matInput
               type="search"
               [formControl]="searchControl"
               [attr.aria-label]="'employees.list.search' | translate"
+              aria-keyshortcuts="/ Control+K Meta+K"
               autocomplete="off"
             />
             @if (searchControl.value) {
@@ -63,18 +69,71 @@
               >
                 <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
               </button>
+            } @else if (!isCardLayout()) {
+              <span matTextSuffix class="employee-list__search-shortcut" aria-hidden="true">
+                <kbd class="employee-list__kbd">/</kbd>
+              </span>
             }
           </mat-form-field>
         }
       </div>
 
-      @if (isLoading()) {
+      @if (isLoading() && !showSkeleton()) {
         <mat-progress-bar class="employee-list__progress" mode="indeterminate" aria-hidden="true" />
       }
 
-      <div class="employee-list__body">
-        @if (pageStatus() === 'error' && pageErrorKey(); as errorKey) {
+      <div class="employee-list__body" [attr.aria-busy]="showSkeleton() ? true : null">
+        @if (showSkeleton()) {
+          <span class="employee-list__sr-only" role="status">{{
+            'employees.list.loading' | translate
+          }}</span>
+
+          @if (isCardLayout()) {
+            <div class="employee-list__cards employee-list__cards--skeleton" aria-hidden="true">
+              @for (row of skeletonCards; track row) {
+                <div class="employee-list__card employee-list__card--skeleton">
+                  <div
+                    class="employee-list__skeleton-block employee-list__skeleton-block--title"
+                  ></div>
+                  <div
+                    class="employee-list__skeleton-block employee-list__skeleton-block--line"
+                  ></div>
+                  <div
+                    class="employee-list__skeleton-block employee-list__skeleton-block--line"
+                  ></div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="employee-list__table-wrap" aria-hidden="true">
+              <div class="employee-list__skeleton-table">
+                <div class="employee-list__skeleton-header">
+                  <span class="employee-list__skeleton-block"></span>
+                  <span class="employee-list__skeleton-block"></span>
+                  <span class="employee-list__skeleton-block"></span>
+                  <span class="employee-list__skeleton-block"></span>
+                  <span class="employee-list__skeleton-block"></span>
+                </div>
+                @for (row of skeletonTableRows; track row) {
+                  <div class="employee-list__skeleton-row">
+                    <span class="employee-list__skeleton-block"></span>
+                    <span class="employee-list__skeleton-block"></span>
+                    <span class="employee-list__skeleton-block"></span>
+                    <span class="employee-list__skeleton-block"></span>
+                    <span class="employee-list__skeleton-block"></span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        } @else if (pageStatus() === 'error' && pageErrorKey(); as errorKey) {
           <div class="employee-list__state employee-list__state--error" role="alert">
+            <mat-icon
+              fontSet="material-symbols-outlined"
+              class="employee-list__state-icon"
+              aria-hidden="true"
+              >error</mat-icon
+            >
             <p class="employee-list__state-text">{{ errorKey | translate }}</p>
             <button type="button" matButton="filled" class="employee-list__retry" (click)="retry()">
               {{ 'employees.list.retry' | translate }}
@@ -83,11 +142,32 @@
         } @else if (pageStatus() === 'loaded' && items().length === 0) {
           <div class="employee-list__state">
             @if (hasSearchQuery()) {
+              <mat-icon
+                fontSet="material-symbols-outlined"
+                class="employee-list__state-icon"
+                aria-hidden="true"
+                >search_off</mat-icon
+              >
               <p class="employee-list__state-text">
                 {{ 'employees.list.emptySearch' | translate: { query: activeSearch() } }}
               </p>
+              <button
+                type="button"
+                matButton="filled"
+                class="employee-list__clear-search"
+                (click)="clearSearch()"
+              >
+                {{ 'employees.list.searchClear' | translate }}
+              </button>
             } @else {
+              <mat-icon
+                fontSet="material-symbols-outlined"
+                class="employee-list__state-icon"
+                aria-hidden="true"
+                >group_off</mat-icon
+              >
               <p class="employee-list__state-text">{{ 'employees.list.empty' | translate }}</p>
+              <p class="employee-list__state-hint">{{ 'employees.list.emptyHint' | translate }}</p>
             }
           </div>
         } @else if (items().length > 0) {
@@ -122,7 +202,13 @@
                   {{ 'employees.columns.address' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let employee">
-                  <bdi>{{ employee.address }}</bdi>
+                  <!--
+                    Mid-width (900–1199): truncate address with ellipsis + title so each row
+                    stays a single line. Showing address under email would force multi-line rows.
+                  -->
+                  <bdi class="employee-list__address" [attr.title]="employee.address">{{
+                    employee.address
+                  }}</bdi>
                 </td>
               </ng-container>
 
@@ -131,7 +217,7 @@
                   {{ 'employees.columns.phone' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let employee">
-                  <span dir="ltr">{{ employee.phone }}</span>
+                  <bdi class="employee-list__phone" dir="ltr">{{ employee.phone }}</bdi>
                 </td>
               </ng-container>
 
@@ -185,70 +271,67 @@
           >
             @for (employee of items(); track employee.id) {
               <article class="employee-list__card">
-                <div class="employee-list__card-fields">
-                  <div class="employee-list__card-field">
-                    <span class="employee-list__card-label">{{
-                      'employees.columns.name' | translate
-                    }}</span>
-                    <span class="employee-list__card-value">
-                      <a
-                        class="employee-list__name-link employee-list__name-link--stretched"
-                        [routerLink]="['/employees', employee.id]"
-                        queryParamsHandling="preserve"
+                <div class="employee-list__card-heading">
+                  <div class="employee-list__card-identity">
+                    <a
+                      class="employee-list__name-link employee-list__name-link--stretched"
+                      [routerLink]="['/employees', employee.id]"
+                      queryParamsHandling="preserve"
+                    >
+                      <bdi>{{ employee.name }}</bdi>
+                    </a>
+                    <bdi class="employee-list__card-email" [attr.title]="employee.email">{{
+                      employee.email
+                    }}</bdi>
+                  </div>
+
+                  <div class="employee-list__actions">
+                    <button
+                      type="button"
+                      matIconButton
+                      class="employee-list__action employee-list__action--edit"
+                      [attr.aria-label]="'employees.actions.edit' | translate"
+                      (click)="onEditClick($event, employee)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                        >edit</mat-icon
                       >
-                        <bdi>{{ employee.name }}</bdi>
-                      </a>
-                    </span>
-                  </div>
-                  <div class="employee-list__card-field">
-                    <span class="employee-list__card-label">{{
-                      'employees.columns.email' | translate
-                    }}</span>
-                    <span class="employee-list__card-value"
-                      ><bdi>{{ employee.email }}</bdi></span
+                    </button>
+
+                    <button
+                      *appHasRole="'SOP2'"
+                      type="button"
+                      matIconButton
+                      class="employee-list__action employee-list__action--delete"
+                      [attr.aria-label]="'employees.actions.delete' | translate"
+                      (click)="onDeleteClick($event, employee)"
                     >
-                  </div>
-                  <div class="employee-list__card-field">
-                    <span class="employee-list__card-label">{{
-                      'employees.columns.address' | translate
-                    }}</span>
-                    <span class="employee-list__card-value"
-                      ><bdi>{{ employee.address }}</bdi></span
-                    >
-                  </div>
-                  <div class="employee-list__card-field">
-                    <span class="employee-list__card-label">{{
-                      'employees.columns.phone' | translate
-                    }}</span>
-                    <span class="employee-list__card-value"
-                      ><span dir="ltr">{{ employee.phone }}</span></span
-                    >
+                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                        >delete</mat-icon
+                      >
+                    </button>
                   </div>
                 </div>
 
-                <div class="employee-list__actions">
-                  <button
-                    type="button"
-                    matIconButton
-                    class="employee-list__action employee-list__action--edit"
-                    [attr.aria-label]="'employees.actions.edit' | translate"
-                    (click)="onEditClick($event, employee)"
-                  >
-                    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
-                  </button>
-
-                  <button
-                    *appHasRole="'SOP2'"
-                    type="button"
-                    matIconButton
-                    class="employee-list__action employee-list__action--delete"
-                    [attr.aria-label]="'employees.actions.delete' | translate"
-                    (click)="onDeleteClick($event, employee)"
-                  >
-                    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
-                      >delete</mat-icon
+                <div class="employee-list__card-meta">
+                  <div class="employee-list__card-line">
+                    <mat-icon
+                      fontSet="material-symbols-outlined"
+                      class="employee-list__card-icon"
+                      aria-hidden="true"
+                      >location_on</mat-icon
                     >
-                  </button>
+                    <bdi>{{ employee.address }}</bdi>
+                  </div>
+                  <div class="employee-list__card-line">
+                    <mat-icon
+                      fontSet="material-symbols-outlined"
+                      class="employee-list__card-icon"
+                      aria-hidden="true"
+                      >call</mat-icon
+                    >
+                    <bdi dir="ltr">{{ employee.phone }}</bdi>
+                  </div>
                 </div>
               </article>
             }

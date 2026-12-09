@@ -30,7 +30,11 @@ import {
   selectTotal,
   selectTotalPages,
 } from '../../data-access/store';
-import { EmployeeListPage } from './employee-list-page';
+import {
+  EMPLOYEE_LIST_CARD_BREAKPOINT_PX,
+  EMPLOYEE_LIST_CARD_MEDIA_QUERY,
+  EmployeeListPage,
+} from './employee-list-page';
 
 describe('EmployeeListPage', () => {
   const employees: Employee[] = [
@@ -126,6 +130,7 @@ describe('EmployeeListPage', () => {
         {
           provide: MatDialog,
           useValue: {
+            openDialogs: [],
             open: vi.fn().mockReturnValue({ afterClosed: () => of(false), close: dialogClose }),
           },
         },
@@ -375,5 +380,175 @@ describe('EmployeeListPage', () => {
       [],
       expect.objectContaining({ queryParams: { q: 'ahmed', page: 1 } }),
     );
+  });
+
+  it('exports a card breakpoint constant shared by the media query', () => {
+    expect(EMPLOYEE_LIST_CARD_BREAKPOINT_PX).toBe(900);
+    expect(EMPLOYEE_LIST_CARD_MEDIA_QUERY).toBe('(max-width: 899.98px)');
+  });
+
+  it('shows skeleton rows while the first page is loading', async () => {
+    await setup();
+    store.overrideSelector(selectItems, []);
+    store.overrideSelector(selectTotal, 0);
+    store.overrideSelector(selectTotalPages, 0);
+    store.overrideSelector(selectIsLoading, true);
+    store.overrideSelector(selectPageStatus, 'loading');
+    store.refreshState();
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const body = fixture.nativeElement.querySelector('.employee-list__body') as HTMLElement;
+    expect(body.getAttribute('aria-busy')).toBe('true');
+    expect(fixture.nativeElement.querySelectorAll('.employee-list__skeleton-row')).toHaveLength(5);
+    expect(
+      fixture.nativeElement.querySelector('.employee-list__sr-only')?.textContent?.trim(),
+    ).toBe('Loading employees');
+    expect(fixture.nativeElement.querySelector('mat-progress-bar')).toBeNull();
+  });
+
+  it('shows the empty state when there are no employees', async () => {
+    await setup();
+    store.overrideSelector(selectItems, []);
+    store.overrideSelector(selectTotal, 0);
+    store.overrideSelector(selectTotalPages, 0);
+    store.overrideSelector(selectIsLoading, false);
+    store.overrideSelector(selectPageStatus, 'loaded');
+    store.overrideSelector(selectSearch, '');
+    store.refreshState();
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(
+      fixture.nativeElement.querySelector('.employee-list__state-text')?.textContent?.trim(),
+    ).toBe('No employees yet');
+    expect(
+      fixture.nativeElement.querySelector('.employee-list__state-hint')?.textContent?.trim(),
+    ).toBe('Use Add New Employee to create the first record.');
+  });
+
+  it('shows no-results state and Clear search clears the term and URL param', async () => {
+    await setup({ page: '1', q: 'zzz' });
+    store.overrideSelector(selectItems, []);
+    store.overrideSelector(selectTotal, 0);
+    store.overrideSelector(selectTotalPages, 0);
+    store.overrideSelector(selectIsLoading, false);
+    store.overrideSelector(selectPageStatus, 'loaded');
+    store.overrideSelector(selectSearch, 'zzz');
+    store.refreshState();
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    navigateSpy.mockClear();
+
+    expect(
+      fixture.nativeElement.querySelector('.employee-list__state-text')?.textContent,
+    ).toContain('No employees match "zzz"');
+
+    const clearButton = fixture.nativeElement.querySelector(
+      '.employee-list__clear-search',
+    ) as HTMLButtonElement;
+    clearButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['searchControl'].value).toBe('');
+    expect(navigateSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { q: null, page: 1 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+  });
+
+  it('shows an error panel and Retry re-dispatches the current load', async () => {
+    await setup({ page: '2', q: 'hardy' });
+    store.overrideSelector(selectItems, []);
+    store.overrideSelector(selectIsLoading, false);
+    store.overrideSelector(selectPageStatus, 'error');
+    store.overrideSelector(selectPageError, {
+      status: 500,
+      messageKey: 'errors.server',
+    });
+    store.overrideSelector(selectCurrentPage, 2);
+    store.overrideSelector(selectSearch, 'hardy');
+    store.refreshState();
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    vi.mocked(store.dispatch).mockClear();
+
+    const alert = fixture.nativeElement.querySelector(
+      '.employee-list__state--error',
+    ) as HTMLElement | null;
+    expect(alert?.getAttribute('role')).toBe('alert');
+    expect(alert?.textContent).toContain('Something went wrong on the server');
+
+    const retry = fixture.nativeElement.querySelector('.employee-list__retry') as HTMLButtonElement;
+    retry.click();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      EmployeesActions.loadPage({
+        page: 2,
+        pageSize: EMPLOYEES_PAGE_SIZE,
+        search: 'hardy',
+      }),
+    );
+  });
+
+  it('focuses the search field when / is pressed outside an input', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector(
+      '.employee-list__search input',
+    ) as HTMLInputElement;
+    expect(document.activeElement).not.toBe(input);
+
+    const event = new KeyboardEvent('keydown', {
+      key: '/',
+      bubbles: true,
+      cancelable: true,
+    });
+    fixture.componentInstance['onDocumentKeydown'](event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('does not steal focus when / is typed inside an input', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector(
+      '.employee-list__search input',
+    ) as HTMLInputElement;
+    const other = document.createElement('input');
+    document.body.appendChild(other);
+    other.focus();
+
+    const event = new KeyboardEvent('keydown', {
+      key: '/',
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(event, 'target', { value: other });
+    fixture.componentInstance['onDocumentKeydown'](event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(other);
+    expect(document.activeElement).not.toBe(input);
+
+    other.remove();
   });
 });

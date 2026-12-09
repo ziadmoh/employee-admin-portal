@@ -1,65 +1,5 @@
-@media (max-width: 767.98px) {
-  .employee-list__search {
-    inline-size: 100%;
-  }
-
-  .employee-list__table-wrap {
-    display: none;
-  }
-
-  .employee-list__cards {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.85rem;
-  }
-
-  .employee-list__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--eap-border);
-    border-radius: 0.35rem;
-    background: var(--eap-panel);
-    cursor: pointer;
-
-    &:nth-child(odd) {
-      background: var(--eap-row-odd);
-    }
-  }
-
-  .employee-list__card-fields {
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .employee-list__card-field {
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .employee-list__card-label {
-    color: var(--eap-muted);
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-
-  .employee-list__card-value {
-    color: var(--eap-text);
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-  }
-
-  .employee-list__footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .employee-list__pagination {
-    justify-content: center;
-  }
-}
+// Card layout below EMPLOYEE_LIST_CARD_BREAKPOINT_PX (900). Keep 899.98px in sync with
+// EMPLOYEE_LIST_CARD_MEDIA_QUERY in employee-list-page.ts.
 
 // The whole card opens details through the name link (stretched link pattern), so
 // there is no click handler on the card and the edit / delete buttons stay outside the link.
@@ -77,8 +17,164 @@
   }
 }
 
-.employee-list__name-link--stretched::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.employee-list__name-link--stretched {
+  font-weight: 700;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.employee-list__cards {
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem;
+}
+
+.employee-list__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--eap-border);
+  border-radius: 0.35rem;
+  background: var(--eap-panel);
+
+  &:nth-child(odd) {
+    background: var(--eap-row-odd);
+  }
+}
+
+.employee-list__card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.employee-list__card-identity {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.employee-list__card-email {
+  color: var(--eap-muted);
+  font-size: 0.85rem;
+  // One line with an ellipsis: breaking an address mid-domain is hard to read.
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employee-list__card-meta {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.employee-list__card-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: var(--eap-text);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.employee-list__card-icon {
+  flex-shrink: 0;
+  margin-block-start: 0.05rem;
+  font-size: 1.05rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--eap-muted);
+}
+
+.employee-list__card--skeleton {
+  gap: 0.55rem;
+  cursor: default;
+
+  &:focus-within {
+    outline: none;
+  }
+}
+
+// Applied when BreakpointObserver matches EMPLOYEE_LIST_CARD_MEDIA_QUERY (also mirrored below).
+.employee-list--cards {
+  .employee-list__search {
+    inline-size: 100%;
+  }
+
+  .employee-list__table-wrap {
+    display: none;
+  }
+
+  .employee-list__cards {
+    display: flex;
+  }
+
+  .employee-list__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .employee-list__pagination {
+    justify-content: center;
+  }
+
+  .employee-list__action {
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+  }
+
+  .employee-list__page-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+// Same breakpoint as EMPLOYEE_LIST_CARD_BREAKPOINT_PX / EMPLOYEE_LIST_CARD_MEDIA_QUERY.
+@media (max-width: 899.98px) {
+  .employee-list__search {
+    inline-size: 100%;
+  }
+
+  .employee-list__table-wrap {
+    display: none;
+  }
+
+  .employee-list__cards {
+    display: flex;
+  }
+
+  .employee-list__action {
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+  }
+
+  .employee-list__page-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .employee-list__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .employee-list__pagination {
+    justify-content: center;
+  }
 }

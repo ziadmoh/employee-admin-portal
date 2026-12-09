@@ -100,8 +100,10 @@
       "add": "Add New Employee",
       "search": "Search employees",
       "searchClear": "Clear search",
-      "empty": "No employees found",
+      "empty": "No employees yet",
+      "emptyHint": "Use Add New Employee to create the first record.",
       "emptySearch": "No employees match \"{{query}}\"",
+      "loading": "Loading employees",
       "retry": "Retry",
       "showing": "Showing <strong>{{count}}</strong> out of <strong>{{total}}</strong> entries",
       "cardsAria": "Employee cards"
