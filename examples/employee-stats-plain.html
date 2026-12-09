@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>employee-stats plain HTML demo</title>
+    <!--
+      How to run:
+      1. npm run build:element
+      2. Serve the repo root with any static server, e.g. npx http-server -p 8080 .
+      3. Open http://localhost:8080/examples/employee-stats-plain.html
+      Module scripts do not load from file://.
+    -->
+    <style>
+      /*
+        Deliberately aggressive light-DOM styles. They must NOT leak into the
+        Shadow DOM cards inside <employee-stats> (color/font on div/span/button/…).
+      */
+      div,
+      span,
+      button,
+      h2,
+      p {
+        color: crimson;
+        font-family: monospace;
+      }
+
+      body {
+        margin: 0;
+        padding: 1.5rem;
+        background: #f5f5f5;
+        color: #566787;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+      }
+
+      .demo-note {
+        margin-block-end: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px dashed #999;
+        background: #fff8e6;
+        color: #566787;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+      }
+
+      .demo-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin-block-end: 1.25rem;
+      }
+
+      .demo-toolbar button {
+        padding: 0.4rem 0.85rem;
+        border: 1px solid #435d7d;
+        border-radius: 4px;
+        background: #435d7d;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .demo-section {
+        margin-block-end: 1.75rem;
+      }
+
+      .demo-section h2 {
+        margin: 0 0 0.75rem;
+        color: #435d7d;
+        font:
+          600 1.1rem/1.3 'Segoe UI',
+          Tahoma,
+          sans-serif;
+      }
+
+      .demo-log {
+        margin: 0;
+        padding: 0.75rem 1rem;
+        list-style: disc inside;
+        background: #fff;
+        border: 1px solid #e9e9e9;
+        border-radius: 8px;
+        color: #566787;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+      }
+
+      .demo-log:empty::before {
+        content: 'No cardClick events yet.';
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="demo-note">
+      Page styles force crimson monospace on <code>div</code>, <code>span</code>,
+      <code>button</code>, <code>h2</code>, and <code>p</code>. Those rules must not restyle the
+      cards inside the Shadow DOM of <code>&lt;employee-stats&gt;</code>.
+    </p>
+
+    <div class="demo-toolbar">
+      <button type="button" id="lang-toggle" aria-pressed="false">
+        Language: EN (switch to AR)
+      </button>
+    </div>
+
+    <section class="demo-section" aria-labelledby="attr-heading">
+      <h2 id="attr-heading">Configured via employee attribute (JSON)</h2>
+      <employee-stats
+        id="stats-attr"
+        lang="en"
+        employee='{"name":"Ahmed Mohamed","performance":{"score":87,"rating":"Excellent"},"annualLeave":{"total":21,"used":8,"remaining":13},"attendancePercentage":96}'
+      ></employee-stats>
+    </section>
+
+    <section class="demo-section" aria-labelledby="prop-heading">
+      <h2 id="prop-heading">Configured via employee property</h2>
+      <employee-stats id="stats-prop" lang="en"></employee-stats>
+    </section>
+
+    <section class="demo-section" aria-labelledby="log-heading">
+      <h2 id="log-heading">cardClick event log</h2>
+      <ul id="event-log" class="demo-log"></ul>
+    </section>
+
+    <script type="module" src="../dist/employee-stats-element/browser/main.js"></script>
+    <script type="module">
+      const sampleEmployee = {
+        name: 'Sara Ali',
+        performance: { score: 72, rating: 'Good' },
+        annualLeave: { total: 21, used: 15, remaining: 6 },
+        attendancePercentage: 88,
+      };
+
+      await customElements.whenDefined('employee-stats');
+
+      const statsAttr = document.getElementById('stats-attr');
+      const statsProp = document.getElementById('stats-prop');
+      const eventLog = document.getElementById('event-log');
+      const langToggle = document.getElementById('lang-toggle');
+
+      statsProp.employee = sampleEmployee;
+
+      function appendLog(source, detail) {
+        const item = document.createElement('li');
+        item.textContent = `${source}: ${detail}`;
+        eventLog.appendChild(item);
+      }
+
+      statsAttr.addEventListener('cardClick', (event) => {
+        appendLog('attribute element', event.detail);
+      });
+
+      statsProp.addEventListener('cardClick', (event) => {
+        appendLog('property element', event.detail);
+      });
+
+      let lang = 'en';
+
+      langToggle.addEventListener('click', () => {
+        lang = lang === 'en' ? 'ar' : 'en';
+        statsAttr.lang = lang;
+        statsProp.lang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        langToggle.setAttribute('aria-pressed', String(lang === 'ar'));
+        langToggle.textContent =
+          lang === 'en' ? 'Language: EN (switch to AR)' : 'Language: AR (switch to EN)';
+      });
+    </script>
+  </body>
+</html>

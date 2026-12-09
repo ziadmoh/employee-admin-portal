@@ -5,6 +5,13 @@ import { By } from '@angular/platform-browser';
 import { EmployeeStatsComponent } from './employee-stats';
 import type { EmployeeStats } from './employee-stats.model';
 
+const SAMPLE_EMPLOYEE: EmployeeStats = {
+  name: 'Ahmed Mohamed',
+  performance: { score: 87, rating: 'Excellent' },
+  annualLeave: { total: 21, used: 8, remaining: 13 },
+  attendancePercentage: 96,
+};
+
 @Component({
   selector: 'app-employee-stats-host',
   imports: [EmployeeStatsComponent],
@@ -13,12 +20,7 @@ import type { EmployeeStats } from './employee-stats.model';
   `,
 })
 class EmployeeStatsHost {
-  employee: EmployeeStats = {
-    name: 'Ahmed Mohamed',
-    performance: { score: 87, rating: 'Excellent' },
-    annualLeave: { total: 21, used: 8, remaining: 13 },
-    attendancePercentage: 96,
-  };
+  employee: EmployeeStats | null = { ...SAMPLE_EMPLOYEE };
   lang: 'en' | 'ar' = 'en';
   lastCard: string | null = null;
 }
@@ -26,7 +28,7 @@ class EmployeeStatsHost {
 describe('EmployeeStatsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EmployeeStatsHost],
+      imports: [EmployeeStatsHost, EmployeeStatsComponent],
     }).compileComponents();
   });
 
@@ -78,7 +80,7 @@ describe('EmployeeStatsComponent', () => {
   it('shows an unknown rating as-is', async () => {
     const fixture = TestBed.createComponent(EmployeeStatsHost);
     fixture.componentInstance.employee = {
-      ...fixture.componentInstance.employee,
+      ...fixture.componentInstance.employee!,
       performance: { score: 50, rating: 'Legendary' },
     };
     fixture.detectChanges();
@@ -109,5 +111,67 @@ describe('EmployeeStatsComponent', () => {
     (buttons[2] as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.lastCard).toBe('attendance');
+  });
+
+  it('parses a JSON string employee value via the input transform', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsComponent);
+    fixture.componentRef.setInput('employee', JSON.stringify(SAMPLE_EMPLOYEE));
+    fixture.componentRef.setInput('lang', 'en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const shadow = fixture.nativeElement.shadowRoot as ShadowRoot;
+    const texts = Array.from(shadow.querySelectorAll('.employee-stats__card')).map((card) =>
+      (card.textContent ?? '').replace(/\s+/g, ' ').trim(),
+    );
+    expect(texts).toHaveLength(3);
+    expect(texts[0]).toContain('87');
+    expect(texts[1]).toContain('13');
+    expect(texts[2]).toContain('96%');
+  });
+
+  it('treats invalid JSON as null and shows the empty state', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsComponent);
+    fixture.componentRef.setInput('employee', '{not-valid-json');
+    fixture.componentRef.setInput('lang', 'en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const shadow = fixture.nativeElement.shadowRoot as ShadowRoot;
+    expect(shadow.querySelectorAll('.employee-stats__card')).toHaveLength(0);
+    expect((shadow.querySelector('.employee-stats__empty')?.textContent ?? '').trim()).toBe(
+      'No data',
+    );
+  });
+
+  it('shows the empty state when employee is null', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsComponent);
+    fixture.componentRef.setInput('employee', null);
+    fixture.componentRef.setInput('lang', 'en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const shadow = fixture.nativeElement.shadowRoot as ShadowRoot;
+    const empty = () => (shadow.querySelector('.employee-stats__empty')?.textContent ?? '').trim();
+    expect(shadow.querySelectorAll('.employee-stats__card')).toHaveLength(0);
+    expect(empty()).toBe('No data');
+
+    fixture.componentRef.setInput('lang', 'ar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(empty()).toBe('لا توجد بيانات');
+  });
+
+  it('falls back to English for unknown lang values', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsComponent);
+    fixture.componentRef.setInput('employee', SAMPLE_EMPLOYEE);
+    fixture.componentRef.setInput('lang', 'fr');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.getAttribute('lang')).toBe('en');
+    expect(fixture.nativeElement.getAttribute('dir')).toBe('ltr');
+    const shadow = fixture.nativeElement.shadowRoot as ShadowRoot;
+    expect(shadow.textContent).toContain('Performance');
   });
 });

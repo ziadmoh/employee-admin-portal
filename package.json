@@ -14,7 +14,8 @@
     "test:mock-api": "node --test \"mock-api/**/*.test.mjs\"",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "build:app": "ng build",
-    "verify": "npm run i18n:check && npm run lint && npm run test:ci && npm run test:mock-api && npm run test:scripts && npm run build:app"
+    "build:element": "ng build employee-stats-element",
+    "verify": "npm run i18n:check && npm run lint && npm run test:ci && npm run test:mock-api && npm run test:scripts && npm run build:app && npm run build:element"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -23,6 +24,7 @@
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
+    "@angular/elements": "22.3.2",
     "@angular/forms": "^22.3.0",
     "@angular/material": "^22.3.2",
     "@angular/platform-browser": "^22.3.0",

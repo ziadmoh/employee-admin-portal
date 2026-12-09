@@ -105,6 +105,20 @@
   border-inline-start-color: #f59e0b;
 }
 
+.employee-stats__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1.25rem 1rem;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  background: var(--stats-panel);
+  box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+  color: var(--stats-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 @media (max-width: 600px) {
   .employee-stats {
     grid-template-columns: 1fr;
