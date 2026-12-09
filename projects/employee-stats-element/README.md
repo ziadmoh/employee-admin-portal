@@ -12,11 +12,11 @@ Output: `dist/employee-stats-element/browser/main.js` (styles live inside the Sh
 
 ## Public API
 
-| Surface     | Kind                                         | Description                                                                         |
-| ----------- | -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `employee`  | property (object) or attribute (JSON string) | Stats payload. Invalid JSON → empty state (`No data` / `لا توجد بيانات`).           |
-| `lang`      | attribute / property                         | `'en'` or `'ar'`. Anything else falls back to `'en'`. Sets copy and text direction. |
-| `cardClick` | DOM `CustomEvent`                            | `detail` is `'performance'`, `'annualLeave'`, or `'attendance'`.                    |
+| Surface     | Kind                                         | Description                                                                                         |
+| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `employee`  | property (object) or attribute (JSON string) | Stats payload. Invalid JSON or missing / wrong fields → empty state (`No data` / `لا توجد بيانات`). |
+| `lang`      | attribute / property                         | `'en'` or `'ar'`. Anything else falls back to `'en'`. Sets copy and text direction.                 |
+| `cardClick` | DOM `CustomEvent`                            | `detail` is `'performance'`, `'annualLeave'`, or `'attendance'`.                                    |
 
 ## Plain HTML demo
 

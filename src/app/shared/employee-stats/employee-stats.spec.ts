@@ -144,6 +144,28 @@ describe('EmployeeStatsComponent', () => {
     );
   });
 
+  it('treats data with missing or wrong fields as null and shows the empty state', async () => {
+    const fixture = TestBed.createComponent(EmployeeStatsComponent);
+    fixture.componentRef.setInput('lang', 'en');
+    const shadow = (): ShadowRoot => fixture.nativeElement.shadowRoot as ShadowRoot;
+
+    for (const value of [
+      '{}',
+      '{"performance":{"score":80}}',
+      '{"performance":{"score":"80","rating":"Good"},"annualLeave":{"total":21,"used":1,"remaining":20},"attendancePercentage":90}',
+      { performance: { score: 80, rating: 'Good' } },
+    ]) {
+      fixture.componentRef.setInput('employee', value);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(shadow().querySelectorAll('.employee-stats__card')).toHaveLength(0);
+      expect((shadow().querySelector('.employee-stats__empty')?.textContent ?? '').trim()).toBe(
+        'No data',
+      );
+    }
+  });
+
   it('shows the empty state when employee is null', async () => {
     const fixture = TestBed.createComponent(EmployeeStatsComponent);
     fixture.componentRef.setInput('employee', null);

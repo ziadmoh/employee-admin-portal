@@ -254,6 +254,10 @@ export class EmployeeListPage {
 
   /** Handles keyboard activation on a focused table or card row. */
   protected onRowKeydown(event: KeyboardEvent, employee: Employee): void {
+    // Keys pressed on the edit / delete buttons bubble up to the row; the buttons handle them.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.openDetails(employee);

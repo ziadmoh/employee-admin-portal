@@ -83,6 +83,21 @@ describe('authInterceptor', () => {
     expect(store.dispatch).not.toHaveBeenCalled();
   });
 
+  it('does not dispatch sessionExpired again once the session is cleared', async () => {
+    store.overrideSelector(selectSession, null);
+    store.refreshState();
+
+    const employeesPromise = firstValueFrom(http.get(`${DEFAULT_API_BASE_URL}/employees`)).catch(
+      (error: unknown) => error,
+    );
+    httpTesting
+      .expectOne(`${DEFAULT_API_BASE_URL}/employees`)
+      .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(isApiError(await employeesPromise)).toBe(true);
+    expect(store.dispatch).not.toHaveBeenCalled();
+  });
+
   it('maps validation fieldErrors and status 0', () => {
     expect(
       mapHttpErrorToApiError(400, {

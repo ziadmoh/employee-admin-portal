@@ -198,6 +198,35 @@ describe('EmployeeListPage', () => {
     });
   });
 
+  it('opens details when Enter is pressed on the focused row', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const row = fixture.debugElement.query(By.css('.employee-list__row'));
+    row.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(router.navigate).toHaveBeenCalledWith(['/employees', '1'], {
+      queryParamsHandling: 'preserve',
+    });
+  });
+
+  it('does not open details when Enter is pressed on an action button in the row', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const row = fixture.debugElement.query(By.css('.employee-list__row'));
+    const editButton = row.query(By.css('.employee-list__action--edit'));
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    editButton.nativeElement.dispatchEvent(event);
+
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('dispatches loadPage for the selected pagination page', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
