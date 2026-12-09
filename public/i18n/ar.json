@@ -33,7 +33,9 @@
     "logoutAria": "تسجيل الخروج"
   },
   "validation": {
-    "required": "يرجى إدخال {{field}}"
+    "required": "يرجى إدخال {{field}}",
+    "email": "يرجى إدخال بريد إلكتروني صالح",
+    "phone": "يرجى إدخال رقم هاتف صالح"
   },
   "errors": {
     "network": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
@@ -46,12 +48,59 @@
   },
   "titles": {
     "signIn": "تسجيل الدخول",
-    "employees": "الموظفون"
+    "employees": "الموظفون",
+    "employeeDetails": "تفاصيل الموظف"
+  },
+  "common": {
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "close": "إغلاق"
+  },
+  "pagination": {
+    "previous": "السابق",
+    "next": "التالي",
+    "navAria": "تنقل صفحات قائمة الموظفين"
   },
   "employees": {
     "list": {
       "titleLead": "إدارة ",
-      "titleEmphasis": "الموظفين"
+      "titleEmphasis": "الموظفين",
+      "add": "إضافة موظف جديد",
+      "empty": "لا يوجد موظفون",
+      "retry": "إعادة المحاولة",
+      "showing": "عرض <strong>{{count}}</strong> من أصل <strong>{{total}}</strong> إدخال",
+      "cardsAria": "بطاقات الموظفين"
+    },
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "address": "العنوان",
+      "phone": "الهاتف",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "edit": "تعديل الموظف",
+      "delete": "حذف الموظف"
+    },
+    "delete": {
+      "title": "حذف موظف"
+    },
+    "drawer": {
+      "addTitle": "إضافة موظف",
+      "editTitle": "تعديل موظف",
+      "add": "إضافة",
+      "save": "حفظ"
+    },
+    "details": {
+      "back": "العودة إلى الموظفين",
+      "loading": "جاري تحميل الموظف…",
+      "notFound": "الموظف غير موجود",
+      "retry": "إعادة المحاولة",
+      "cards": {
+        "performance": "الأداء",
+        "annualLeave": "الإجازة السنوية",
+        "attendance": "الحضور"
+      }
     }
   }
 }

@@ -1,10 +1,261 @@
-<section class="employee-list" aria-labelledby="employee-list-title">
-  <header class="employee-list__header">
-    <h1 id="employee-list-title" class="employee-list__title">
-      <span class="employee-list__title-lead">{{ 'employees.list.titleLead' | translate }}</span>
-      <strong class="employee-list__title-emphasis">{{
-        'employees.list.titleEmphasis' | translate
-      }}</strong>
-    </h1>
-  </header>
-</section>
+<mat-sidenav-container class="employee-list-layout">
+  <mat-sidenav
+    class="employee-list-layout__sidenav"
+    position="end"
+    mode="over"
+    [opened]="drawerOpen()"
+    (closed)="onSidenavClosed()"
+  >
+    <app-employee-drawer [state]="drawerState()" (closed)="closeDrawer()" />
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <section class="employee-list" aria-labelledby="employee-list-title">
+      <header class="employee-list__header">
+        <h1 id="employee-list-title" class="employee-list__title">
+          <span class="employee-list__title-lead">{{
+            'employees.list.titleLead' | translate
+          }}</span>
+          <strong class="employee-list__title-emphasis">{{
+            'employees.list.titleEmphasis' | translate
+          }}</strong>
+        </h1>
+
+        <div class="employee-list__header-actions">
+          <button
+            type="button"
+            matButton="filled"
+            class="employee-list__add"
+            (click)="openDrawer('add')"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add_circle</mat-icon>
+            <span>{{ 'employees.list.add' | translate }}</span>
+          </button>
+        </div>
+      </header>
+
+      @if (isLoading()) {
+        <mat-progress-bar class="employee-list__progress" mode="indeterminate" aria-hidden="true" />
+      }
+
+      <div class="employee-list__body">
+        @if (pageStatus() === 'error' && pageErrorKey(); as errorKey) {
+          <div class="employee-list__state employee-list__state--error" role="alert">
+            <p class="employee-list__state-text">{{ errorKey | translate }}</p>
+            <button type="button" matButton="filled" class="employee-list__retry" (click)="retry()">
+              {{ 'employees.list.retry' | translate }}
+            </button>
+          </div>
+        } @else if (pageStatus() === 'loaded' && items().length === 0) {
+          <div class="employee-list__state">
+            <p class="employee-list__state-text">{{ 'employees.list.empty' | translate }}</p>
+          </div>
+        } @else if (items().length > 0) {
+          <div class="employee-list__table-wrap">
+            <table mat-table [dataSource]="items()" class="employee-list__table">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'employees.columns.name' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let employee">
+                  <bdi>{{ employee.name }}</bdi>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'employees.columns.email' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let employee">
+                  <bdi>{{ employee.email }}</bdi>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="address">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'employees.columns.address' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let employee">
+                  <bdi>{{ employee.address }}</bdi>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="phone">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'employees.columns.phone' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let employee">
+                  <span dir="ltr">{{ employee.phone }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'employees.columns.actions' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let employee">
+                  <div class="employee-list__actions">
+                    <button
+                      type="button"
+                      matIconButton
+                      class="employee-list__action employee-list__action--edit"
+                      [attr.aria-label]="'employees.actions.edit' | translate"
+                      (click)="onEditClick($event, employee)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                        >edit</mat-icon
+                      >
+                    </button>
+
+                    @if (isSop2()) {
+                      <button
+                        type="button"
+                        matIconButton
+                        class="employee-list__action employee-list__action--delete"
+                        [attr.aria-label]="'employees.actions.delete' | translate"
+                        (click)="onDeleteClick($event, employee)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                          >delete</mat-icon
+                        >
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr
+                mat-row
+                *matRowDef="let employee; columns: displayedColumns"
+                class="employee-list__row"
+                tabindex="0"
+                (click)="openDetails(employee)"
+                (keydown)="onRowKeydown($event, employee)"
+              ></tr>
+            </table>
+          </div>
+
+          <div
+            class="employee-list__cards"
+            [attr.aria-label]="'employees.list.cardsAria' | translate"
+          >
+            @for (employee of items(); track employee.id) {
+              <article
+                class="employee-list__card"
+                tabindex="0"
+                (click)="openDetails(employee)"
+                (keydown)="onRowKeydown($event, employee)"
+              >
+                <div class="employee-list__card-fields">
+                  <div class="employee-list__card-field">
+                    <span class="employee-list__card-label">{{
+                      'employees.columns.name' | translate
+                    }}</span>
+                    <span class="employee-list__card-value"
+                      ><bdi>{{ employee.name }}</bdi></span
+                    >
+                  </div>
+                  <div class="employee-list__card-field">
+                    <span class="employee-list__card-label">{{
+                      'employees.columns.email' | translate
+                    }}</span>
+                    <span class="employee-list__card-value"
+                      ><bdi>{{ employee.email }}</bdi></span
+                    >
+                  </div>
+                  <div class="employee-list__card-field">
+                    <span class="employee-list__card-label">{{
+                      'employees.columns.address' | translate
+                    }}</span>
+                    <span class="employee-list__card-value"
+                      ><bdi>{{ employee.address }}</bdi></span
+                    >
+                  </div>
+                  <div class="employee-list__card-field">
+                    <span class="employee-list__card-label">{{
+                      'employees.columns.phone' | translate
+                    }}</span>
+                    <span class="employee-list__card-value"
+                      ><span dir="ltr">{{ employee.phone }}</span></span
+                    >
+                  </div>
+                </div>
+
+                <div class="employee-list__actions">
+                  <button
+                    type="button"
+                    matIconButton
+                    class="employee-list__action employee-list__action--edit"
+                    [attr.aria-label]="'employees.actions.edit' | translate"
+                    (click)="onEditClick($event, employee)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
+                  </button>
+
+                  @if (isSop2()) {
+                    <button
+                      type="button"
+                      matIconButton
+                      class="employee-list__action employee-list__action--delete"
+                      [attr.aria-label]="'employees.actions.delete' | translate"
+                      (click)="onDeleteClick($event, employee)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                        >delete</mat-icon
+                      >
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+
+          <footer class="employee-list__footer">
+            <p
+              class="employee-list__showing"
+              [innerHTML]="
+                'employees.list.showing' | translate: { count: showingCount(), total: total() }
+              "
+            ></p>
+
+            <nav
+              class="employee-list__pagination"
+              [attr.aria-label]="'pagination.navAria' | translate"
+            >
+              <button
+                type="button"
+                class="employee-list__page-btn"
+                [disabled]="currentPage() <= 1"
+                (click)="goToPage(currentPage() - 1)"
+              >
+                {{ 'pagination.previous' | translate }}
+              </button>
+
+              @for (page of pageNumbers(); track page) {
+                <button
+                  type="button"
+                  class="employee-list__page-btn"
+                  [class.employee-list__page-btn--active]="page === currentPage()"
+                  [attr.aria-current]="page === currentPage() ? 'page' : null"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+              }
+
+              <button
+                type="button"
+                class="employee-list__page-btn"
+                [disabled]="currentPage() >= totalPages()"
+                (click)="goToPage(currentPage() + 1)"
+              >
+                {{ 'pagination.next' | translate }}
+              </button>
+            </nav>
+          </footer>
+        }
+      </div>
+    </section>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,60 @@
+<section class="employee-details" aria-labelledby="employee-details-title">
+  <a class="employee-details__back" routerLink="/employees" queryParamsHandling="preserve">
+    {{ 'employees.details.back' | translate }}
+  </a>
+
+  @if (isLoading() && !employee()) {
+    <div class="employee-details__state" role="status">
+      <mat-progress-spinner diameter="36" strokeWidth="3" mode="indeterminate" />
+      <p class="employee-details__state-text">{{ 'employees.details.loading' | translate }}</p>
+    </div>
+  } @else if (isNotFound()) {
+    <div class="employee-details__state employee-details__state--error" role="alert">
+      <h1 id="employee-details-title" class="employee-details__not-found">
+        {{ 'employees.details.notFound' | translate }}
+      </h1>
+      <a class="employee-details__back-link" routerLink="/employees" queryParamsHandling="preserve">
+        {{ 'employees.details.back' | translate }}
+      </a>
+    </div>
+  } @else if (detailsStatus() === 'error' && errorKey(); as key) {
+    <div class="employee-details__state employee-details__state--error" role="alert">
+      <p id="employee-details-title" class="employee-details__state-text">{{ key | translate }}</p>
+      <button type="button" matButton="filled" class="employee-details__retry" (click)="retry()">
+        {{ 'employees.details.retry' | translate }}
+      </button>
+    </div>
+  } @else if (employee(); as current) {
+    <header class="employee-details__header">
+      <h1 id="employee-details-title" class="employee-details__name">
+        <bdi>{{ current.name }}</bdi>
+      </h1>
+      <dl class="employee-details__meta">
+        <div class="employee-details__meta-row">
+          <dt>{{ 'employees.columns.email' | translate }}</dt>
+          <dd>
+            <bdi>{{ current.email }}</bdi>
+          </dd>
+        </div>
+        <div class="employee-details__meta-row">
+          <dt>{{ 'employees.columns.phone' | translate }}</dt>
+          <dd>
+            <span dir="ltr">{{ current.phone }}</span>
+          </dd>
+        </div>
+        <div class="employee-details__meta-row">
+          <dt>{{ 'employees.columns.address' | translate }}</dt>
+          <dd>
+            <bdi>{{ current.address }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <app-employee-stats
+      [employee]="statsEmployee()"
+      [lang]="language.lang()"
+      (cardClick)="onCardClick($event)"
+    />
+  }
+</section>

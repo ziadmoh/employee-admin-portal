@@ -33,7 +33,9 @@
     "logoutAria": "Sign out"
   },
   "validation": {
-    "required": "{{field}} is required"
+    "required": "{{field}} is required",
+    "email": "Enter a valid email address",
+    "phone": "Enter a valid phone number"
   },
   "errors": {
     "network": "Unable to reach the server. Check your connection and try again.",
@@ -46,12 +48,59 @@
   },
   "titles": {
     "signIn": "Sign In",
-    "employees": "Employees"
+    "employees": "Employees",
+    "employeeDetails": "Employee details"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "close": "Close"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "navAria": "Employee list pagination"
   },
   "employees": {
     "list": {
       "titleLead": "Manage ",
-      "titleEmphasis": "Employees"
+      "titleEmphasis": "Employees",
+      "add": "Add New Employee",
+      "empty": "No employees found",
+      "retry": "Retry",
+      "showing": "Showing <strong>{{count}}</strong> out of <strong>{{total}}</strong> entries",
+      "cardsAria": "Employee cards"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "address": "Address",
+      "phone": "Phone",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit employee",
+      "delete": "Delete employee"
+    },
+    "delete": {
+      "title": "Delete Employee"
+    },
+    "drawer": {
+      "addTitle": "Add Employee",
+      "editTitle": "Edit Employee",
+      "add": "Add",
+      "save": "Save"
+    },
+    "details": {
+      "back": "Back to employees",
+      "loading": "Loading employee…",
+      "notFound": "Employee not found",
+      "retry": "Retry",
+      "cards": {
+        "performance": "Performance",
+        "annualLeave": "Annual leave",
+        "attendance": "Attendance"
+      }
     }
   }
 }

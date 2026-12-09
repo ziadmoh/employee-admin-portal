@@ -1,0 +1,177 @@
+<section class="employee-drawer" [attr.aria-labelledby]="'employee-drawer-title'">
+  <header class="employee-drawer__header">
+    <h2 id="employee-drawer-title" class="employee-drawer__title">
+      {{ (isEditMode() ? 'employees.drawer.editTitle' : 'employees.drawer.addTitle') | translate }}
+    </h2>
+    <button
+      type="button"
+      matIconButton
+      class="employee-drawer__close"
+      [attr.aria-label]="'common.close' | translate"
+      [disabled]="isSaving()"
+      (click)="cancel()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <form class="employee-drawer__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (inlineErrorKey(); as errorKey) {
+      <p class="employee-drawer__alert" role="alert">{{ errorKey | translate }}</p>
+    }
+
+    <div class="employee-drawer__fields">
+      <div class="employee-drawer__group">
+        <label class="employee-drawer__label" for="employee-drawer-name">{{
+          'employees.columns.name' | translate
+        }}</label>
+        <mat-form-field
+          appearance="outline"
+          class="employee-drawer__field"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <input
+            matInput
+            type="text"
+            id="employee-drawer-name"
+            cdkFocusInitial
+            formControlName="name"
+            autocomplete="name"
+            [attr.aria-required]="true"
+          />
+          @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+            <mat-error>
+              {{
+                'validation.required' | translate: { field: ('employees.columns.name' | translate) }
+              }}
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="employee-drawer__group">
+        <label class="employee-drawer__label" for="employee-drawer-email">{{
+          'employees.columns.email' | translate
+        }}</label>
+        <mat-form-field
+          appearance="outline"
+          class="employee-drawer__field"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <input
+            matInput
+            type="email"
+            id="employee-drawer-email"
+            formControlName="email"
+            autocomplete="email"
+            [attr.aria-required]="true"
+          />
+          @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+            <mat-error>
+              {{
+                'validation.required'
+                  | translate: { field: ('employees.columns.email' | translate) }
+              }}
+            </mat-error>
+          } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <mat-error>{{ 'validation.email' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="employee-drawer__group">
+        <label class="employee-drawer__label" for="employee-drawer-address">{{
+          'employees.columns.address' | translate
+        }}</label>
+        <mat-form-field
+          appearance="outline"
+          class="employee-drawer__field employee-drawer__field--textarea"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <textarea
+            matInput
+            rows="3"
+            id="employee-drawer-address"
+            formControlName="address"
+            autocomplete="street-address"
+            [attr.aria-required]="true"
+          ></textarea>
+          @if (form.controls.address.hasError('required') && form.controls.address.touched) {
+            <mat-error>
+              {{
+                'validation.required'
+                  | translate: { field: ('employees.columns.address' | translate) }
+              }}
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="employee-drawer__group">
+        <label class="employee-drawer__label" for="employee-drawer-phone">{{
+          'employees.columns.phone' | translate
+        }}</label>
+        <mat-form-field
+          appearance="outline"
+          class="employee-drawer__field"
+          subscriptSizing="dynamic"
+          hideRequiredMarker
+        >
+          <input
+            matInput
+            type="tel"
+            id="employee-drawer-phone"
+            formControlName="phone"
+            autocomplete="tel"
+            dir="ltr"
+            [attr.aria-required]="true"
+          />
+          @if (form.controls.phone.hasError('required') && form.controls.phone.touched) {
+            <mat-error>
+              {{
+                'validation.required'
+                  | translate: { field: ('employees.columns.phone' | translate) }
+              }}
+            </mat-error>
+          } @else if (form.controls.phone.hasError('phone') && form.controls.phone.touched) {
+            <mat-error>{{ 'validation.phone' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </div>
+
+    <footer class="employee-drawer__footer">
+      <button
+        type="button"
+        matButton
+        class="employee-drawer__cancel"
+        [disabled]="isSaving()"
+        (click)="cancel()"
+      >
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        type="submit"
+        matButton="filled"
+        class="employee-drawer__submit"
+        [disabled]="isSaving()"
+      >
+        @if (isSaving()) {
+          <mat-progress-spinner
+            class="employee-drawer__spinner"
+            diameter="18"
+            strokeWidth="3"
+            mode="indeterminate"
+            aria-hidden="true"
+          />
+        }
+        <span>{{
+          (isEditMode() ? 'employees.drawer.save' : 'employees.drawer.add') | translate
+        }}</span>
+      </button>
+    </footer>
+  </form>
+</section>

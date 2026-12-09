@@ -18,11 +18,8 @@ export const routes: Routes = [
     children: [
       {
         path: 'employees',
-        loadComponent: () =>
-          import('@features/employees/pages/employee-list/employee-list-page').then(
-            (m) => m.EmployeeListPage,
-          ),
-        title: 'titles.employees',
+        loadChildren: () =>
+          import('@features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
       },
     ],
   },

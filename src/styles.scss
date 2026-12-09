@@ -18,8 +18,10 @@
   --eap-success: #28a745;
   --eap-danger: #dc3545;
   --eap-warning: #ffc107;
+  --eap-delete-icon: #f44336;
   --eap-info: #03a9f4;
   --eap-border: #e9e9e9;
+  --eap-row-odd: #fcfcfc;
   --eap-muted: #999;
   --eap-panel: #fff;
   --eap-drawer-footer: #ecf0f1;
@@ -108,4 +110,14 @@ app-root {
 
 .eap-pill-field .mdc-line-ripple {
   display: none;
+}
+
+// Dialogs (Figure 4): a small corner radius like the figure instead of the Material 3 default.
+html {
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--eap-panel),
+      container-shape: 0.35rem,
+    )
+  );
 }
