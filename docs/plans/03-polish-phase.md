@@ -1,6 +1,6 @@
 # Plan 03: Polish phase (Reference vs Modern, UX, responsive)
 
-- **Status:** Implemented (2026-12-09), evidence in docs/reports/polish-report.md; approved by Ziad (decisions in CHANGELOG-requests.md #34)
+- **Status:** Implemented (2026-12-09), evidence in [docs/reports/polish-report.md](../reports/polish-report.md); approved by Ziad (decisions in [CHANGELOG-requests.md](./CHANGELOG-requests.md) #34)
 - **Date:** 2026-12-09
 - **Source:** research Page "Polish phase: investigation and visual inspiration" (24 candidate items, token sets, UX findings, breakpoint audit, Figure 5 gap analysis)
 - **Deadline:** Fri 2026-12-11
@@ -101,3 +101,9 @@ Checks: unit tests (undo reducer/effect, focus return), Playwright delete + undo
 - Every hard-coded colour in component SCSS is a bug in one theme: Batch 1 moves them to tokens and adds a check.
 - Bundle budget (600 kB warning): fonts are CSS + lazily fetched files, not JS.
 - Deferred delete changes the delete flow tested by check-p3b; the check is updated in Batch 5.
+
+## Follow-ups after the polish phase
+
+- **Modern v2** (feature/polish-7-modern-v2, merged in eac42cd): a clearly more modern Modern theme. Split Sign In with an evergreen brand panel, list title outside the card with initials avatars and 56px rows, gradient details hero with bigger stat numbers, larger type scale. Both themes: windowed pager, so the Arabic pager stays on one line at 360/390px. Ziad approved it, and approved the `anyComponentStyle` budget of 12 kB warning / 16 kB error (the component styles now carry both themes; list 12.80 kB, sign-in about 10.7 kB).
+- **Pager colour** (feature/polish-8-pager-color, merged in 6826f72): the Modern pager uses the evergreen accent for the active page, hover and focus ring. Reference unchanged.
+- **Final docs pass** (feature/polish-9-docs-final): README, this plan, the polish report, the request log and the ADR index aligned with the final state.

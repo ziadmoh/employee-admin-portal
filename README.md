@@ -23,7 +23,7 @@ English and Arabic (RTL) are supported on every screen.
 
 - Node.js 22 LTS and npm 10
 - Free ports 4200 (app) and 3000 (mock API)
-- Internet access for `npm ci` and the production builds (they inline the Google Fonts CSS)
+- Internet access for `npm ci` (it downloads the npm packages, including the self-hosted Modern fonts)
 
 ## Setup and run
 
@@ -57,8 +57,8 @@ error shapes are documented in [mock-api/README.md](mock-api/README.md).
 The app ships two looks that share the same components, templates and tests. The switch is token-level only (CSS custom properties + Material 3 theme tokens, see [ADR 0015](docs/decisions/0015-theme-token-switch.md)).
 
 - **Reference (default)** matches the assignment PDF figures. This is what you see on first open.
-- **Modern** ("Slate and Evergreen") is a proposal for a calmer, more accessible look: Inter + IBM Plex Sans Arabic (self-hosted), 12px card radius, a denser table, and every text pair at 4.5:1 contrast or better. (Some PDF colour pairs, like white on the green #57b846, are about 2.5:1.)
-  - **Modern v2** goes further than a reskin: a split Sign In with an evergreen brand panel (pure CSS pattern, no images) and demo accounts as cards; a page title outside the table card, initials avatars and 56px rows on the list; a gradient hero with a larger avatar and bigger stat numbers on Details; and a larger type scale overall. All of it is CSS under `html[data-theme='modern']` plus a few template elements that are hidden or `display: contents` in Reference, so the Reference screens stay pixel-identical (checked by pixel diff at every width, en and ar).
+- **Modern** ("Slate and Evergreen") is a proposal for a calmer, more accessible look: Inter + IBM Plex Sans Arabic (self-hosted), 12px card radius, and every text pair at 4.5:1 contrast or better. (Some PDF colour pairs, like white on the green #57b846, are about 2.5:1.)
+  - **Modern v2** goes further than a reskin: a split Sign In with an evergreen brand panel (pure CSS pattern, no images) and demo accounts as cards; a page title outside the table card, initials avatars and 56px rows on the list; a gradient hero with a larger avatar and bigger stat numbers on Details; and a larger type scale overall. The pager's active page, hover and keyboard focus ring are evergreen too, so no blue is left in Modern. All of it is CSS under `html[data-theme='modern']` plus a few template elements that are hidden or `display: contents` in Reference, so the Reference screens stay pixel-identical (checked by pixel diff at every width, en and ar).
 
 Switch it from the user menu in the top bar (**Theme**), or with the "Modern look / PDF look" button on Sign In. The choice is stored in localStorage (`eap.theme`) and applied before Angular boots, so the page never flashes the wrong theme. The `<employee-stats>` web component follows the theme through inherited CSS variables and still renders with its own defaults in the plain HTML example.
 
@@ -175,7 +175,7 @@ src/app/
   features/
     auth/      Sign In page and the auth NgRx feature
     employees/ list, details, drawer sheet, the employees NgRx feature (lazy routes)
-  shared/      employee-stats (also the web component), confirm dialog, language switcher,
+  shared/      employee-stats (also the web component), confirm dialog, language switcher, utils (initials, pager window),
                directives (*appHasRole)
 projects/employee-stats-element/   Angular Elements entry for <employee-stats>
 mock-api/      json-server mock API with middleware and tests
@@ -255,7 +255,7 @@ on the details page (not required).
   downloaded only when the Modern theme uses them. The employees feature
   (with its store and effects), the delete dialog and the details stats cards (@defer)
   are lazy chunks. The initial warning budget is 600 kB and the error budget 1 MB
-  (angular.json).
+  (angular.json). The per-component style budget is 12 kB warning / 16 kB error, raised from 4 / 8 kB in Modern v2 because the list and Sign In styles carry both themes (list 12.80 kB).
 - The mock token is a random string without expiry; the API only checks that it exists.
 
 **With more time I would:**
