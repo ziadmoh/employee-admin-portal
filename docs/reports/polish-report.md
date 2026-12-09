@@ -74,3 +74,32 @@ New libraries (declared in plan 03): `@fontsource-variable/inter@5.3.1`, `@fonts
 - The 21-day annual-leave allowance used for the leave progress bar is an assumption (the API has no allowance field); it is a named constant.
 - The Reference avatar tile uses the PDF blue with white text, which inherits the PDF's low contrast; Modern fixes it.
 - The mock data on the running API changes during Playwright checks (in memory only; `mock-api` files are unchanged).
+
+## Modern v2 (feature/polish-7-modern-v2)
+
+Goal: make Modern a clearly modern design, without changing Reference.
+
+- **Sign In:** split layout. Evergreen brand panel (app name, new tagline, CSS dot pattern and soft circles, no external assets) beside the form; larger heading, a welcome line, 56px inputs; demo accounts are cards with a role badge beside the label. Below 768px the brand panel becomes a compact band above the form.
+- **List:** "Manage Employees" title and the Add button sit outside the table card; initials avatar next to each name; rows are 56px (Modern sets `height`, because table rows ignore `min-height`); softer 48px header; row hover; mobile cards with avatar and icons for address/phone.
+- **Details:** hero card with a soft gradient band, larger avatar, name and email; hero and contact cards share the row height; stat numbers 2.5rem with more padding.
+- **Both themes (bug fix):** the pager now shows a window of page numbers (`shared/utils/pagination-window.ts`), so the Arabic pager no longer wraps to two lines at 360/390px.
+- New i18n keys (en + ar): `auth.signIn.tagline`, `auth.signIn.welcome`.
+- `anyComponentStyle` budget raised to 12 kB warning / 16 kB error (list and sign-in styles now carry both themes).
+
+### Reference pixel check
+
+Pixel diff of all 36 Reference screenshots (Sign In, list, details × 360/390/768/1024/1280/1440 × en/ar) against main before the change: **32 identical**. The 4 that differ are list-reference-{en,ar}-{360,390}: the page is 50px shorter because the pager now fits on one line (the approved both-themes fix). Nothing else moved.
+
+### Fixes made during review
+
+- A new flex wrapper inside the demo buttons shifted the Reference Sign In card by 1px; it is now `display: contents` in Reference.
+- Modern rows were still about 33px because `min-height` has no effect on table rows; switched to a Modern-only `height`.
+- The details hero card overflowed into the stat cards at 768/1280 (`min-block-size: 100%` on a grid item); removed, the grid stretch already equalises heights.
+- Demo card content was centred by MatButton's label; Modern now aligns it to the start with the badge beside the text.
+- Lint: two `type` aliases changed to `interface`.
+
+### Checks
+
+- `npm run verify`: i18n 0 findings, lint clean, Vitest **180/180**, mock API **56/56**, scripts **13/13**, app and element builds OK. Initial bundle **443.68 kB**, element 137.09 kB.
+- Playwright regressions: check-p3b, check-p7, check-followup, final-shots, check-polish2, check-polish5, check-p4 all pass. (check-polish2 logs one 404 for /employees/3 because earlier runs deleted that record from the in-memory mock data.)
+- Screenshots: 72 shots, no horizontal overflow.
