@@ -38,7 +38,20 @@
       "title": "Sign In",
       "username": "Username",
       "password": "Password",
-      "submit": "SIGN IN"
+      "submit": "SIGN IN",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "banner": {
+        "auth": "Please sign in to continue.",
+        "expired": "Your session has expired. Please sign in again.",
+        "signedOut": "You have been signed out."
+      },
+      "demo": {
+        "title": "Demo accounts (mock API)",
+        "hint": "Fills the form; press Sign In to continue.",
+        "sop1": "Editor (SOP1)",
+        "sop2": "Administrator (SOP2)"
+      }
     },
     "sessionExpired": "Your session has expired. Please sign in again."
   },
@@ -60,7 +73,7 @@
     "network": "Unable to reach the server. Check your connection and try again.",
     "validation": "Please fix the highlighted fields and try again.",
     "unauthorized": "You are not authorized. Please sign in again.",
-    "forbidden": "You do not have permission to perform this action.",
+    "forbidden": "You do not have permission to do this.",
     "notFound": "The requested resource was not found.",
     "server": "Something went wrong on the server. Please try again later.",
     "unknown": "An unexpected error occurred. Please try again."

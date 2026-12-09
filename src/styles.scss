@@ -52,6 +52,10 @@
   --eap-card-border: #eef0f4;
   --eap-alert-bg: #fdecea;
   --eap-alert-text: #c62828;
+  --eap-notice-bg: #e3f2fd;
+  --eap-notice-text: #0d47a1;
+  --eap-notice-warning-bg: #fff8e1;
+  --eap-notice-warning-text: #7a4f00;
   --eap-field-fill: #ebebeb;
   --eap-field-label: #333;
   --eap-field-text: #222;
@@ -138,6 +142,10 @@ html[data-theme='modern'] {
   --eap-card-border: #e3e8ef;
   --eap-alert-bg: #fef3f2;
   --eap-alert-text: #b42318;
+  --eap-notice-bg: #eff8ff;
+  --eap-notice-text: #0b4a6f;
+  --eap-notice-warning-bg: #fffaeb;
+  --eap-notice-warning-text: #7a2e0e;
   --eap-field-fill: #eef2f6;
   --eap-field-label: #5e6c84;
   --eap-field-text: #1b2a3b;
