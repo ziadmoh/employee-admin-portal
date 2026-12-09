@@ -1,8 +1,8 @@
 # Polish phase report
 
 - **Date:** 2026-12-09 (Cairo time)
-- **Plan:** [03-polish-phase.md](../plans/03-polish-phase.md) · **ADR:** [0015](../decisions/0015-theme-token-switch.md) · **Request log:** CHANGELOG-requests.md #34
-- **Branch model:** one branch per batch, `--no-ff` merge into `main`, full verify on the branch and again on `main`. Nothing was pushed.
+- **Plan:** [03-polish-phase.md](../plans/03-polish-phase.md) · **ADR:** [0015](../decisions/0015-theme-token-switch.md) · **Request log:** [CHANGELOG-requests.md](../plans/CHANGELOG-requests.md) #34, #35, #36
+- **Branch model:** one branch per batch, `--no-ff` merge into `main`, full verify on the branch and again on `main`. Everything was local until the final close-out, when Ziad approved the push.
 
 ## الخلاصة
 
@@ -39,15 +39,17 @@
 
 ## Commits
 
-| Batch           | Commits                                                                                 | Merge        |
-| --------------- | --------------------------------------------------------------------------------------- | ------------ |
-| Plan            | 831072c docs: plan the polish phase                                                     | 02626a2      |
-| 1 Theme + shell | ac19e10 tokens, Modern theme, fonts · 5bf97d4 theme switch + user-menu header           | fac07ec      |
-| 2 Sign In       | f4831ca validated returnUrl + reasons · 1a03f54 password toggle, banners, demo accounts | 6a3b860      |
-| 3 List          | aabd612 responsive list, cards, skeletons, shortcut                                     | 778d6dd      |
-| 4 Details       | 666f179 Figure 5 enrichment                                                             | 6ea8fc5      |
-| 5 A11y + undo   | 7afdd0b deferred undo + NotificationService · 4c141b8 focus, motion, RTL                | 36a910e      |
-| 6 Docs          | this report, README sections, screenshots                                               | (this merge) |
+| Batch           | Commits                                                                                 | Merge   |
+| --------------- | --------------------------------------------------------------------------------------- | ------- |
+| Plan            | 831072c docs: plan the polish phase                                                     | 02626a2 |
+| 1 Theme + shell | ac19e10 tokens, Modern theme, fonts · 5bf97d4 theme switch + user-menu header           | fac07ec |
+| 2 Sign In       | f4831ca validated returnUrl + reasons · 1a03f54 password toggle, banners, demo accounts | 6a3b860 |
+| 3 List          | aabd612 responsive list, cards, skeletons, shortcut                                     | 778d6dd |
+| 4 Details       | 666f179 Figure 5 enrichment                                                             | 6ea8fc5 |
+| 5 A11y + undo   | 7afdd0b deferred undo + NotificationService · 4c141b8 focus, motion, RTL                | 36a910e |
+| 6 Docs          | b243698 this report, README sections, screenshots                                       | f795905 |
+| 7 Modern v2     | 12f8a0d Modern v2 · c2d3457 docs                                                        | eac42cd |
+| 8 Pager colour  | e442a0a Modern pager evergreen                                                          | 6826f72 |
 
 New libraries (declared in plan 03): `@fontsource-variable/inter@5.3.1`, `@fontsource/ibm-plex-sans-arabic@5.3.1`.
 
@@ -103,3 +105,24 @@ Pixel diff of all 36 Reference screenshots (Sign In, list, details × 360/390/76
 - `npm run verify`: i18n 0 findings, lint clean, Vitest **180/180**, mock API **56/56**, scripts **13/13**, app and element builds OK. Initial bundle **443.68 kB**, element 137.09 kB.
 - Playwright regressions: check-p3b, check-p7, check-followup, final-shots, check-polish2, check-polish5, check-p4 all pass. (check-polish2 logs one 404 for /employees/3 because earlier runs deleted that record from the in-memory mock data.)
 - Screenshots: 72 shots, no horizontal overflow.
+
+## Pager colour (feature/polish-8-pager-color)
+
+Ziad approved Modern v2 and asked for the pager to match the rest of Modern: the active page and the hover / focus states still used the info blue (`--eap-info`, #0b6bcb).
+
+- **Modern only**, inside `:host-context(html[data-theme='modern'])` in `employee-list-page.scss`:
+  - active page: evergreen fill (#1e7b3a) with white text, **5.3:1**;
+  - hover on the other page buttons: light evergreen container (#e6f4ea) with evergreen text, **4.7:1**;
+  - keyboard focus ring on every pager button, including the active one: evergreen, **5.3:1** against the white card (the ring is drawn 2px outside the button);
+  - the pager transitions turn off under `prefers-reduced-motion`.
+- **Reference** keeps the PDF blue pager.
+
+### Reference pixel check
+
+Full-page diff against the Modern v2 screenshots: all 24 Sign In shots (both themes) are identical. The list and details shots differ only in their data: earlier Playwright runs deleted the first employees from the in-memory mock API (26 entries, the list now starts at Hana Tarek / Karim Fathy). The Reference pager area itself is pixel-identical (0 differing pixels in the pager band at 1280 en and 360 ar). The change is scoped by the Modern selector, so Reference cannot pick it up.
+
+### Checks
+
+- `npm run verify`: i18n 0 findings, lint clean, Vitest **180/180**, mock API **56/56**, scripts **13/13**, app and element builds OK. Initial bundle **443.68 kB** (105.75 kB transfer), element 137.09 kB.
+- The list component style is 12.80 kB: a warning over 12 kB, under the 16 kB error limit.
+- Playwright: check-p3b, check-p7, check-followup, final-shots, check-polish2, check-polish5, check-p4 all pass. Computed styles of the pager were checked in default, hover and keyboard-focus states, en 1280 and ar 360, both themes.
