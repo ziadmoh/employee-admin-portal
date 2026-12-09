@@ -1,0 +1,65 @@
+<div class="employee-stats">
+  @for (card of cards(); track card.id) {
+    <button
+      type="button"
+      class="employee-stats__card"
+      [class.employee-stats__card--good]="card.tone === 'good'"
+      [class.employee-stats__card--average]="card.tone === 'average'"
+      [class.employee-stats__card--low]="card.tone === 'low'"
+      (click)="onCardActivate(card.id)"
+    >
+      <span class="employee-stats__card-top">
+        <span class="employee-stats__label">{{ card.label }}</span>
+        <span class="employee-stats__icon" aria-hidden="true">
+          @switch (card.id) {
+            @case ('performance') {
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 19V5M4 19h16M8 17V11M12 17V7M16 17v-4"
+                />
+              </svg>
+            }
+            @case ('annualLeave') {
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 3v3M16 3v3M5 8h14M6 5h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
+                />
+              </svg>
+            }
+            @default {
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"
+                />
+              </svg>
+            }
+          }
+        </span>
+      </span>
+
+      <span class="employee-stats__value-row">
+        <span class="employee-stats__value">{{ card.value }}</span>
+        @if (card.suffix) {
+          <bdi class="employee-stats__suffix" dir="ltr">{{ card.suffix }}</bdi>
+        }
+      </span>
+
+      <span class="employee-stats__caption">{{ card.caption }}</span>
+    </button>
+  }
+</div>

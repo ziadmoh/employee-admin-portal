@@ -1,0 +1,102 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+.employee-details {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.employee-details__back,
+.employee-details__back-link {
+  justify-self: start;
+  color: var(--eap-header);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.employee-details__back:hover,
+.employee-details__back-link:hover {
+  text-decoration: underline;
+}
+
+.employee-details__back:focus-visible,
+.employee-details__back-link:focus-visible {
+  outline: 2px solid var(--eap-info);
+  outline-offset: 2px;
+}
+
+.employee-details__header {
+  padding: 1.25rem 1.35rem;
+  background: var(--eap-panel);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+}
+
+.employee-details__name {
+  margin: 0 0 1rem;
+  color: var(--eap-text);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.employee-details__meta {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.employee-details__meta-row {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.employee-details__meta-row dt {
+  color: var(--eap-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.employee-details__meta-row dd {
+  margin: 0;
+  color: var(--eap-text);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.employee-details__state {
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1.25rem;
+  background: var(--eap-panel);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+
+.employee-details__state-text,
+.employee-details__not-found {
+  margin: 0;
+  color: var(--eap-text);
+  font-size: 1rem;
+}
+
+.employee-details__not-found {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.employee-details__retry {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--eap-header),
+      filled-label-text-color: #fff,
+      filled-container-shape: 0.25rem,
+    )
+  );
+}

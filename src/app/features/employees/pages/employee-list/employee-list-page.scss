@@ -4,6 +4,23 @@
   display: block;
 }
 
+// The drawer sheet spans from the panel top to the bottom of the viewport
+// (56px shell top bar + 1.5rem / 2rem page padding), not just the list height.
+.employee-list-layout {
+  min-block-size: calc(100dvh - 56px - 3.5rem);
+  background: transparent;
+}
+
+.employee-list-layout__sidenav {
+  inline-size: min(100vw, 400px);
+
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+    )
+  );
+}
+
 .employee-list {
   overflow: hidden;
   background: var(--eap-panel);

@@ -33,7 +33,9 @@
     "logoutAria": "تسجيل الخروج"
   },
   "validation": {
-    "required": "يرجى إدخال {{field}}"
+    "required": "يرجى إدخال {{field}}",
+    "email": "يرجى إدخال بريد إلكتروني صالح",
+    "phone": "يرجى إدخال رقم هاتف صالح"
   },
   "errors": {
     "network": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
@@ -46,7 +48,8 @@
   },
   "titles": {
     "signIn": "تسجيل الدخول",
-    "employees": "الموظفون"
+    "employees": "الموظفون",
+    "employeeDetails": "تفاصيل الموظف"
   },
   "common": {
     "cancel": "إلغاء",
@@ -81,6 +84,23 @@
     },
     "delete": {
       "title": "حذف موظف"
+    },
+    "drawer": {
+      "addTitle": "إضافة موظف",
+      "editTitle": "تعديل موظف",
+      "add": "إضافة",
+      "save": "حفظ"
+    },
+    "details": {
+      "back": "العودة إلى الموظفين",
+      "loading": "جاري تحميل الموظف…",
+      "notFound": "الموظف غير موجود",
+      "retry": "إعادة المحاولة",
+      "cards": {
+        "performance": "الأداء",
+        "annualLeave": "الإجازة السنوية",
+        "attendance": "الحضور"
+      }
     }
   }
 }

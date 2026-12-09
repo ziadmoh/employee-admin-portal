@@ -33,7 +33,9 @@
     "logoutAria": "Sign out"
   },
   "validation": {
-    "required": "{{field}} is required"
+    "required": "{{field}} is required",
+    "email": "Enter a valid email address",
+    "phone": "Enter a valid phone number"
   },
   "errors": {
     "network": "Unable to reach the server. Check your connection and try again.",
@@ -46,7 +48,8 @@
   },
   "titles": {
     "signIn": "Sign In",
-    "employees": "Employees"
+    "employees": "Employees",
+    "employeeDetails": "Employee details"
   },
   "common": {
     "cancel": "Cancel",
@@ -81,6 +84,23 @@
     },
     "delete": {
       "title": "Delete Employee"
+    },
+    "drawer": {
+      "addTitle": "Add Employee",
+      "editTitle": "Edit Employee",
+      "add": "Add",
+      "save": "Save"
+    },
+    "details": {
+      "back": "Back to employees",
+      "loading": "Loading employee…",
+      "notFound": "Employee not found",
+      "retry": "Retry",
+      "cards": {
+        "performance": "Performance",
+        "annualLeave": "Annual leave",
+        "attendance": "Attendance"
+      }
     }
   }
 }

@@ -1,0 +1,112 @@
+// Local tokens: inside the app they follow the global --eap-* theme; as a standalone
+// <employee-stats> element (no app stylesheet) the fallbacks keep the Figure 5 look.
+:host {
+  --stats-text: var(--eap-text, #566787);
+  --stats-panel: var(--eap-panel, #fff);
+  --stats-info: var(--eap-info, #03a9f4);
+  --stats-muted: var(--eap-muted, #999);
+  --stats-header: var(--eap-header, #435d7d);
+  --stats-success: var(--eap-success, #28a745);
+
+  display: block;
+  font-family: inherit;
+  color: var(--stats-text);
+}
+
+.employee-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.employee-stats__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 1.1rem 1.15rem 1rem;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  background: var(--stats-panel);
+  box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.employee-stats__card:focus-visible {
+  outline: 2px solid var(--stats-info);
+  outline-offset: 2px;
+}
+
+.employee-stats__card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.employee-stats__label {
+  color: var(--stats-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.employee-stats__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--stats-muted);
+}
+
+.employee-stats__icon svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.employee-stats__value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.employee-stats__value {
+  color: var(--stats-header);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.employee-stats__suffix {
+  color: var(--stats-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.employee-stats__caption {
+  margin-block-start: 0.15rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 3px solid var(--stats-muted);
+  color: var(--stats-text);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.employee-stats__card--good .employee-stats__caption {
+  border-inline-start-color: var(--stats-success);
+}
+
+.employee-stats__card--average .employee-stats__caption {
+  border-inline-start-color: var(--stats-info);
+}
+
+.employee-stats__card--low .employee-stats__caption {
+  border-inline-start-color: #f59e0b;
+}
+
+@media (max-width: 600px) {
+  .employee-stats {
+    grid-template-columns: 1fr;
+  }
+}

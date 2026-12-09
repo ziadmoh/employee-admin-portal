@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -21,6 +22,10 @@ import { map } from 'rxjs';
 import { selectIsSop2 } from '@features/auth/data-access/store';
 import { ConfirmDialog, type ConfirmDialogData } from '@shared/ui/confirm-dialog/confirm-dialog';
 
+import {
+  EmployeeDrawer,
+  type EmployeeDrawerState,
+} from '../../components/employee-drawer/employee-drawer';
 import type { Employee } from '../../models/employee.model';
 import {
   EMPLOYEES_PAGE_SIZE,
@@ -34,18 +39,22 @@ import {
   selectTotalPages,
 } from '../../data-access/store';
 
-/** Local drawer open request until the drawer component ships in a later phase. */
-export interface EmployeeDrawerState {
-  readonly mode: 'add' | 'edit';
-  readonly employee?: Employee;
-}
+export type { EmployeeDrawerState };
 
 /**
  * Manage Employees list page (Figure 2): paginated table, row navigation, delete confirm.
  */
 @Component({
   selector: 'app-employee-list-page',
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, TranslatePipe],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatSidenavModule,
+    MatTableModule,
+    TranslatePipe,
+    EmployeeDrawer,
+  ],
   templateUrl: './employee-list-page.html',
   styleUrl: './employee-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,8 +77,12 @@ export class EmployeeListPage {
   protected readonly pageError = this.store.selectSignal(selectPageError);
   protected readonly isSop2 = this.store.selectSignal(selectIsSop2);
 
-  /** Drawer open request; the drawer UI is wired in a later phase. */
+  /** Drawer open request consumed by the sidenav-hosted employee drawer. */
   readonly drawerState = signal<EmployeeDrawerState | null>(null);
+
+  protected readonly drawerOpen = computed(() => this.drawerState() !== null);
+
+  private focusReturnEl: HTMLElement | null = null;
 
   private readonly pageFromUrl = toSignal(
     this.route.queryParamMap.pipe(map((params) => parsePageParam(params.get('page')))),
@@ -125,14 +138,31 @@ export class EmployeeListPage {
     });
   }
 
-  /** Opens the add/edit drawer hook for a later phase. */
+  /** Opens the add/edit drawer and remembers the trigger for focus restore. */
   openDrawer(mode: 'add' | 'edit', employee?: Employee): void {
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    this.focusReturnEl = active instanceof HTMLElement ? active : null;
     this.drawerState.set(employee ? { mode, employee } : { mode });
   }
 
-  /** Navigates to the employee details route. */
+  /** Clears drawer state after Cancel, close, or a successful save (sidenav then emits `closed`). */
+  protected closeDrawer(): void {
+    this.drawerState.set(null);
+  }
+
+  /** Clears state (Escape / backdrop) and restores focus to the trigger. */
+  protected onSidenavClosed(): void {
+    if (this.drawerState() !== null) {
+      this.drawerState.set(null);
+    }
+    this.restoreFocus();
+  }
+
+  /** Navigates to the employee details route while preserving list query params. */
   protected openDetails(employee: Employee): void {
-    void this.router.navigate(['/employees', employee.id]);
+    void this.router.navigate(['/employees', employee.id], {
+      queryParamsHandling: 'preserve',
+    });
   }
 
   /** Handles keyboard activation on a focused table or card row. */
@@ -143,7 +173,7 @@ export class EmployeeListPage {
     }
   }
 
-  /** Stops row navigation and opens the edit drawer hook. */
+  /** Stops row navigation and opens the edit drawer. */
   protected onEditClick(event: Event, employee: Employee): void {
     event.stopPropagation();
     this.openDrawer('edit', employee);
@@ -197,6 +227,13 @@ export class EmployeeListPage {
   /** Reloads the current page after a list error. */
   protected retry(): void {
     this.goToPage(this.currentPage());
+  }
+
+  private restoreFocus(): void {
+    queueMicrotask(() => {
+      this.focusReturnEl?.focus();
+      this.focusReturnEl = null;
+    });
   }
 }
 

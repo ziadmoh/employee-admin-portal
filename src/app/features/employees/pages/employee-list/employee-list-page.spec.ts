@@ -16,6 +16,8 @@ import {
   selectCurrentPage,
   selectIsLoading,
   selectItems,
+  selectMutationError,
+  selectMutationStatus,
   selectPageError,
   selectPageStatus,
   selectTotal,
@@ -101,6 +103,8 @@ describe('EmployeeListPage', () => {
             { selector: selectPageStatus, value: 'loaded' },
             { selector: selectPageError, value: null },
             { selector: selectIsSop2, value: true },
+            { selector: selectMutationStatus, value: 'idle' },
+            { selector: selectMutationError, value: null },
           ],
         }),
         provideTranslateService(),
@@ -182,7 +186,9 @@ describe('EmployeeListPage', () => {
     const row = fixture.debugElement.query(By.css('.employee-list__row'));
     row.triggerEventHandler('click', new MouseEvent('click'));
 
-    expect(router.navigate).toHaveBeenCalledWith(['/employees', '1']);
+    expect(router.navigate).toHaveBeenCalledWith(['/employees', '1'], {
+      queryParamsHandling: 'preserve',
+    });
   });
 
   it('dispatches loadPage for the selected pagination page', async () => {

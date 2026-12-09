@@ -19,6 +19,14 @@ export const EMPLOYEES_ROUTES: Routes = [
           import('./pages/employee-list/employee-list-page').then((m) => m.EmployeeListPage),
         title: 'titles.employees',
       },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./pages/employee-details/employee-details-page').then(
+            (m) => m.EmployeeDetailsPage,
+          ),
+        title: 'titles.employeeDetails',
+      },
     ],
   },
 ];

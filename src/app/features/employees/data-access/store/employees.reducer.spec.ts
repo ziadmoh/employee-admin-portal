@@ -73,6 +73,33 @@ describe('employeesReducer', () => {
     expect(state.page.error).toEqual(error);
   });
 
+  it('clears details.employee when loadDetails asks for a different id', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadDetailsSuccess({ employee }),
+    );
+
+    expect(loaded.details.employee).toEqual(employee);
+
+    const state = employeesFeature.reducer(loaded, EmployeesActions.loadDetails({ id: '2' }));
+
+    expect(state.details.employee).toBeNull();
+    expect(state.details.status).toBe('loading');
+    expect(state.details.error).toBeNull();
+  });
+
+  it('keeps details.employee when loadDetails asks for the same id', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadDetailsSuccess({ employee }),
+    );
+
+    const state = employeesFeature.reducer(loaded, EmployeesActions.loadDetails({ id: '1' }));
+
+    expect(state.details.employee).toEqual(employee);
+    expect(state.details.status).toBe('loading');
+  });
+
   it('sets mutation saving on createEmployee and idle on success', () => {
     const saving = employeesFeature.reducer(
       initialEmployeesState,
