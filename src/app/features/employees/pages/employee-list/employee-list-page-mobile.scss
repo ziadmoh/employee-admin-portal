@@ -27,11 +27,6 @@
     &:nth-child(odd) {
       background: var(--eap-row-odd);
     }
-
-    &:focus-visible {
-      outline: 2px solid var(--eap-info);
-      outline-offset: 2px;
-    }
   }
 
   .employee-list__card-fields {
@@ -64,4 +59,26 @@
   .employee-list__pagination {
     justify-content: center;
   }
+}
+
+// The whole card opens details through the name link (stretched link pattern), so
+// there is no click handler on the card and the edit / delete buttons stay outside the link.
+.employee-list__card {
+  position: relative;
+
+  &:focus-within {
+    outline: 2px solid var(--eap-info);
+    outline-offset: 2px;
+  }
+
+  .employee-list__actions {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.employee-list__name-link--stretched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }

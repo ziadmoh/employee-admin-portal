@@ -1,12 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, convertToParamMap, Router, type ParamMap } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+  Router,
+  type ParamMap,
+} from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { selectUserRole } from '@features/auth/data-access/store';
+import { selectEffectiveRole } from '@features/auth/data-access/store';
 import en from '../../../../../../public/i18n/en.json';
 
 import type { Employee } from '../../models/employee.model';
@@ -81,19 +87,17 @@ describe('EmployeeListPage', () => {
   ];
 
   let store: MockStore;
-  let router: { navigate: ReturnType<typeof vi.fn> };
+  let router: Router;
+  let navigateSpy: ReturnType<typeof vi.spyOn>;
   let queryParamMap$: BehaviorSubject<ParamMap>;
 
   async function setup(query: Record<string, string> = { page: '1' }): Promise<void> {
     queryParamMap$ = new BehaviorSubject<ParamMap>(convertToParamMap(query));
 
-    router = {
-      navigate: vi.fn().mockResolvedValue(true),
-    };
-
     await TestBed.configureTestingModule({
       imports: [EmployeeListPage],
       providers: [
+        provideRouter([]),
         provideMockStore({
           selectors: [
             { selector: selectItems, value: employees },
@@ -104,13 +108,12 @@ describe('EmployeeListPage', () => {
             { selector: selectPageStatus, value: 'loaded' },
             { selector: selectPageError, value: null },
             { selector: selectSearch, value: (query['q'] ?? '').trim() },
-            { selector: selectUserRole, value: 'SOP2' },
+            { selector: selectEffectiveRole, value: 'SOP2' },
             { selector: selectMutationStatus, value: 'idle' },
             { selector: selectMutationError, value: null },
           ],
         }),
         provideTranslateService(),
-        { provide: Router, useValue: router },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -130,6 +133,8 @@ describe('EmployeeListPage', () => {
     }).compileComponents();
 
     store = TestBed.inject(MockStore);
+    router = TestBed.inject(Router);
+    navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     vi.spyOn(store, 'dispatch');
 
     const translate = TestBed.inject(TranslateService);
@@ -147,7 +152,7 @@ describe('EmployeeListPage', () => {
 
   it('hides delete buttons for SOP1 and shows them for SOP2', async () => {
     await setup();
-    store.overrideSelector(selectUserRole, 'SOP1');
+    store.overrideSelector(selectEffectiveRole, 'SOP1');
     store.refreshState();
 
     const sop1Fixture = TestBed.createComponent(EmployeeListPage);
@@ -158,7 +163,7 @@ describe('EmployeeListPage', () => {
       sop1Fixture.nativeElement.querySelectorAll('.employee-list__action--delete'),
     ).toHaveLength(0);
 
-    store.overrideSelector(selectUserRole, 'SOP2');
+    store.overrideSelector(selectEffectiveRole, 'SOP2');
     store.refreshState();
 
     const sop2Fixture = TestBed.createComponent(EmployeeListPage);
@@ -202,50 +207,61 @@ describe('EmployeeListPage', () => {
     );
     editButton.triggerEventHandler('click', new MouseEvent('click', { bubbles: true }));
 
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('navigates to details when a row is clicked', async () => {
+  it('gives the name link the details href', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const row = fixture.debugElement.query(By.css('.employee-list__row'));
-    row.triggerEventHandler('click', new MouseEvent('click'));
+    const link = fixture.nativeElement.querySelector(
+      '.employee-list__table .employee-list__name-link',
+    ) as HTMLAnchorElement | null;
+    expect(link?.getAttribute('href')).toBe('/employees/1');
+  });
 
-    expect(router.navigate).toHaveBeenCalledWith(['/employees', '1'], {
+  it('navigates when a non-link row cell is clicked', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const emailCell = fixture.nativeElement.querySelector(
+      '.employee-list__row .mat-column-email',
+    ) as HTMLElement;
+    const row = fixture.debugElement.query(By.css('.employee-list__row'));
+    row.triggerEventHandler('click', { target: emailCell });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/employees', '1'], {
       queryParamsHandling: 'preserve',
     });
   });
 
-  it('opens details when Enter is pressed on the focused row', async () => {
+  it('does not call the row handler navigate a second time when the name link is clicked', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
 
+    const link = fixture.nativeElement.querySelector(
+      '.employee-list__table .employee-list__name-link',
+    ) as HTMLElement;
     const row = fixture.debugElement.query(By.css('.employee-list__row'));
-    row.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    row.triggerEventHandler('click', { target: link });
 
-    expect(router.navigate).toHaveBeenCalledWith(['/employees', '1'], {
-      queryParamsHandling: 'preserve',
-    });
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('does not open details when Enter is pressed on an action button in the row', async () => {
+  it('does not put tabindex on table rows', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const row = fixture.debugElement.query(By.css('.employee-list__row'));
-    const editButton = row.query(By.css('.employee-list__action--edit'));
-    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-    editButton.nativeElement.dispatchEvent(event);
-
-    expect(router.navigate).not.toHaveBeenCalled();
-    expect(event.defaultPrevented).toBe(false);
+    const row = fixture.nativeElement.querySelector('.employee-list__row') as HTMLElement | null;
+    expect(row?.hasAttribute('tabindex')).toBe(false);
   });
 
   it('dispatches loadPage for the selected pagination page', async () => {
@@ -260,7 +276,7 @@ describe('EmployeeListPage', () => {
     expect(page3).toBeTruthy();
     page3?.triggerEventHandler('click', new MouseEvent('click'));
 
-    expect(router.navigate).toHaveBeenCalledWith(
+    expect(navigateSpy).toHaveBeenCalledWith(
       [],
       expect.objectContaining({
         queryParams: { page: 3 },
@@ -314,19 +330,19 @@ describe('EmployeeListPage', () => {
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
-    vi.mocked(router.navigate).mockClear();
+    navigateSpy.mockClear();
     vi.mocked(store.dispatch).mockClear();
 
     vi.useFakeTimers();
     fixture.componentInstance['searchControl'].setValue('ahmed');
     fixture.detectChanges();
 
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(navigateSpy).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(300);
     fixture.detectChanges();
 
-    expect(router.navigate).toHaveBeenCalledWith(
+    expect(navigateSpy).toHaveBeenCalledWith(
       [],
       expect.objectContaining({
         queryParams: { q: 'ahmed', page: 1 },
@@ -350,12 +366,12 @@ describe('EmployeeListPage', () => {
     );
 
     // Paging inside a search must not bounce back to page 1.
-    vi.mocked(router.navigate).mockClear();
+    navigateSpy.mockClear();
     queryParamMap$.next(convertToParamMap({ page: '2', q: 'ahmed' }));
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(router.navigate).not.toHaveBeenCalledWith(
+    expect(navigateSpy).not.toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { q: 'ahmed', page: 1 } }),
     );

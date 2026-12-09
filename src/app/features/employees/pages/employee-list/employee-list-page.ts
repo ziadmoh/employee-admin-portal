@@ -19,7 +19,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTableModule } from '@angular/material/table';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
@@ -61,6 +61,7 @@ export type { EmployeeDrawerState };
     MatSidenavModule,
     MatTableModule,
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     EmployeeDrawer,
     HasRoleDirective,
@@ -252,16 +253,15 @@ export class EmployeeListPage {
     });
   }
 
-  /** Handles keyboard activation on a focused table or card row. */
-  protected onRowKeydown(event: KeyboardEvent, employee: Employee): void {
-    // Keys pressed on the edit / delete buttons bubble up to the row; the buttons handle them.
-    if (event.target !== event.currentTarget) {
+  /**
+   * Opens details when the row/card is clicked, ignoring clicks on the name link or action buttons.
+   */
+  protected onRowClick(event: MouseEvent, employee: Employee): void {
+    const target = event.target;
+    if (target instanceof Element && target.closest('a, button')) {
       return;
     }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.openDetails(employee);
-    }
+    this.openDetails(employee);
   }
 
   /** Stops row navigation and opens the edit drawer. */
