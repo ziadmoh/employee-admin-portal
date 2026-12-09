@@ -1,12 +1,17 @@
 <section class="employee-details" aria-labelledby="employee-details-title">
-  <a class="employee-details__back" routerLink="/employees" queryParamsHandling="preserve">
-    {{ 'employees.details.back' | translate }}
-  </a>
-
   @if (isLoading() && !employee()) {
-    <div class="employee-details__state" role="status">
-      <mat-progress-spinner diameter="36" strokeWidth="3" mode="indeterminate" />
-      <p class="employee-details__state-text">{{ 'employees.details.loading' | translate }}</p>
+    <div class="employee-details__skeleton" role="status" aria-live="polite">
+      <p class="employee-details__visually-hidden">{{ 'employees.details.loading' | translate }}</p>
+      <div class="employee-details__skeleton-crumb" aria-hidden="true"></div>
+      <div class="employee-details__identity" aria-hidden="true">
+        <div class="employee-details__skeleton-card employee-details__skeleton-card--header"></div>
+        <div class="employee-details__skeleton-card employee-details__skeleton-card--basic"></div>
+      </div>
+      <div class="employee-details__stats-skeleton" aria-hidden="true">
+        <div class="employee-details__stats-skeleton-card"></div>
+        <div class="employee-details__stats-skeleton-card"></div>
+        <div class="employee-details__stats-skeleton-card"></div>
+      </div>
     </div>
   } @else if (isNotFound()) {
     <div class="employee-details__state employee-details__state--error" role="alert">
@@ -14,6 +19,12 @@
         {{ 'employees.details.notFound' | translate }}
       </h1>
       <a class="employee-details__back-link" routerLink="/employees" queryParamsHandling="preserve">
+        <mat-icon
+          fontSet="material-symbols-outlined"
+          class="employee-details__chevron employee-details__chevron--start"
+          aria-hidden="true"
+          >chevron_left</mat-icon
+        >
         {{ 'employees.details.back' | translate }}
       </a>
     </div>
@@ -25,31 +36,103 @@
       </button>
     </div>
   } @else if (employee(); as current) {
-    <header class="employee-details__header">
-      <h1 id="employee-details-title" class="employee-details__name">
-        <bdi>{{ current.name }}</bdi>
-      </h1>
-      <dl class="employee-details__meta row g-3">
-        <div class="employee-details__meta-row col-12 col-md-4">
-          <dt>{{ 'employees.columns.email' | translate }}</dt>
-          <dd>
+    <nav
+      class="employee-details__breadcrumb"
+      [attr.aria-label]="'employees.details.breadcrumb' | translate"
+    >
+      <ol class="employee-details__breadcrumb-list">
+        <li class="employee-details__breadcrumb-item">
+          <a
+            class="employee-details__breadcrumb-link"
+            routerLink="/employees"
+            queryParamsHandling="preserve"
+          >
+            {{ 'titles.employees' | translate }}
+          </a>
+          <mat-icon
+            fontSet="material-symbols-outlined"
+            class="employee-details__chevron"
+            aria-hidden="true"
+            >chevron_right</mat-icon
+          >
+        </li>
+        <li class="employee-details__breadcrumb-item" aria-current="page">
+          <bdi>{{ current.name }}</bdi>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="employee-details__identity">
+      <header class="employee-details__header">
+        <span class="employee-details__avatar" aria-hidden="true">{{ initials() }}</span>
+        <div class="employee-details__identity-text">
+          <h1 id="employee-details-title" class="employee-details__name">
+            <bdi>{{ current.name }}</bdi>
+          </h1>
+          <a
+            class="employee-details__email-link"
+            [href]="'mailto:' + current.email"
+            [attr.title]="current.email"
+          >
             <bdi>{{ current.email }}</bdi>
-          </dd>
+          </a>
         </div>
-        <div class="employee-details__meta-row col-12 col-md-4">
-          <dt>{{ 'employees.columns.phone' | translate }}</dt>
-          <dd>
-            <span dir="ltr">{{ current.phone }}</span>
-          </dd>
+      </header>
+
+      <section
+        class="employee-details__basic"
+        [attr.aria-label]="'employees.details.basicInfo' | translate"
+      >
+        <div class="employee-details__basic-row">
+          <mat-icon
+            fontSet="material-symbols-outlined"
+            class="employee-details__basic-icon"
+            aria-hidden="true"
+            >mail</mat-icon
+          >
+          <div class="employee-details__basic-copy">
+            <span class="employee-details__basic-label">{{
+              'employees.columns.email' | translate
+            }}</span>
+            <a class="employee-details__basic-value" [href]="'mailto:' + current.email">
+              <bdi>{{ current.email }}</bdi>
+            </a>
+          </div>
         </div>
-        <div class="employee-details__meta-row col-12 col-md-4">
-          <dt>{{ 'employees.columns.address' | translate }}</dt>
-          <dd>
-            <bdi>{{ current.address }}</bdi>
-          </dd>
+        <div class="employee-details__basic-row">
+          <mat-icon
+            fontSet="material-symbols-outlined"
+            class="employee-details__basic-icon"
+            aria-hidden="true"
+            >call</mat-icon
+          >
+          <div class="employee-details__basic-copy">
+            <span class="employee-details__basic-label">{{
+              'employees.columns.phone' | translate
+            }}</span>
+            <a class="employee-details__basic-value" [href]="'tel:' + current.phone">
+              <bdi dir="ltr">{{ current.phone }}</bdi>
+            </a>
+          </div>
         </div>
-      </dl>
-    </header>
+        <div class="employee-details__basic-row">
+          <mat-icon
+            fontSet="material-symbols-outlined"
+            class="employee-details__basic-icon"
+            aria-hidden="true"
+            >location_on</mat-icon
+          >
+          <div class="employee-details__basic-copy">
+            <span class="employee-details__basic-label">{{
+              'employees.columns.address' | translate
+            }}</span>
+            <span class="employee-details__basic-value">
+              <bdi>{{ current.address }}</bdi>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
 
     @defer (on viewport) {
       <app-employee-stats

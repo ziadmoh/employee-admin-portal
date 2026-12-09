@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -21,12 +22,13 @@ import {
 } from '../../data-access/store';
 
 /**
- * Employee details page (Step 6): header fields plus the shared three-card stats component.
+ * Employee details page (Step 6): identity + basic info plus the shared three-card stats.
  */
 @Component({
   selector: 'app-employee-details-page',
   imports: [
     MatButtonModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     RouterLink,
     TranslatePipe,
@@ -57,6 +59,11 @@ export class EmployeeDetailsPage {
   protected readonly isNotFound = computed(
     () => this.detailsStatus() === 'error' && this.detailsError()?.status === 404,
   );
+
+  protected readonly initials = computed(() => {
+    const name = this.employee()?.name;
+    return name ? initialsFromName(name) : '';
+  });
 
   protected readonly statsEmployee = computed(() => {
     const employee = this.employee();
@@ -94,4 +101,21 @@ export class EmployeeDetailsPage {
     const key = `employees.details.cards.${cardId}`;
     this.snackBar.open(this.translate.instant(key), undefined, { duration: 2500 });
   }
+}
+
+/** Two-letter initials from an employee name (first + last word when possible). */
+export function initialsFromName(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter((part) => part.length > 0);
+  if (parts.length === 0) {
+    return '';
+  }
+  if (parts.length === 1) {
+    return Array.from(parts[0]).slice(0, 2).join('').toLocaleUpperCase();
+  }
+  const first = Array.from(parts[0])[0] ?? '';
+  const last = Array.from(parts[parts.length - 1])[0] ?? '';
+  return `${first}${last}`.toLocaleUpperCase();
 }

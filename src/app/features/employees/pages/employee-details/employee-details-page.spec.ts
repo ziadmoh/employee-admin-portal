@@ -17,7 +17,7 @@ import {
   selectDetailsStatus,
   selectIsDetailsLoading,
 } from '../../data-access/store';
-import { EmployeeDetailsPage } from './employee-details-page';
+import { EmployeeDetailsPage, initialsFromName } from './employee-details-page';
 
 describe('EmployeeDetailsPage', () => {
   const employee: Employee = {
@@ -93,7 +93,7 @@ describe('EmployeeDetailsPage', () => {
     expect(store.dispatch).toHaveBeenCalledWith(EmployeesActions.loadDetails({ id: '1' }));
   });
 
-  it('renders the stats component with the loaded employee', async () => {
+  it('renders breadcrumb, initials, mailto/tel links, and the stats component', async () => {
     store.overrideSelector(selectDetailsEmployee, employee);
     store.overrideSelector(selectDetailsStatus, 'loaded');
     store.overrideSelector(selectIsDetailsLoading, false);
@@ -103,8 +103,33 @@ describe('EmployeeDetailsPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    const breadcrumb = fixture.nativeElement.querySelector(
+      '.employee-details__breadcrumb',
+    ) as HTMLElement;
+    expect(breadcrumb.getAttribute('aria-label')).toBe(en.employees.details.breadcrumb);
+
+    const currentCrumb = breadcrumb.querySelector('[aria-current="page"]') as HTMLElement;
+    expect(currentCrumb.textContent).toContain('Ahmed Mohamed');
+
+    const employeesLink = breadcrumb.querySelector(
+      'a.employee-details__breadcrumb-link',
+    ) as HTMLAnchorElement;
+    expect(employeesLink.getAttribute('href')).toContain('/employees');
+
     const name = fixture.nativeElement.querySelector('.employee-details__name') as HTMLElement;
     expect(name.textContent).toContain('Ahmed Mohamed');
+
+    const avatar = fixture.nativeElement.querySelector('.employee-details__avatar') as HTMLElement;
+    expect(avatar.textContent?.trim()).toBe('AM');
+
+    const mailto = fixture.nativeElement.querySelector(
+      'a[href="mailto:ahmed.mohamed@example.com"]',
+    );
+    expect(mailto).toBeTruthy();
+
+    const tel = fixture.nativeElement.querySelector('a[href="tel:+20 100 123 4567"]');
+    expect(tel).toBeTruthy();
+    expect(tel?.querySelector('bdi[dir="ltr"]')?.textContent?.trim()).toBe('+20 100 123 4567');
 
     const deferBlocks = await fixture.getDeferBlocks();
     expect(deferBlocks.length).toBe(1);
@@ -120,6 +145,11 @@ describe('EmployeeDetailsPage', () => {
       annualLeave: employee.annualLeave,
       attendancePercentage: employee.attendancePercentage,
     });
+  });
+
+  it('derives two-letter initials from the employee name', () => {
+    expect(initialsFromName('Ahmed Mohamed')).toBe('AM');
+    expect(initialsFromName('Madonna')).toBe('MA');
   });
 
   it('shows the not-found state for a 404', async () => {
