@@ -52,6 +52,34 @@ The users live in `mock-api/users.json`, the employees in `mock-api/db.json`.
 The mock API keeps data in memory, so a restart resets it. Endpoints, validation and
 error shapes are documented in [mock-api/README.md](mock-api/README.md).
 
+## Design: Reference vs Modern
+
+The app ships two looks that share the same components, templates and tests. The switch is token-level only (CSS custom properties + Material 3 theme tokens, see [ADR 0015](docs/decisions/0015-theme-token-switch.md)).
+
+- **Reference (default)** matches the assignment PDF figures. This is what you see on first open.
+- **Modern** ("Slate and Evergreen") is a proposal for a calmer, more accessible look: Inter + IBM Plex Sans Arabic (self-hosted), 12px card radius, a denser table, and every text pair at 4.5:1 contrast or better. (Some PDF colour pairs, like white on the green #57b846, are about 2.5:1.)
+
+Switch it from the user menu in the top bar (**Theme**), or with the "Modern look / PDF look" button on Sign In. The choice is stored in localStorage (`eap.theme`) and applied before Angular boots, so the page never flashes the wrong theme. The `<employee-stats>` web component follows the theme through inherited CSS variables and still renders with its own defaults in the plain HTML example.
+
+| Screen                | Reference (PDF)                                                              | Modern                                                                 |
+| --------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Sign In               | ![Sign In, Reference](docs/screenshots/polish/signin-reference-en-1280.png)  | ![Sign In, Modern](docs/screenshots/polish/signin-modern-en-1280.png)  |
+| Employees             | ![List, Reference](docs/screenshots/polish/list-reference-en-1280.png)       | ![List, Modern](docs/screenshots/polish/list-modern-en-1280.png)       |
+| Details               | ![Details, Reference](docs/screenshots/polish/details-reference-en-1280.png) | ![Details, Modern](docs/screenshots/polish/details-modern-en-1280.png) |
+| Phone, Arabic (360px) | ![List ar 360, Reference](docs/screenshots/polish/list-reference-ar-360.png) | ![List ar 360, Modern](docs/screenshots/polish/list-modern-ar-360.png) |
+
+## UX features (polish phase)
+
+Both themes get these:
+
+- **Sign In:** show/hide password button, stable `id`/`name`/`autocomplete` so browsers offer to save and fill the login, and a **Demo accounts** panel that fills the SOP1 or SOP2 mock credentials (it never submits; press Sign In).
+- **Protected routes:** opening a protected page while signed out sends you to Sign In with a neutral "Please sign in to continue" banner and returns you to that page after login. Only relative in-app `returnUrl` values are accepted (no open redirect). Separate messages for an expired session, after signing out, and for a 403 (no permission).
+- **Header:** one line on every width; language, theme and sign out live in a user menu.
+- **Employees list:** card layout below 900px, a compact table at 900-1199px, content capped at 1200-1320px on wide screens, 44px touch targets on phones, skeleton rows on first load, empty / no-results / error states with Retry, and `/` or Ctrl/Cmd+K to focus search.
+- **Delete with Undo:** after you confirm, the row disappears and the snack bar shows "Employee has been deleted successfully." with **Undo** for 5 seconds. The DELETE request is sent only when the snack bar closes without Undo; signing out cancels it.
+- **Details:** breadcrumb, initials avatar, contact card (mailto/tel links) and the three Figure 5 cards with a performance ring, rating badge and leave progress. Only fields the API returns are shown (no invented position, department or photo).
+- **Accessibility:** visible focus rings, focus returns to the button that opened the drawer or dialog, first invalid field focused on submit, `prefers-reduced-motion` respected, Arabic RTL with LTR data in `<bdi>`.
+
 ## Commands
 
 | Command                 | What it does                                                           |
@@ -164,7 +192,8 @@ docs/          plans and decision records (ADRs)
   typed `ApiError` in one place, and on `401` ends the session and returns to Sign In.
 - **Employees:** the list page reads `page` from the URL, dispatches `loadPage`, and the
   effect requests `GET /employees?_page=N&_limit=5` (server-side pagination). Add, edit
-  and delete go through effects, show the required snack bar messages and then reload the
+  and delete go through effects, show the required snack bar messages (delete waits for a
+  5-second Undo window before the request is sent) and then reload the
   current page so the list always shows the latest data. The employee name is a real link
   to the details page (keyboard and screen-reader friendly); a mouse click on the rest of
   the row also opens details, and clicks on the link or the edit / delete icons are
@@ -217,10 +246,12 @@ on the details page (not required).
 
 **Known limitations:**
 
-- A snack bar that is already open (4 seconds) keeps its direction; the next one uses the
+- A snack bar that is already open (4-8 seconds) keeps its direction; the next one uses the
   new direction. Open dialogs do flip.
-- The initial bundle is about 550 kB raw (about 125 kB transferred): Angular, Material
-  pieces used by the shell and Sign In, NgRx and ngx-translate. The employees feature
+- The initial bundle is about 443 kB raw (about 105 kB transferred) after the polish
+  phase (it was 550 kB; the snack bar left the initial chunk): Angular, Material
+  pieces used at start, NgRx and ngx-translate. The Modern fonts are CSS only and are
+  downloaded only when the Modern theme uses them. The employees feature
   (with its store and effects), the delete dialog and the details stats cards (@defer)
   are lazy chunks. The initial warning budget is 600 kB and the error budget 1 MB
   (angular.json).
@@ -230,7 +261,7 @@ on the details page (not required).
 
 - add end-to-end tests (Playwright) for both roles and both languages;
 - add an HttpOnly cookie session with token expiry and refresh;
-- trim the initial bundle by lazy-loading the snack bar and the shell's Material pieces;
+- trim the initial bundle further by lazy-loading more of the shell's Material pieces;
 - add sorting, column filters and bulk delete to the list;
 - publish `<employee-stats>` as a versioned npm package with its own changelog.
 
