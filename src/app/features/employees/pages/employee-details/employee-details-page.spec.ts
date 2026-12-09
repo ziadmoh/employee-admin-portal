@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -39,6 +39,7 @@ describe('EmployeeDetailsPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [EmployeeDetailsPage],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideRouter([]),
         provideMockStore({
@@ -104,6 +105,12 @@ describe('EmployeeDetailsPage', () => {
 
     const name = fixture.nativeElement.querySelector('.employee-details__name') as HTMLElement;
     expect(name.textContent).toContain('Ahmed Mohamed');
+
+    const deferBlocks = await fixture.getDeferBlocks();
+    expect(deferBlocks.length).toBe(1);
+    await deferBlocks[0].render(DeferBlockState.Complete);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     const stats = fixture.debugElement.query(By.css('app-employee-stats'));
     expect(stats).toBeTruthy();

@@ -10,7 +10,7 @@ import { selectIsSop2 } from '@features/auth/data-access/store';
 
 import { EmployeesApi } from '../employees.api';
 import { EmployeesActions } from './employees.actions';
-import { selectCurrentPage, selectItems, selectPageSize } from './employees.reducer';
+import { selectCurrentPage, selectItems, selectPageSize, selectSearch } from './employees.reducer';
 
 function toApiError(error: unknown): ApiError {
   if (isApiError(error)) {
@@ -83,10 +83,18 @@ export const createEmployee$ = createEffect(
       ofType(EmployeesActions.createEmployee),
       exhaustMap(({ payload }) =>
         employeesApi.create(payload).pipe(
-          withLatestFrom(store.select(selectCurrentPage), store.select(selectPageSize)),
-          mergeMap(([employee, page, pageSize]) => [
+          withLatestFrom(
+            store.select(selectCurrentPage),
+            store.select(selectPageSize),
+            store.select(selectSearch),
+          ),
+          mergeMap(([employee, page, pageSize, search]) => [
             EmployeesActions.createEmployeeSuccess({ employee }),
-            EmployeesActions.loadPage({ page, pageSize }),
+            EmployeesActions.loadPage({
+              page,
+              pageSize,
+              ...(search ? { search } : {}),
+            }),
           ]),
           catchError((error: unknown) =>
             of(EmployeesActions.createEmployeeFailure({ error: toApiError(error) })),
@@ -104,10 +112,18 @@ export const updateEmployee$ = createEffect(
       ofType(EmployeesActions.updateEmployee),
       exhaustMap(({ id, payload }) =>
         employeesApi.update(id, payload).pipe(
-          withLatestFrom(store.select(selectCurrentPage), store.select(selectPageSize)),
-          mergeMap(([employee, page, pageSize]) => [
+          withLatestFrom(
+            store.select(selectCurrentPage),
+            store.select(selectPageSize),
+            store.select(selectSearch),
+          ),
+          mergeMap(([employee, page, pageSize, search]) => [
             EmployeesActions.updateEmployeeSuccess({ employee }),
-            EmployeesActions.loadPage({ page, pageSize }),
+            EmployeesActions.loadPage({
+              page,
+              pageSize,
+              ...(search ? { search } : {}),
+            }),
           ]),
           catchError((error: unknown) =>
             of(EmployeesActions.updateEmployeeFailure({ error: toApiError(error) })),
@@ -141,12 +157,17 @@ export const deleteEmployee$ = createEffect(
             store.select(selectCurrentPage),
             store.select(selectItems),
             store.select(selectPageSize),
+            store.select(selectSearch),
           ),
-          mergeMap(([, page, items, pageSize]) => {
+          mergeMap(([, page, items, pageSize, search]) => {
             const nextPage = items.length === 1 && page > 1 ? page - 1 : page;
             return [
               EmployeesActions.deleteEmployeeSuccess({ id }),
-              EmployeesActions.loadPage({ page: nextPage, pageSize }),
+              EmployeesActions.loadPage({
+                page: nextPage,
+                pageSize,
+                ...(search ? { search } : {}),
+              }),
             ];
           }),
           catchError((error: unknown) =>

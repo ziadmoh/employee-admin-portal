@@ -21,6 +21,8 @@ export interface EmployeesPageState {
   readonly total: number;
   readonly page: number;
   readonly pageSize: number;
+  /** Trimmed full-text search term mirrored from the list URL `q` param. */
+  readonly search: string;
   readonly status: EmployeesLoadStatus;
   readonly error: ApiError | null;
 }
@@ -52,6 +54,7 @@ export const initialEmployeesState: EmployeesState = {
     total: 0,
     page: 1,
     pageSize: EMPLOYEES_PAGE_SIZE,
+    search: '',
     status: 'idle',
     error: null,
   },
@@ -68,12 +71,13 @@ export const initialEmployeesState: EmployeesState = {
 
 const employeesReducer = createReducer(
   initialEmployeesState,
-  on(EmployeesActions.loadPage, (state, { page, pageSize }) => ({
+  on(EmployeesActions.loadPage, (state, { page, pageSize, search }) => ({
     ...state,
     page: {
       ...state.page,
       page,
       pageSize,
+      search: search !== undefined ? search.trim() : state.page.search,
       status: 'loading' as const,
       error: null,
     },
@@ -174,6 +178,7 @@ export const employeesFeature = createFeature({
     const selectTotal = createSelector(selectPage, (page) => page.total);
     const selectCurrentPage = createSelector(selectPage, (page) => page.page);
     const selectPageSize = createSelector(selectPage, (page) => page.pageSize);
+    const selectSearch = createSelector(selectPage, (page) => page.search);
     const selectPageStatus = createSelector(selectPage, (page) => page.status);
     const selectPageError = createSelector(selectPage, (page) => page.error);
     const selectIsLoading = createSelector(selectPageStatus, (status) => status === 'loading');
@@ -195,6 +200,7 @@ export const employeesFeature = createFeature({
       selectTotal,
       selectCurrentPage,
       selectPageSize,
+      selectSearch,
       selectPageStatus,
       selectPageError,
       selectIsLoading,
@@ -220,6 +226,7 @@ export const {
   selectTotal,
   selectCurrentPage,
   selectPageSize,
+  selectSearch,
   selectPageStatus,
   selectPageError,
   selectIsLoading,

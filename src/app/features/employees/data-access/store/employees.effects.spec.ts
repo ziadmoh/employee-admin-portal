@@ -16,6 +16,7 @@ import {
   selectCurrentPage,
   selectItems,
   selectPageSize,
+  selectSearch,
 } from './employees.reducer';
 
 describe('employeesEffects', () => {
@@ -60,6 +61,7 @@ describe('employeesEffects', () => {
             { selector: selectCurrentPage, value: 1 },
             { selector: selectItems, value: [employee] },
             { selector: selectPageSize, value: EMPLOYEES_PAGE_SIZE },
+            { selector: selectSearch, value: '' },
           ],
         }),
         { provide: EmployeesApi, useValue: employeesApi },

@@ -4,8 +4,6 @@
   display: block;
 }
 
-// The drawer sheet spans from the panel top to the bottom of the viewport
-// (56px shell top bar + 1.5rem / 2rem page padding), not just the list height.
 .employee-list-layout {
   min-block-size: calc(100dvh - 56px - 3.5rem);
   background: transparent;
@@ -13,7 +11,6 @@
 
 .employee-list-layout__sidenav {
   inline-size: min(100vw, 400px);
-
   @include mat.sidenav-overrides(
     (
       container-shape: 0,
@@ -52,8 +49,15 @@
 
 .employee-list__header-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.employee-list__search-bar {
+  padding: 0.85rem 1.1rem 0.25rem;
+}
+
+.employee-list__search {
+  inline-size: min(100%, 22rem);
 }
 
 .employee-list__add {
@@ -61,7 +65,6 @@
   align-items: center;
   gap: 0.35rem;
   font-weight: 600;
-
   @include mat.button-overrides(
     (
       filled-container-color: var(--eap-success),
@@ -112,34 +115,33 @@
 .employee-list__table {
   inline-size: 100%;
   background: transparent;
-}
 
-.employee-list__table .mat-mdc-header-row {
-  background: #fff;
-}
+  .mat-mdc-header-row {
+    background: #fff;
+  }
 
-.employee-list__table .mat-mdc-header-cell {
-  color: var(--eap-text);
-  font-weight: 700;
-  border-block-end-color: var(--eap-border);
-}
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    color: var(--eap-text);
+    border-block-end-color: var(--eap-border);
+  }
 
-.employee-list__table .mat-mdc-cell {
-  color: var(--eap-text);
-  border-block-end-color: var(--eap-border);
-}
+  .mat-mdc-header-cell {
+    font-weight: 700;
+  }
 
-.employee-list__table .mat-mdc-row:nth-child(odd) {
-  background: var(--eap-row-odd);
+  .mat-mdc-row:nth-child(odd) {
+    background: var(--eap-row-odd);
+  }
 }
 
 .employee-list__row {
   cursor: pointer;
-}
 
-.employee-list__row:focus-visible {
-  outline: 2px solid var(--eap-info);
-  outline-offset: -2px;
+  &:focus-visible {
+    outline: 2px solid var(--eap-info);
+    outline-offset: -2px;
+  }
 }
 
 .employee-list__actions {
@@ -201,83 +203,19 @@
   font-size: 0.9rem;
   line-height: 1;
   cursor: pointer;
-}
 
-.employee-list__page-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.employee-list__page-btn--active {
-  background: var(--eap-info);
-  color: #fff;
-}
-
-.employee-list__page-btn:focus-visible {
-  outline: 2px solid var(--eap-info);
-  outline-offset: 2px;
-}
-
-@media (max-width: 767.98px) {
-  .employee-list__table-wrap {
-    display: none;
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
-  .employee-list__cards {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.85rem;
+  &--active {
+    background: var(--eap-info);
+    color: #fff;
   }
 
-  .employee-list__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--eap-border);
-    border-radius: 0.35rem;
-    background: var(--eap-panel);
-    cursor: pointer;
-  }
-
-  .employee-list__card:nth-child(odd) {
-    background: var(--eap-row-odd);
-  }
-
-  .employee-list__card:focus-visible {
+  &:focus-visible {
     outline: 2px solid var(--eap-info);
     outline-offset: 2px;
-  }
-
-  .employee-list__card-fields {
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .employee-list__card-field {
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .employee-list__card-label {
-    color: var(--eap-muted);
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-
-  .employee-list__card-value {
-    color: var(--eap-text);
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-  }
-
-  .employee-list__footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .employee-list__pagination {
-    justify-content: center;
   }
 }
