@@ -20,5 +20,6 @@ Status values: **Proposed** (waiting for Ziad's approval), **Accepted**, **Super
 | [0012](./0012-git-workflow.md)                          | Git workflow: baseline on main, feature branch per step                       | Accepted (2026-12-09) |
 | [0013](./0013-bonus-search-role-directive-defer.md)     | Bonus features: URL-driven debounced search, `*appHasRole` and `@defer`       | Accepted (2026-12-09) |
 | [0014](./0014-verify-session-role-with-me.md)           | Do not trust the stored role; verify the session with GET /me                 | Accepted (2026-12-09) |
+| [0015](./0015-theme-token-switch.md)                   | Reference and Modern themes through a token-level switch                         | Accepted (2026-12-09) |
 
 These records feed the _Decisions and trade-offs_ section of the project README.
