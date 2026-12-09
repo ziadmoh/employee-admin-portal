@@ -19,7 +19,7 @@
           </span>
         </button>
 
-        <mat-menu #userMenu="matMenu" xPosition="before" panelClass="app-shell__menu">
+        <mat-menu #userMenu="matMenu" xPosition="before" class="app-shell__menu">
           <div
             class="app-shell__menu-header"
             role="presentation"
@@ -58,6 +58,8 @@
             </mat-icon>
             <span lang="ar">{{ 'language.native.ar' | translate }}</span>
           </button>
+
+          <mat-divider />
 
           <div class="app-shell__menu-group-label" role="presentation">
             {{ 'theme.label' | translate }}

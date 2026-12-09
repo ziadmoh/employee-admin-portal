@@ -482,3 +482,46 @@ html[data-theme='modern'] .sign-in__demo-button {
     text-align: start;
   }
 }
+
+/* Add/Edit drawer: the sidenav container only spans the list (inside the max-width content),
+   so pin the backdrop and the drawer to the viewport. position: fixed is safe here: no ancestor
+   has a transform/filter/contain that would become the containing block. */
+.employee-list-layout {
+  > .mat-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+  }
+
+  > .mat-drawer.employee-list-layout__sidenav {
+    position: fixed;
+    inset-block: 0;
+    z-index: 1001;
+  }
+}
+
+/* When the Add/Edit drawer is open, stop the page behind it from scrolling. */
+html:has(.employee-list-layout.mat-drawer-container-has-open) {
+  overflow: hidden;
+}
+
+/* Modern search field sits on the tinted page background: white surface and a slate border
+   (#7b8798: 3.4:1 against the page, 3.65:1 against white). Global: Material renders the field
+   wrapper inside its own template, so component styles cannot reach it. */
+html[data-theme='modern'] .employee-list__search {
+  --mat-form-field-outlined-hover-outline-color: var(--eap-text, #1b2a3b);
+
+  .mat-mdc-text-field-wrapper {
+    background: var(--eap-surface, #fff);
+    border-radius: var(--eap-field-radius, 10px);
+  }
+}
+
+/* User menu: section labels line up with the item text (after the icon slot). */
+.app-shell__menu .app-shell__menu-group-label {
+  padding-inline: 3rem 1rem;
+}
+
+.app-shell__menu .mat-divider {
+  margin-block: 0.35rem;
+}

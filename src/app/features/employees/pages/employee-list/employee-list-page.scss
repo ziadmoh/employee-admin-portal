@@ -518,9 +518,10 @@
     @include mat.form-field-overrides(
       (
         outlined-container-shape: var(--eap-field-radius, 10px),
-        outlined-outline-color: var(--eap-border, #e3e8ef),
-        outlined-hover-outline-color: var(--eap-field-outline-hover, #94a3b8),
-        outlined-focus-outline-color: var(--eap-focus-ring, #0b6bcb),
+        // Slate boundary: 3.4:1 against the tinted page, 3.65:1 against the white field.
+        outlined-outline-color: var(--eap-field-boundary, #7b8798),
+        outlined-hover-outline-color: var(--eap-text, #1b2a3b),
+        outlined-focus-outline-color: var(--eap-accent, #1e7b3a),
         container-text-size: 0.9375rem,
       )
     );
