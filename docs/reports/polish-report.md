@@ -126,3 +126,21 @@ Full-page diff against the Modern v2 screenshots: all 24 Sign In shots (both the
 - `npm run verify`: i18n 0 findings, lint clean, Vitest **180/180**, mock API **56/56**, scripts **13/13**, app and element builds OK. Initial bundle **443.68 kB** (105.75 kB transfer), element 137.09 kB.
 - The list component style is 12.80 kB: a warning over 12 kB, under the 16 kB error limit.
 - Playwright: check-p3b, check-p7, check-followup, final-shots, check-polish2, check-polish5, check-p4 all pass. Computed styles of the pager were checked in default, hover and keyboard-focus states, en 1280 and ar 360, both themes.
+
+## UI fixes (feature/polish-11-ui-fixes)
+
+Ziad tested main (76139fa) in Modern at about 1024px and reported 3 design bugs: the drawer backdrop did not cover the whole screen, the user menu lacked padding, and the search bar was not visible.
+
+- **Drawer backdrop (both themes):** the Add/Edit drawer is a `mat-sidenav` inside the list layout, which sits inside the max-width content container, so its backdrop and drawer were positioned against that container. The backdrop and drawer are now `position: fixed` (no ancestor creates a containing block), so the backdrop covers the whole viewport including the header, and the drawer is anchored to the viewport end edge (start edge in RTL), full height, above the header. The page behind the open drawer no longer scrolls (`html:has(...)`). Focus trap, Esc, focus return to Add and the unlock after close are unchanged.
+- **User menu (both themes):** `panelClass="app-shell__menu"` never reached the overlay panel because `panelClass` is an alias of `class` in Material 22, so the existing menu styles were dead. With `class="app-shell__menu"` the header shows the name and role on two lines with 16px padding, and the section labels are small, muted and uppercase. A divider was added before Theme, so sections are separated by dividers. The section labels now have the same inline-start offset as the item text (48px, after the icon slot), and every item, checked or not, keeps its icon slot, so all labels line up in en and ar. Items stay `menuitemradio` with `aria-checked`.
+- **Modern search:** the field sits on the tinted page background. It now has a white surface and a slate border (#7b8798: **3.4:1** against the page #f6f8fa, **3.65:1** against white). The white background rule had to be global, because Material renders the field wrapper inside its own template. Hover border darkens to the text colour; focus border is evergreen. Reference search is unchanged.
+- **Scan of the other Modern screens (360-1440, en/ar):** no other wrongly scoped overlay. Sign In uses filled fields (#eef2f6 fill on the white card, 1.12:1, a tonal fill rather than a boundary) and the drawer fields have a #cbd5e1 outline on the white drawer (1.48:1). Both are below 3:1 but are on white surfaces, not tinted ones, and were left as they are; worth a decision by Ziad.
+
+### Pixel check
+
+48 screenshots each before and after (Sign In, list, details x reference/modern x en/ar x 360/768/1024/1440, plus menu and drawer at 1024): all 24 Reference Sign In, list and details shots (closed state) are **identical**. In Reference only the drawer-open and menu-open shots change. In Modern the list changes only in the search field box, and Sign In and details are identical.
+
+### Checks
+
+- `npm run verify`: i18n 0 findings, lint clean, Vitest **180/180**, mock API **56/56**, scripts **13/13**, builds OK. Initial bundle **444.34 kB** (105.82 kB transfer), element 137.09 kB. List component style 12.71 kB (warning over 12 kB, under 16 kB). Prettier clean.
+- New Playwright check (backdrop box equals the viewport; drawer anchored to the end/start edge, full height; scroll lock; focus trap; Esc, focus return and unlock; menu labels and item texts share one offset; two-line header; dividers; menuitemradio): **all pass** for modern/reference x en-1024, ar-1024, en-360, ar-1440.
