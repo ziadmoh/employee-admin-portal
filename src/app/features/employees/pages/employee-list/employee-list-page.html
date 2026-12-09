@@ -35,35 +35,37 @@
       </header>
 
       <div class="employee-list__search-bar">
-        <mat-form-field
-          appearance="outline"
-          class="employee-list__search"
-          subscriptSizing="dynamic"
-        >
-          <mat-label>{{ 'employees.list.search' | translate }}</mat-label>
-          <mat-icon matIconPrefix fontSet="material-symbols-outlined" aria-hidden="true"
-            >search</mat-icon
+        @for (dir of [direction()]; track dir) {
+          <mat-form-field
+            appearance="outline"
+            class="employee-list__search"
+            subscriptSizing="dynamic"
           >
-          <input
-            matInput
-            type="search"
-            [formControl]="searchControl"
-            [attr.aria-label]="'employees.list.search' | translate"
-            autocomplete="off"
-          />
-          @if (searchControl.value) {
-            <button
-              type="button"
-              matIconButton
-              matIconSuffix
-              class="employee-list__search-clear"
-              [attr.aria-label]="'employees.list.searchClear' | translate"
-              (click)="clearSearch()"
+            <mat-label>{{ 'employees.list.search' | translate }}</mat-label>
+            <mat-icon matIconPrefix fontSet="material-symbols-outlined" aria-hidden="true"
+              >search</mat-icon
             >
-              <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
-            </button>
-          }
-        </mat-form-field>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [attr.aria-label]="'employees.list.search' | translate"
+              autocomplete="off"
+            />
+            @if (searchControl.value) {
+              <button
+                type="button"
+                matIconButton
+                matIconSuffix
+                class="employee-list__search-clear"
+                [attr.aria-label]="'employees.list.searchClear' | translate"
+                (click)="clearSearch()"
+              >
+                <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+        }
       </div>
 
       @if (isLoading()) {

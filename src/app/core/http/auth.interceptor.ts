@@ -44,7 +44,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
       const apiError = mapHttpErrorToApiError(error.status, error.error);
 
-      if (error.status === 401 && !isLoginRequest(req.url, apiBaseUrl)) {
+      // Only the first 401 ends the session; parallel 401s find it already cleared.
+      if (
+        error.status === 401 &&
+        !isLoginRequest(req.url, apiBaseUrl) &&
+        store.selectSignal(selectSession)() !== null
+      ) {
         store.dispatch(AuthActions.sessionExpired());
       }
 
