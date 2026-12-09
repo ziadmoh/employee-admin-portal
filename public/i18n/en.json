@@ -86,7 +86,9 @@
   "common": {
     "cancel": "Cancel",
     "delete": "Delete",
-    "close": "Close"
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "undo": "Undo"
   },
   "pagination": {
     "previous": "Previous",

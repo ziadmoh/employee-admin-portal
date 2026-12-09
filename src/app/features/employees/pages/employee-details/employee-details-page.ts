@@ -3,13 +3,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { LanguageService } from '@core/i18n/language.service';
+import { NotificationService } from '@core/notifications/notification.service';
 import { EmployeeStatsComponent } from '@shared/employee-stats/employee-stats';
 import type { EmployeeStatsCardId } from '@shared/employee-stats/employee-stats.model';
 
@@ -41,8 +41,7 @@ import {
 export class EmployeeDetailsPage {
   private readonly store = inject(Store);
   private readonly route = inject(ActivatedRoute);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly translate = inject(TranslateService);
+  private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
 
   private readonly employeeId = toSignal(
@@ -98,8 +97,7 @@ export class EmployeeDetailsPage {
 
   /** Shows a short snackbar naming the activated stats card. */
   protected onCardClick(cardId: EmployeeStatsCardId): void {
-    const key = `employees.details.cards.${cardId}`;
-    this.snackBar.open(this.translate.instant(key), undefined, { duration: 2500 });
+    this.notifications.success(`employees.details.cards.${cardId}`);
   }
 }
 

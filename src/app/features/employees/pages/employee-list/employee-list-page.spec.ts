@@ -201,6 +201,73 @@ describe('EmployeeListPage', () => {
     expect(dialogClose).toHaveBeenCalledOnce();
   });
 
+  it('dispatches deleteRequested after confirm and hides a pending row from the list', async () => {
+    await setup();
+    const dialog = TestBed.inject(MatDialog);
+    vi.mocked(dialog.open).mockReturnValue({
+      afterClosed: () => of(true),
+      close: dialogClose,
+    } as unknown as ReturnType<MatDialog['open']>);
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const deleteButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.employee-list__table .employee-list__action--delete',
+    );
+    deleteButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      EmployeesActions.deleteRequested({ id: employees[0].id, employee: employees[0] }),
+    );
+
+    store.overrideSelector(selectItems, employees.slice(1));
+    store.overrideSelector(selectTotal, 24);
+    store.refreshState();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const names = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.employee-list__table .employee-list__name-link',
+      ) as NodeListOf<HTMLElement>,
+    ).map((node) => node.textContent?.trim());
+
+    expect(names).not.toContain('Thomas Hardy');
+    expect(names[0]).toBe('Dominique Perrier');
+  });
+
+  it('restores focus to the add button after the drawer closes when the trigger is gone', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const page = fixture.componentInstance;
+    const addButton: HTMLButtonElement = fixture.nativeElement.querySelector('.employee-list__add');
+    addButton.focus();
+    page.openDrawer('add');
+    fixture.detectChanges();
+
+    const orphan = document.createElement('button');
+    orphan.textContent = 'gone';
+    // Simulate a detached trigger (e.g. edit button on a row that disappeared).
+    (page as unknown as { focusReturnEl: HTMLElement | null }).focusReturnEl = orphan;
+
+    (
+      page as unknown as {
+        onSidenavClosed: () => void;
+      }
+    ).onSidenavClosed();
+    await Promise.resolve();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(addButton);
+  });
+
   it('does not navigate when edit is clicked', async () => {
     await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);

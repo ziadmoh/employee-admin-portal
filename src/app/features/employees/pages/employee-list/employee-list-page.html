@@ -16,7 +16,7 @@
       aria-labelledby="employee-list-title"
     >
       <header class="employee-list__header">
-        <h1 id="employee-list-title" class="employee-list__title">
+        <h1 id="employee-list-title" class="employee-list__title" tabindex="-1">
           <span class="employee-list__title-lead">{{
             'employees.list.titleLead' | translate
           }}</span>
@@ -351,11 +351,17 @@
             >
               <button
                 type="button"
-                class="employee-list__page-btn"
+                class="employee-list__page-btn employee-list__page-btn--nav"
                 [disabled]="currentPage() <= 1"
                 (click)="goToPage(currentPage() - 1)"
               >
-                {{ 'pagination.previous' | translate }}
+                <mat-icon
+                  fontSet="material-symbols-outlined"
+                  class="eap-icon--directional"
+                  aria-hidden="true"
+                  >chevron_left</mat-icon
+                >
+                <span>{{ 'pagination.previous' | translate }}</span>
               </button>
 
               @for (page of pageNumbers(); track page) {
@@ -372,11 +378,17 @@
 
               <button
                 type="button"
-                class="employee-list__page-btn"
+                class="employee-list__page-btn employee-list__page-btn--nav"
                 [disabled]="currentPage() >= totalPages()"
                 (click)="goToPage(currentPage() + 1)"
               >
-                {{ 'pagination.next' | translate }}
+                <span>{{ 'pagination.next' | translate }}</span>
+                <mat-icon
+                  fontSet="material-symbols-outlined"
+                  class="eap-icon--directional"
+                  aria-hidden="true"
+                  >chevron_right</mat-icon
+                >
               </button>
             </nav>
           </footer>

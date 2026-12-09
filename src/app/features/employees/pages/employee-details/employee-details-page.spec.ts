@@ -1,5 +1,4 @@
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -7,6 +6,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { LanguageService } from '@core/i18n/language.service';
+import { NotificationService } from '@core/notifications/notification.service';
 import en from '../../../../../../public/i18n/en.json';
 
 import type { Employee } from '../../models/employee.model';
@@ -67,8 +67,8 @@ describe('EmployeeDetailsPage', () => {
           },
         },
         {
-          provide: MatSnackBar,
-          useValue: { open: vi.fn() },
+          provide: NotificationService,
+          useValue: { success: vi.fn(), error: vi.fn(), undo: vi.fn(), dismiss: vi.fn() },
         },
       ],
     }).compileComponents();

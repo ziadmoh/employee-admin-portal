@@ -45,6 +45,15 @@
   text-align: start;
 }
 
+.confirm-dialog__subject {
+  margin: 0.5rem 0 0;
+  color: var(--eap-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: start;
+}
+
 .confirm-dialog .confirm-dialog__footer {
   gap: 0.5rem;
   margin: 0;

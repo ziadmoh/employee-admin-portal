@@ -86,7 +86,9 @@
   "common": {
     "cancel": "إلغاء",
     "delete": "حذف",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "dismiss": "حسناً",
+    "undo": "تراجع"
   },
   "pagination": {
     "previous": "السابق",

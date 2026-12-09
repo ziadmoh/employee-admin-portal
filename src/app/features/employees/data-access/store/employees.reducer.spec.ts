@@ -3,7 +3,14 @@ import { AuthActions } from '@features/auth/data-access/store';
 
 import type { Employee } from '../../models/employee.model';
 import { EmployeesActions } from './employees.actions';
-import { EMPLOYEES_PAGE_SIZE, employeesFeature, initialEmployeesState } from './employees.reducer';
+import {
+  EMPLOYEES_PAGE_SIZE,
+  employeesFeature,
+  initialEmployeesState,
+  selectItems,
+  selectPendingDeletions,
+  selectTotal,
+} from './employees.reducer';
 
 describe('employeesReducer', () => {
   const employee: Employee = {
@@ -15,6 +22,13 @@ describe('employeesReducer', () => {
     performance: { score: 87, rating: 'Excellent' },
     annualLeave: { total: 21, used: 8, remaining: 13 },
     attendancePercentage: 96,
+  };
+
+  const other: Employee = {
+    ...employee,
+    id: '2',
+    name: 'Other Employee',
+    email: 'other@example.com',
   };
 
   const error: ApiError = {
@@ -159,11 +173,6 @@ describe('employeesReducer', () => {
       initialEmployeesState,
       EmployeesActions.loadDetailsSuccess({ employee }),
     );
-    const other: Employee = {
-      ...employee,
-      id: '2',
-      name: 'Other Employee',
-    };
 
     const state = employeesFeature.reducer(
       loaded,
@@ -174,17 +183,87 @@ describe('employeesReducer', () => {
     expect(state.mutation).toEqual({ status: 'idle', error: null });
   });
 
-  it('stores mutation error on deleteEmployeeFailure', () => {
-    const saving = employeesFeature.reducer(
+  it('hides pending deletions from selectItems and adjusts selectTotal', () => {
+    const loaded = employeesFeature.reducer(
       initialEmployeesState,
-      EmployeesActions.deleteEmployee({ id: '1' }),
+      EmployeesActions.loadPageSuccess({ items: [employee, other], total: 10, page: 1 }),
+    );
+    const pending = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.deleteRequested({ id: employee.id, employee }),
+    );
+
+    expect(pending.pendingDeletions).toEqual({
+      [employee.id]: employee,
+    });
+    expect(selectPendingDeletions.projector(pending)).toEqual({
+      [employee.id]: employee,
+    });
+    expect(selectItems.projector(pending.page.items, pending.pendingDeletions)).toEqual([other]);
+    expect(selectTotal.projector(pending.page.total, pending.pendingDeletions)).toBe(9);
+  });
+
+  it('restores a pending row on deleteUndone', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadPageSuccess({ items: [employee, other], total: 10, page: 1 }),
+    );
+    const pending = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.deleteRequested({ id: employee.id, employee }),
+    );
+    const restored = employeesFeature.reducer(
+      pending,
+      EmployeesActions.deleteUndone({ id: employee.id }),
+    );
+
+    expect(restored.pendingDeletions).toEqual({});
+    expect(selectItems.projector(restored.page.items, restored.pendingDeletions)).toEqual([
+      employee,
+      other,
+    ]);
+    expect(selectTotal.projector(restored.page.total, restored.pendingDeletions)).toBe(10);
+  });
+
+  it('restores a pending row on deleteEmployeeFailure', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadPageSuccess({ items: [employee], total: 1, page: 1 }),
+    );
+    const pending = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.deleteRequested({ id: employee.id, employee }),
+    );
+    const saving = employeesFeature.reducer(
+      pending,
+      EmployeesActions.deleteEmployee({ id: employee.id }),
     );
     const state = employeesFeature.reducer(
       saving,
-      EmployeesActions.deleteEmployeeFailure({ error }),
+      EmployeesActions.deleteEmployeeFailure({ id: employee.id, error }),
     );
 
+    expect(state.pendingDeletions).toEqual({});
     expect(state.mutation).toEqual({ status: 'error', error });
+    expect(selectItems.projector(state.page.items, state.pendingDeletions)).toEqual([employee]);
+  });
+
+  it('clears pending deletion on deleteEmployeeSuccess', () => {
+    const loaded = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadPageSuccess({ items: [employee], total: 1, page: 1 }),
+    );
+    const pending = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.deleteRequested({ id: employee.id, employee }),
+    );
+    const state = employeesFeature.reducer(
+      pending,
+      EmployeesActions.deleteEmployeeSuccess({ id: employee.id }),
+    );
+
+    expect(state.pendingDeletions).toEqual({});
+    expect(state.mutation).toEqual({ status: 'idle', error: null });
   });
 
   it('resets to the initial state on logout', () => {
@@ -192,8 +271,12 @@ describe('employeesReducer', () => {
       initialEmployeesState,
       EmployeesActions.loadPageSuccess({ items: [employee], total: 1, page: 1 }),
     );
+    const pending = employeesFeature.reducer(
+      loaded,
+      EmployeesActions.deleteRequested({ id: employee.id, employee }),
+    );
 
-    expect(employeesFeature.reducer(loaded, AuthActions.logout())).toEqual(initialEmployeesState);
+    expect(employeesFeature.reducer(pending, AuthActions.logout())).toEqual(initialEmployeesState);
   });
 
   it('resets to the initial state on sessionExpired', () => {
