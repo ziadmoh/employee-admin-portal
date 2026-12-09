@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -74,6 +75,14 @@ export class EmployeeListPage {
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Material's outline form field recomputes the label offset beside a prefix icon only
+   * when the prefix resizes, not when the direction changes at runtime. The template
+   * re-creates the search field per direction so the label never overlaps the icon
+   * after a language switch.
+   */
+  protected readonly direction = inject(Directionality).valueSignal;
 
   protected readonly displayedColumns: string[] = ['name', 'email', 'address', 'phone', 'actions'];
 
