@@ -1,6 +1,6 @@
 # Plan 03: Polish phase (Reference vs Modern, UX, responsive)
 
-- **Status:** Approved by Ziad (2026-12-09, decisions in CHANGELOG-requests.md #34)
+- **Status:** Implemented (2026-12-09), evidence in docs/reports/polish-report.md; approved by Ziad (decisions in CHANGELOG-requests.md #34)
 - **Date:** 2026-12-09
 - **Source:** research Page "Polish phase: investigation and visual inspiration" (24 candidate items, token sets, UX findings, breakpoint audit, Figure 5 gap analysis)
 - **Deadline:** Fri 2026-12-11
@@ -34,59 +34,59 @@ Each batch is one branch `feature/polish-<n>-<name>`, one commit per logical cha
 
 ### Batch 1: Theme foundation and shell (`feature/polish-1-theme-shell`)
 
-| # | Item | Acceptance criteria |
-|---|------|---------------------|
-| 19 | Theme switch Reference / Modern | `ThemeService` sets `data-theme` on `<html>` (so overlays attached to body follow); default `reference`; stored under `eap.theme`; an inline script in index.html applies the stored value before bootstrap (no flash); Modern overrides only tokens (`--eap-*` and `mat.theme-overrides`); Reference screenshots unchanged against the figures; `<employee-stats>` reads `--eap-*` with fallbacks, still fine in the plain HTML example. |
-| 20 | Self-hosted fonts | Inter and IBM Plex Sans Arabic from @fontsource, swap, only needed subsets/weights; Arabic font only under `[dir=rtl]`; initial bundle stays under the 600 kB warning budget. |
-| 6 | Compact header with user menu | Brand, then a user menu button (initials + name on wide screens) with language, theme and logout; `mat-menu` with keyboard support; the bar stays one line at 360 and 390 in en and ar. |
-| 8 | Container max-width | Page content max 1200px (Modern) / figure-faithful width (Reference) centred at 1440; no stretched tables. |
+| #   | Item                            | Acceptance criteria                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19  | Theme switch Reference / Modern | `ThemeService` sets `data-theme` on `<html>` (so overlays attached to body follow); default `reference`; stored under `eap.theme`; an inline script in index.html applies the stored value before bootstrap (no flash); Modern overrides only tokens (`--eap-*` and `mat.theme-overrides`); Reference screenshots unchanged against the figures; `<employee-stats>` reads `--eap-*` with fallbacks, still fine in the plain HTML example. |
+| 20  | Self-hosted fonts               | Inter and IBM Plex Sans Arabic from @fontsource, swap, only needed subsets/weights; Arabic font only under `[dir=rtl]`; initial bundle stays under the 600 kB warning budget.                                                                                                                                                                                                                                                             |
+| 6   | Compact header with user menu   | Brand, then a user menu button (initials + name on wide screens) with language, theme and logout; `mat-menu` with keyboard support; the bar stays one line at 360 and 390 in en and ar.                                                                                                                                                                                                                                                   |
+| 8   | Container max-width             | Page content max 1200px (Modern) / figure-faithful width (Reference) centred at 1440; no stretched tables.                                                                                                                                                                                                                                                                                                                                |
 
 Checks: unit tests for ThemeService (default, persist, invalid stored value), header menu test, a hard-coded colour check (grep for hex colours outside token files), screenshots both themes.
 
 ### Batch 2: Sign In and auth feedback (`feature/polish-2-sign-in`)
 
-| # | Item | Acceptance criteria |
-|---|------|---------------------|
-| 1 | Password show/hide | `type="button"` suffix button, `aria-pressed`, `aria-controls`, label toggles Show/Hide password in en/ar; hidden by default; reset to hidden after submit. |
-| 2 | Autofill hardening | Real `<form>` with stable `id`/`name`, `autocomplete="username"`/`"current-password"`, `autocapitalize="none"`, `spellcheck="false"`; navigation only after a successful login. |
-| 3 | Guarded route banner + returnUrl | Guard redirects to `/sign-in?returnUrl=...` with reason `auth`; Sign In shows a neutral inline banner "Please sign in to continue" (`role="status"`, aria-live polite); after login the app navigates to returnUrl only if it is a relative in-app path (starts with one `/`, not `//` or `/\`, no scheme), otherwise to the list. |
-| 4 | Session expired | A 401 on an authenticated request ends the session and Sign In shows "Your session has expired" (distinct copy). |
-| 5 | 403 message | A 403 (e.g. SOP1 delete) shows a clear "You do not have permission" message, distinct from generic errors. |
-| 14 | Validation timing + focus | Errors show on blur/submit, not while typing; on an invalid submit focus moves to the first invalid field (Sign In and drawer). |
-| 21 | Demo accounts panel | Clearly labelled panel with SOP1 and SOP2 buttons that fill username and password (marking controls dirty) and focus the submit button; never submits; credentials are the seeded mock users. |
+| #   | Item                             | Acceptance criteria                                                                                                                                                                                                                                                                                                                |
+| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Password show/hide               | `type="button"` suffix button, `aria-pressed`, `aria-controls`, label toggles Show/Hide password in en/ar; hidden by default; reset to hidden after submit.                                                                                                                                                                        |
+| 2   | Autofill hardening               | Real `<form>` with stable `id`/`name`, `autocomplete="username"`/`"current-password"`, `autocapitalize="none"`, `spellcheck="false"`; navigation only after a successful login.                                                                                                                                                    |
+| 3   | Guarded route banner + returnUrl | Guard redirects to `/sign-in?returnUrl=...` with reason `auth`; Sign In shows a neutral inline banner "Please sign in to continue" (`role="status"`, aria-live polite); after login the app navigates to returnUrl only if it is a relative in-app path (starts with one `/`, not `//` or `/\`, no scheme), otherwise to the list. |
+| 4   | Session expired                  | A 401 on an authenticated request ends the session and Sign In shows "Your session has expired" (distinct copy).                                                                                                                                                                                                                   |
+| 5   | 403 message                      | A 403 (e.g. SOP1 delete) shows a clear "You do not have permission" message, distinct from generic errors.                                                                                                                                                                                                                         |
+| 14  | Validation timing + focus        | Errors show on blur/submit, not while typing; on an invalid submit focus moves to the first invalid field (Sign In and drawer).                                                                                                                                                                                                    |
+| 21  | Demo accounts panel              | Clearly labelled panel with SOP1 and SOP2 buttons that fill username and password (marking controls dirty) and focus the submit button; never submits; credentials are the seeded mock users.                                                                                                                                      |
 
 Checks: unit tests for the returnUrl validator (open-redirect cases), guard, interceptor reasons, eye toggle and demo fill; Playwright: eye toggle, banner + returnUrl round trip, `?returnUrl=//evil.com` lands on the list.
 
 ### Batch 3: Employee list, responsive and states (`feature/polish-3-list`)
 
-| # | Item | Acceptance criteria |
-|---|------|---------------------|
-| 7 | Medium-width table | Card layout below 900px (was 768), priority columns at 900-1199 (address truncated with a tooltip/title), no broken numbers or names at 768/1024. |
-| 9 | Touch targets | Icon buttons at least 44px on phones and 24px minimum on desktop; name link hit area padded. |
-| 10 | Mobile cards | Name + email heading, compact stats, actions in a row; `bdi` around phones and emails. |
-| 11 | Skeletons | Skeleton rows (table) / cards (mobile) on first load instead of a lone spinner; `aria-busy`. |
-| 12 | Empty and error states | Empty list and no search results states with icon and text; load error with a Retry button that re-dispatches the load. |
-| 22 | Search shortcut | `/` (and Ctrl/Cmd+K) focuses the search box unless typing in a field; hint shown in the placeholder or a `kbd`. |
+| #   | Item                   | Acceptance criteria                                                                                                                               |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7   | Medium-width table     | Card layout below 900px (was 768), priority columns at 900-1199 (address truncated with a tooltip/title), no broken numbers or names at 768/1024. |
+| 9   | Touch targets          | Icon buttons at least 44px on phones and 24px minimum on desktop; name link hit area padded.                                                      |
+| 10  | Mobile cards           | Name + email heading, compact stats, actions in a row; `bdi` around phones and emails.                                                            |
+| 11  | Skeletons              | Skeleton rows (table) / cards (mobile) on first load instead of a lone spinner; `aria-busy`.                                                      |
+| 12  | Empty and error states | Empty list and no search results states with icon and text; load error with a Retry button that re-dispatches the load.                           |
+| 22  | Search shortcut        | `/` (and Ctrl/Cmd+K) focuses the search box unless typing in a field; hint shown in the placeholder or a `kbd`.                                   |
 
 Checks: list unit tests (empty, error retry, shortcut), Playwright overflow check at all 6 widths, screenshots both themes en/ar.
 
 ### Batch 4: Employee details enrichment (`feature/polish-4-details`)
 
-| # | Item | Acceptance criteria |
-|---|------|---------------------|
-| 13 | Figure 5 enrichment | Breadcrumb (Employees / name), initials avatar header with name and email, basic-info card (email, phone, address), the three Figure 5 cards with blue icon tiles and figure label colours, a performance ring, leave progress (against a documented 21-day reference), a rating badge derived from performance. Only API fields. |
+| #   | Item                | Acceptance criteria                                                                                                                                                                                                                                                                                                               |
+| --- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 13  | Figure 5 enrichment | Breadcrumb (Employees / name), initials avatar header with name and email, basic-info card (email, phone, address), the three Figure 5 cards with blue icon tiles and figure label colours, a performance ring, leave progress (against a documented 21-day reference), a rating badge derived from performance. Only API fields. |
 
 Checks: details unit tests (ring value, badge thresholds, leave percent clamped), `<employee-stats>` element build + example page, screenshots.
 
 ### Batch 5: Feedback, accessibility and RTL (`feature/polish-5-a11y`)
 
-| # | Item | Acceptance criteria |
-|---|------|---------------------|
-| 15 | Focus management | Focus returns to the triggering button after the drawer or dialog closes; drawer focuses its first field on open. |
-| 16 | Snack bar polish | One at a time, a Dismiss action, longer duration for errors, politeness set. |
-| 17 | Reduced motion + focus-visible | `prefers-reduced-motion` disables non-essential transitions; visible focus ring on every interactive element in both themes. |
-| 18 | RTL polish | Directional icons mirrored, `bdi` for LTR data, Arabic line-height 1.6 in Modern. |
-| 23 | Delete with deferred undo | After confirming delete, the row is hidden and a snack bar offers Undo for 5 s; the DELETE request is sent when the snack bar closes without Undo; navigating away or logout commits or cancels safely (documented); a failing DELETE restores the row with an error. |
+| #   | Item                           | Acceptance criteria                                                                                                                                                                                                                                                   |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15  | Focus management               | Focus returns to the triggering button after the drawer or dialog closes; drawer focuses its first field on open.                                                                                                                                                     |
+| 16  | Snack bar polish               | One at a time, a Dismiss action, longer duration for errors, politeness set.                                                                                                                                                                                          |
+| 17  | Reduced motion + focus-visible | `prefers-reduced-motion` disables non-essential transitions; visible focus ring on every interactive element in both themes.                                                                                                                                          |
+| 18  | RTL polish                     | Directional icons mirrored, `bdi` for LTR data, Arabic line-height 1.6 in Modern.                                                                                                                                                                                     |
+| 23  | Delete with deferred undo      | After confirming delete, the row is hidden and a snack bar offers Undo for 5 s; the DELETE request is sent when the snack bar closes without Undo; navigating away or logout commits or cancels safely (documented); a failing DELETE restores the row with an error. |
 
 Checks: unit tests (undo reducer/effect, focus return), Playwright delete + undo + delete commit, keyboard pass.
 
