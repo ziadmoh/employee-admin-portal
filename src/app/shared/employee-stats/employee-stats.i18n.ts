@@ -9,6 +9,7 @@ interface EmployeeStatsDictionary {
   readonly performanceOf: string;
   readonly leaveCaption: string;
   readonly attendanceCaption: Readonly<Record<'good' | 'average' | 'low', string>>;
+  readonly empty: string;
 }
 
 const EN: EmployeeStatsDictionary = {
@@ -31,6 +32,7 @@ const EN: EmployeeStatsDictionary = {
     average: 'Average attendance',
     low: 'Low attendance',
   },
+  empty: 'No data',
 };
 
 const AR: EmployeeStatsDictionary = {
@@ -47,13 +49,19 @@ const AR: EmployeeStatsDictionary = {
     'Not rated': 'غير مقيّم',
   },
   performanceOf: '/100',
-  leaveCaption: 'يوم متبقٍ من {{total}} · استُخدم {{used}}',
+  leaveCaption: 'متبقية من أصل {{total}} يومًا · المستخدم {{used}}',
   attendanceCaption: {
     good: 'حضور جيد',
     average: 'حضور متوسط',
     low: 'حضور منخفض',
   },
+  empty: 'لا توجد بيانات',
 };
+
+/** Normalizes lang input; values other than `en` / `ar` fall back to English. */
+export function parseEmployeeStatsLang(value: unknown): EmployeeStatsLang {
+  return value === 'ar' ? 'ar' : 'en';
+}
 
 const DICTIONARIES: Readonly<Record<EmployeeStatsLang, EmployeeStatsDictionary>> = {
   en: EN,

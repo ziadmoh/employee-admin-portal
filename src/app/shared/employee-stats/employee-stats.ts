@@ -10,10 +10,15 @@ import {
 import {
   employeeStatsDictionary,
   formatStatsTemplate,
+  parseEmployeeStatsLang,
   translateRating,
   type EmployeeStatsLang,
 } from './employee-stats.i18n';
-import type { EmployeeStats, EmployeeStatsCardId } from './employee-stats.model';
+import {
+  parseEmployeeStatsInput,
+  type EmployeeStats,
+  type EmployeeStatsCardId,
+} from './employee-stats.model';
 
 type StatsTone = 'good' | 'average' | 'low';
 
@@ -28,7 +33,7 @@ interface StatsCardView {
 
 /**
  * Presentational three-card employee stats (Figure 5 style).
- * Shadow DOM and no app imports so it can become `<employee-stats>` later.
+ * Shadow DOM and no app imports so it can ship as `<employee-stats>`.
  */
 @Component({
   selector: 'app-employee-stats',
@@ -42,25 +47,37 @@ interface StatsCardView {
   },
 })
 export class EmployeeStatsComponent {
-  /** Employee stats payload; null renders empty placeholders. */
-  readonly employee = input<EmployeeStats | null>(null);
+  /**
+   * Employee stats payload. Accepts an object (Angular binding) or a JSON string
+   * (HTML attribute on the custom element). Invalid JSON becomes null.
+   */
+  readonly employee = input<EmployeeStats | null, EmployeeStats | string | null | undefined>(null, {
+    transform: parseEmployeeStatsInput,
+  });
 
-  /** Active dictionary / direction language. */
-  readonly lang = input<EmployeeStatsLang>('en');
+  /** Active dictionary / direction language (`en` | `ar`; anything else → `en`). */
+  readonly lang = input<EmployeeStatsLang, unknown>('en', {
+    transform: parseEmployeeStatsLang,
+  });
 
   /** Emitted when a stats card is activated. */
   readonly cardClick = output<EmployeeStatsCardId>();
 
   protected readonly textDir = computed(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
 
+  protected readonly emptyMessage = computed(() => employeeStatsDictionary(this.lang()).empty);
+
   protected readonly cards = computed<readonly StatsCardView[]>(() => {
+    const employee = this.employee();
+    if (!employee) {
+      return [];
+    }
+
     const lang = this.lang();
     const dict = employeeStatsDictionary(lang);
-    const employee = this.employee();
-
-    const performanceScore = employee?.performance.score ?? 0;
-    const leave = employee?.annualLeave;
-    const attendance = employee?.attendancePercentage ?? 0;
+    const leave = employee.annualLeave;
+    const performanceScore = employee.performance.score;
+    const attendance = employee.attendancePercentage;
 
     return [
       {
@@ -68,20 +85,20 @@ export class EmployeeStatsComponent {
         label: dict.cards.performance,
         value: String(performanceScore),
         suffix: dict.performanceOf,
-        caption: translateRating(lang, employee?.performance.rating ?? 'Not rated'),
+        caption: translateRating(lang, employee.performance.rating),
         tone: toneFromScore(performanceScore),
       },
       {
         id: 'annualLeave',
         label: dict.cards.annualLeave,
-        value: String(leave?.remaining ?? 0),
+        value: String(leave.remaining),
         suffix: null,
         caption: formatStatsTemplate(dict.leaveCaption, {
-          remaining: leave?.remaining ?? 0,
-          total: leave?.total ?? 0,
-          used: leave?.used ?? 0,
+          remaining: leave.remaining,
+          total: leave.total,
+          used: leave.used,
         }),
-        tone: toneFromRatio(leave?.remaining ?? 0, leave?.total ?? 0),
+        tone: toneFromRatio(leave.remaining, leave.total),
       },
       {
         id: 'attendance',

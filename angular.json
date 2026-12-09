@@ -74,8 +74,44 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "projects/**/*.ts"]
           }
+        }
+      }
+    },
+    "employee-stats-element": {
+      "projectType": "application",
+      "root": "projects/employee-stats-element",
+      "sourceRoot": "projects/employee-stats-element/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/employee-stats-element/src/main.ts",
+            "tsConfig": "projects/employee-stats-element/tsconfig.app.json",
+            "outputPath": "dist/employee-stats-element",
+            "index": false,
+            "outputHashing": "none",
+            "inlineStyleLanguage": "scss"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "150kB",
+                  "maximumError": "300kB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
         }
       }
     }
