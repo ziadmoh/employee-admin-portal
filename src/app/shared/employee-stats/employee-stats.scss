@@ -7,6 +7,10 @@
   --stats-muted: var(--eap-muted, #999);
   --stats-header: var(--eap-header, #435d7d);
   --stats-success: var(--eap-success, #28a745);
+  --stats-card-border: var(--eap-card-border, #eef0f4);
+  --stats-shadow: var(--eap-shadow-card, 0 4px 14px rgb(15 23 42 / 6%));
+  --stats-warning-accent: var(--eap-warning-accent, #f59e0b);
+  --stats-radius: var(--eap-radius-card, 12px);
 
   display: block;
   font-family: inherit;
@@ -25,10 +29,10 @@
   gap: 0.65rem;
   margin: 0;
   padding: 1.1rem 1.15rem 1rem;
-  border: 1px solid #eef0f4;
-  border-radius: 12px;
+  border: 1px solid var(--stats-card-border);
+  border-radius: var(--stats-radius);
   background: var(--stats-panel);
-  box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+  box-shadow: var(--stats-shadow);
   color: inherit;
   font: inherit;
   text-align: start;
@@ -102,17 +106,17 @@
 }
 
 .employee-stats__card--low .employee-stats__caption {
-  border-inline-start-color: #f59e0b;
+  border-inline-start-color: var(--stats-warning-accent);
 }
 
 .employee-stats__empty {
   grid-column: 1 / -1;
   margin: 0;
   padding: 1.25rem 1rem;
-  border: 1px solid #eef0f4;
-  border-radius: 12px;
+  border: 1px solid var(--stats-card-border);
+  border-radius: var(--stats-radius);
   background: var(--stats-panel);
-  box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+  box-shadow: var(--stats-shadow);
   color: var(--stats-muted);
   font-size: 0.95rem;
   font-weight: 600;

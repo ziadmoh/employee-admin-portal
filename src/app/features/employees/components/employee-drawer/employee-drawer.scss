@@ -46,8 +46,8 @@
   margin: 1rem 1.35rem 0;
   padding: 0.65rem 0.85rem;
   border-radius: 0.35rem;
-  background: #fdecea;
-  color: #c62828;
+  background: var(--eap-alert-bg);
+  color: var(--eap-alert-text);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -77,9 +77,9 @@
 
   @include mat.form-field-overrides(
     (
-      outlined-container-shape: 0.25rem,
-      outlined-outline-color: #ced4da,
-      outlined-hover-outline-color: #adb5bd,
+      outlined-container-shape: var(--eap-radius-control),
+      outlined-outline-color: var(--eap-field-outline),
+      outlined-hover-outline-color: var(--eap-field-outline-hover),
       outlined-focus-outline-color: var(--eap-info),
       outlined-input-text-color: var(--eap-text),
       outlined-caret-color: var(--eap-info),
@@ -117,9 +117,9 @@
   @include mat.button-overrides(
     (
       filled-container-color: var(--eap-success),
-      filled-label-text-color: #fff,
-      filled-container-shape: 0.25rem,
-      filled-state-layer-color: #fff,
+      filled-label-text-color: var(--eap-on-accent),
+      filled-container-shape: var(--eap-radius-control),
+      filled-state-layer-color: var(--eap-on-accent),
     )
   );
 }

@@ -25,15 +25,15 @@
 
 .employee-details__back:focus-visible,
 .employee-details__back-link:focus-visible {
-  outline: 2px solid var(--eap-info);
+  outline: 2px solid var(--eap-focus-ring);
   outline-offset: 2px;
 }
 
 .employee-details__header {
   padding: 1.25rem 1.35rem;
   background: var(--eap-panel);
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  border-radius: var(--eap-radius-card, 0.5rem);
+  box-shadow: var(--eap-shadow-card, 0 2px 10px rgb(0 0 0 / 8%));
 }
 
 .employee-details__name {
@@ -75,8 +75,8 @@
   gap: 1rem;
   padding: 2.5rem 1.25rem;
   background: var(--eap-panel);
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  border-radius: var(--eap-radius-card, 0.5rem);
+  box-shadow: var(--eap-shadow-card, 0 2px 10px rgb(0 0 0 / 8%));
   text-align: center;
 }
 
@@ -96,8 +96,8 @@
   @include mat.button-overrides(
     (
       filled-container-color: var(--eap-header),
-      filled-label-text-color: #fff,
-      filled-container-shape: 0.25rem,
+      filled-label-text-color: var(--eap-on-accent),
+      filled-container-shape: var(--eap-radius-control),
     )
   );
 }
@@ -110,11 +110,16 @@
 
 .employee-details__stats-skeleton-card {
   min-block-size: 8.5rem;
-  border: 1px solid #eef0f4;
-  border-radius: 0.75rem;
-  background: linear-gradient(90deg, #f3f5f8 0%, #fafbfc 50%, #f3f5f8 100%);
+  border: 1px solid var(--eap-card-border);
+  border-radius: var(--eap-radius-card, 0.75rem);
+  background: linear-gradient(
+    90deg,
+    var(--eap-skeleton-a) 0%,
+    var(--eap-skeleton-b) 50%,
+    var(--eap-skeleton-a) 100%
+  );
   background-size: 200% 100%;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 6%);
+  box-shadow: var(--eap-shadow-card, 0 2px 10px rgb(0 0 0 / 6%));
 }
 
 .employee-details__stats-loading {

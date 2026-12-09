@@ -62,8 +62,8 @@
   @include mat.button-overrides(
     (
       filled-container-color: var(--eap-danger),
-      filled-label-text-color: #fff,
-      filled-container-shape: 0.25rem,
+      filled-label-text-color: var(--eap-on-accent),
+      filled-container-shape: var(--eap-radius-control),
     )
   );
 }

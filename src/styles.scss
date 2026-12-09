@@ -10,6 +10,13 @@
 // No reboot, no typography, no components, no full utilities.
 @use 'bootstrap/scss/bootstrap-grid';
 
+// Modern theme fonts (self-hosted). Loaded always as CSS; the browser fetches the files
+// only when text uses the family (Reference keeps Varela Round / Tajawal).
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+
 // bootstrap-grid ships without Reboot, so its containers and columns need border-box sizing
 // (their width is 100% / a percentage plus gutter padding).
 .container,
@@ -23,6 +30,7 @@
   --eap-text: #566787;
   --eap-header: #435d7d;
   --eap-accent: #57b846;
+  --eap-accent-container: #e8f5e9;
   --eap-success: #28a745;
   --eap-danger: #dc3545;
   --eap-warning: #ffc107;
@@ -35,6 +43,28 @@
   --eap-drawer-footer: #ecf0f1;
   --eap-font-latin: 'Varela Round', sans-serif;
   --eap-font-arabic: 'Tajawal', 'Varela Round', sans-serif;
+
+  --eap-surface: #fff;
+  --eap-on-accent: #fff;
+  --eap-shadow-raised: 0 8px 24px rgb(0 0 0 / 12%);
+  // Card radius, card shadow, dialog radius and table row heights are Modern-only tokens:
+  // components use var(--token, <Reference literal>) so Reference stays as in the figures.
+  --eap-card-border: #eef0f4;
+  --eap-alert-bg: #fdecea;
+  --eap-alert-text: #c62828;
+  --eap-field-fill: #ebebeb;
+  --eap-field-label: #333;
+  --eap-field-text: #222;
+  --eap-field-outline: #ced4da;
+  --eap-field-outline-hover: #adb5bd;
+  --eap-field-radius: 999px;
+  --eap-radius-control: 0.25rem;
+  --eap-skeleton-a: #f3f5f8;
+  --eap-skeleton-b: #fafbfc;
+  --eap-track: rgb(255 255 255 / 35%);
+  --eap-warning-accent: #f59e0b;
+  --eap-focus-ring: #03a9f4;
+  --eap-content-max: 1320px;
 }
 
 html {
@@ -82,6 +112,121 @@ html[dir='rtl'] {
   );
 }
 
+html[data-theme='modern'] {
+  --eap-page-bg: #f6f8fa;
+  --eap-text: #1b2a3b;
+  --eap-header: #2f4a6b;
+  --eap-accent: #1e7b3a;
+  --eap-accent-container: #e6f4ea;
+  --eap-success: #1e7b3a;
+  --eap-danger: #d92d20;
+  --eap-warning: #b54708;
+  --eap-delete-icon: #d92d20;
+  --eap-info: #0b6bcb;
+  --eap-border: #e3e8ef;
+  --eap-row-odd: #fafbfc;
+  --eap-muted: #5e6c84;
+  --eap-panel: #ffffff;
+  --eap-drawer-footer: #f6f8fa;
+  --eap-font-latin: 'Inter Variable', Inter, system-ui, sans-serif;
+  --eap-font-arabic: 'IBM Plex Sans Arabic', 'Inter Variable', sans-serif;
+
+  --eap-surface: #ffffff;
+  --eap-on-accent: #ffffff;
+  --eap-shadow-card: 0 1px 3px rgb(16 24 40 / 8%);
+  --eap-shadow-raised: 0 8px 24px rgb(16 24 40 / 12%);
+  --eap-card-border: #e3e8ef;
+  --eap-alert-bg: #fef3f2;
+  --eap-alert-text: #b42318;
+  --eap-field-fill: #eef2f6;
+  --eap-field-label: #5e6c84;
+  --eap-field-text: #1b2a3b;
+  --eap-field-outline: #cbd5e1;
+  --eap-field-outline-hover: #94a3b8;
+  --eap-field-radius: 10px;
+  --eap-radius-card: 12px;
+  --eap-radius-control: 10px;
+  --eap-skeleton-a: #f6f8fa;
+  --eap-skeleton-b: #eef2f6;
+  --eap-track: rgb(255 255 255 / 35%);
+  --eap-warning-accent: #b54708;
+  --eap-focus-ring: #0b6bcb;
+  --eap-content-max: 1200px;
+  --eap-radius-dialog: 16px;
+  --eap-row-height: 48px;
+  --eap-header-row-height: 48px;
+
+  @include mat.theme-overrides(
+    (
+      primary: #1e7b3a,
+      on-primary: #ffffff,
+      primary-container: #e6f4ea,
+      on-primary-container: #0b3d1c,
+      secondary: #2f4a6b,
+      surface: #ffffff,
+      surface-container: #f6f8fa,
+      outline-variant: #e3e8ef,
+      error: #d92d20,
+      corner-medium: 12px,
+      corner-small: 10px,
+      plain-family: (
+        'Inter Variable',
+        Inter,
+        system-ui,
+        sans-serif,
+      ),
+      brand-family: (
+        'Inter Variable',
+        Inter,
+        system-ui,
+        sans-serif,
+      ),
+      body-large-font: var(--eap-font-latin),
+      body-medium-font: var(--eap-font-latin),
+      body-small-font: var(--eap-font-latin),
+      label-large-font: var(--eap-font-latin),
+      label-medium-font: var(--eap-font-latin),
+      label-small-font: var(--eap-font-latin),
+      title-large-font: var(--eap-font-latin),
+      title-medium-font: var(--eap-font-latin),
+      title-small-font: var(--eap-font-latin),
+      headline-large-font: var(--eap-font-latin),
+      headline-medium-font: var(--eap-font-latin),
+      headline-small-font: var(--eap-font-latin),
+      display-large-font: var(--eap-font-latin),
+      display-medium-font: var(--eap-font-latin),
+      display-small-font: var(--eap-font-latin),
+    )
+  );
+}
+
+html[data-theme='modern'][dir='rtl'] {
+  @include mat.theme-overrides(
+    (
+      body-large-font: var(--eap-font-arabic),
+      body-medium-font: var(--eap-font-arabic),
+      body-small-font: var(--eap-font-arabic),
+      label-large-font: var(--eap-font-arabic),
+      label-medium-font: var(--eap-font-arabic),
+      label-small-font: var(--eap-font-arabic),
+      title-large-font: var(--eap-font-arabic),
+      title-medium-font: var(--eap-font-arabic),
+      title-small-font: var(--eap-font-arabic),
+      headline-large-font: var(--eap-font-arabic),
+      headline-medium-font: var(--eap-font-arabic),
+      headline-small-font: var(--eap-font-arabic),
+      display-large-font: var(--eap-font-arabic),
+      display-medium-font: var(--eap-font-arabic),
+      display-small-font: var(--eap-font-arabic),
+    )
+  );
+}
+
+html[data-theme='modern'][dir='rtl'] body {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
 body {
   // Default the application to a light color theme. This can be changed to
   // `dark` to enable the dark color theme, or to `light dark` to defer to the
@@ -112,7 +257,7 @@ app-root {
 
 /* Pill-shaped filled form field (Sign In, Figure 1). Global because the MDC wrapper is outside component encapsulation. */
 .eap-pill-field .mat-mdc-text-field-wrapper {
-  border-radius: 999px;
+  border-radius: var(--eap-field-radius);
   padding-inline: 1.5rem;
 }
 
@@ -125,7 +270,46 @@ html {
   @include mat.dialog-overrides(
     (
       container-color: var(--eap-panel),
-      container-shape: 0.35rem,
+      container-shape: var(--eap-radius-dialog, 0.35rem),
     )
   );
+}
+
+/* User-menu panel is attached to <body>, so these styles cannot live in the shell component. */
+.app-shell__menu {
+  .app-shell__menu-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.85rem 1rem 0.65rem;
+    border-block-end: 1px solid var(--eap-border);
+    pointer-events: none;
+  }
+
+  .app-shell__menu-name {
+    color: var(--eap-text);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .app-shell__menu-role {
+    color: var(--eap-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .app-shell__menu-group-label {
+    padding: 0.75rem 1rem 0.25rem;
+    color: var(--eap-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  &:dir(rtl) .app-shell__menu-group-label,
+  [dir='rtl'] & .app-shell__menu-group-label {
+    letter-spacing: 0;
+  }
 }
