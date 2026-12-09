@@ -4,29 +4,103 @@
 
     <div class="app-shell__actions">
       @if (currentUser(); as user) {
-        <span class="app-shell__user">
-          <span class="app-shell__user-name">{{ user.name }}</span>
-          @if (effectiveRole(); as role) {
-            <span class="app-shell__user-role">{{ roleLabelKeys[role] | translate }}</span>
-          }
-        </span>
+        <button
+          type="button"
+          class="app-shell__user-trigger"
+          [matMenuTriggerFor]="userMenu"
+          [attr.aria-label]="'layout.userMenuAria' | translate"
+        >
+          <span class="app-shell__avatar" aria-hidden="true">{{ userInitials() }}</span>
+          <span class="app-shell__user">
+            <span class="app-shell__user-name">{{ user.name }}</span>
+            @if (effectiveRole(); as role) {
+              <span class="app-shell__user-role">{{ roleLabelKeys[role] | translate }}</span>
+            }
+          </span>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before" panelClass="app-shell__menu">
+          <div
+            class="app-shell__menu-header"
+            role="presentation"
+            (click)="$event.stopPropagation()"
+          >
+            <span class="app-shell__menu-name">{{ user.name }}</span>
+            @if (effectiveRole(); as role) {
+              <span class="app-shell__menu-role">{{ roleLabelKeys[role] | translate }}</span>
+            }
+          </div>
+
+          <div class="app-shell__menu-group-label" role="presentation">
+            {{ 'language.label' | translate }}
+          </div>
+          <button
+            type="button"
+            mat-menu-item
+            role="menuitemradio"
+            [attr.aria-checked]="activeLanguage() === 'en'"
+            (click)="setLanguage('en')"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+              {{ activeLanguage() === 'en' ? 'check' : '' }}
+            </mat-icon>
+            <span lang="en">{{ 'language.native.en' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            mat-menu-item
+            role="menuitemradio"
+            [attr.aria-checked]="activeLanguage() === 'ar'"
+            (click)="setLanguage('ar')"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+              {{ activeLanguage() === 'ar' ? 'check' : '' }}
+            </mat-icon>
+            <span lang="ar">{{ 'language.native.ar' | translate }}</span>
+          </button>
+
+          <div class="app-shell__menu-group-label" role="presentation">
+            {{ 'theme.label' | translate }}
+          </div>
+          <button
+            type="button"
+            mat-menu-item
+            role="menuitemradio"
+            [attr.aria-checked]="activeTheme() === 'reference'"
+            (click)="setTheme('reference')"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+              {{ activeTheme() === 'reference' ? 'check' : '' }}
+            </mat-icon>
+            <span>{{ 'theme.reference' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            mat-menu-item
+            role="menuitemradio"
+            [attr.aria-checked]="activeTheme() === 'modern'"
+            (click)="setTheme('modern')"
+          >
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+              {{ activeTheme() === 'modern' ? 'check' : '' }}
+            </mat-icon>
+            <span>{{ 'theme.modern' | translate }}</span>
+          </button>
+
+          <mat-divider />
+
+          <button type="button" mat-menu-item class="app-shell__logout" (click)="logout()">
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">logout</mat-icon>
+            <span>{{ 'layout.logout' | translate }}</span>
+          </button>
+        </mat-menu>
       }
-
-      <app-language-switcher />
-
-      <button
-        type="button"
-        matIconButton
-        class="app-shell__logout"
-        [attr.aria-label]="'layout.logoutAria' | translate"
-        (click)="logout()"
-      >
-        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">logout</mat-icon>
-      </button>
     </div>
   </header>
 
-  <main class="app-shell__content container-fluid">
-    <router-outlet />
+  <main class="app-shell__content">
+    <div class="app-shell__content-inner">
+      <router-outlet />
+    </div>
   </main>
 </div>

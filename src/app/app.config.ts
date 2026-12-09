@@ -16,6 +16,7 @@ import { provideAppDirectionality } from '@core/i18n/app-directionality';
 import { LanguageService } from '@core/i18n/language.service';
 import { authInterceptor } from '@core/http/auth.interceptor';
 import { TranslatedTitleStrategy } from '@core/layout/translated-title.strategy';
+import { ThemeService } from '@core/theme/theme.service';
 import { authEffects, authFeature } from '@features/auth/data-access/store';
 
 import { routes } from './app.routes';
@@ -34,6 +35,9 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppDirectionality(),
     provideAppInitializer(() => inject(LanguageService).init()),
+    provideAppInitializer(() => {
+      inject(ThemeService);
+    }),
     provideAppInitializer(() => restoreSession()),
   ],
 };

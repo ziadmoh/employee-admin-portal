@@ -6,8 +6,21 @@
     "label": "Language",
     "english": "English",
     "arabic": "Arabic",
+    "native": {
+      "en": "English",
+      "ar": "العربية"
+    },
     "switchToEnglish": "Switch to English",
     "switchToArabic": "Switch to Arabic"
+  },
+  "theme": {
+    "label": "Theme",
+    "reference": "Reference (PDF)",
+    "modern": "Modern",
+    "switchToModernLabel": "Modern look",
+    "switchToReferenceLabel": "PDF look",
+    "switchToModernAria": "Switch to the Modern theme",
+    "switchToReferenceAria": "Switch to the PDF theme"
   },
   "messages": {
     "auth": {
@@ -30,7 +43,9 @@
     "sessionExpired": "Your session has expired. Please sign in again."
   },
   "layout": {
+    "logout": "Sign out",
     "logoutAria": "Sign out",
+    "userMenuAria": "Open user menu",
     "roles": {
       "sop1": "Editor (SOP1)",
       "sop2": "Administrator (SOP2)"

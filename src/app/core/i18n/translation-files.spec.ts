@@ -13,6 +13,7 @@ const NAMESPACES = [
   'layout',
   'messages',
   'pagination',
+  'theme',
   'titles',
   'validation',
 ];

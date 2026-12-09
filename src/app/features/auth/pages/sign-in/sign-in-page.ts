@@ -8,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { LanguageSwitcher } from '@shared/ui/language-switcher/language-switcher';
+import { ThemeSwitcher } from '@shared/ui/theme-switcher/theme-switcher';
 import {
   AuthActions,
   selectIsLoggingIn,
@@ -27,6 +28,7 @@ import {
     MatProgressSpinnerModule,
     TranslatePipe,
     LanguageSwitcher,
+    ThemeSwitcher,
   ],
   templateUrl: './sign-in-page.html',
   styleUrl: './sign-in-page.scss',

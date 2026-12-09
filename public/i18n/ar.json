@@ -6,8 +6,21 @@
     "label": "اللغة",
     "english": "الإنجليزية",
     "arabic": "العربية",
+    "native": {
+      "en": "English",
+      "ar": "العربية"
+    },
     "switchToEnglish": "التبديل إلى الإنجليزية",
     "switchToArabic": "التبديل إلى العربية"
+  },
+  "theme": {
+    "label": "المظهر",
+    "reference": "المرجع (PDF)",
+    "modern": "الحديث",
+    "switchToModernLabel": "المظهر الحديث",
+    "switchToReferenceLabel": "مظهر PDF",
+    "switchToModernAria": "التبديل إلى المظهر الحديث",
+    "switchToReferenceAria": "التبديل إلى مظهر PDF"
   },
   "messages": {
     "auth": {
@@ -30,7 +43,9 @@
     "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى."
   },
   "layout": {
+    "logout": "تسجيل الخروج",
     "logoutAria": "تسجيل الخروج",
+    "userMenuAria": "فتح قائمة المستخدم",
     "roles": {
       "sop1": "محرر (SOP1)",
       "sop2": "مسؤول (SOP2)"
