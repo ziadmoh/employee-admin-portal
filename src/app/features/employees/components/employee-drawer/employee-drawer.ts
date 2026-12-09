@@ -234,17 +234,12 @@ export class EmployeeDrawer {
   }
 
   private focusFirstInvalidField(): void {
-    for (const field of FIELD_NAMES) {
-      const control = this.form.controls[field];
-      if (!control.invalid) {
-        continue;
-      }
-
-      const input = this.host.nativeElement.querySelector<HTMLElement>(
-        `[formControlName="${field}"]`,
+    queueMicrotask(() => {
+      const formEl = this.host.nativeElement.querySelector<HTMLFormElement>('form');
+      const invalid = formEl?.querySelector<HTMLElement>(
+        'input.ng-invalid, textarea.ng-invalid, select.ng-invalid',
       );
-      input?.focus();
-      return;
-    }
+      invalid?.focus();
+    });
   }
 }

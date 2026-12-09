@@ -1,12 +1,11 @@
 import { inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { TranslateService } from '@ngx-translate/core';
 import { catchError, EMPTY, exhaustMap, filter, map, of, tap } from 'rxjs';
 
 import { isApiError, mapHttpErrorToApiError, type ApiError } from '@core/http/api-error';
 import { clearSession, writeSession } from '@core/auth/session-storage';
+import { safeReturnUrl } from '@core/auth/return-url';
 
 import { AuthApi } from '../auth.api';
 import { AuthActions } from './auth.actions';
@@ -68,14 +67,15 @@ export const login$ = createEffect(
   { functional: true },
 );
 
-/** Persists the session and navigates to the employee list after login. */
+/** Persists the session and navigates to a safe returnUrl or the employee list. */
 export const loginSuccess$ = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(AuthActions.loginSuccess),
       tap(({ session }) => {
         writeSession(session);
-        void router.navigateByUrl('/employees');
+        const returnUrlParam = router.parseUrl(router.url).queryParams['returnUrl'];
+        void router.navigateByUrl(safeReturnUrl(returnUrlParam) ?? '/employees');
       }),
     ),
   { functional: true, dispatch: false },
@@ -88,28 +88,26 @@ export const logout$ = createEffect(
       ofType(AuthActions.logout),
       tap(() => {
         clearSession();
-        void router.navigateByUrl('/sign-in');
+        void router.navigate(['/sign-in'], { queryParams: { reason: 'signedOut' } });
       }),
     ),
   { functional: true, dispatch: false },
 );
 
-/** Clears the session, shows a snackbar, and returns to Sign In after expiry. */
+/** Clears the session and returns to Sign In with an expired banner. */
 export const sessionExpired$ = createEffect(
-  (
-    actions$ = inject(Actions),
-    router = inject(Router),
-    snackBar = inject(MatSnackBar),
-    translate = inject(TranslateService),
-  ) =>
+  (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(AuthActions.sessionExpired),
       tap(() => {
+        const returnUrl = safeReturnUrl(router.url);
         clearSession();
-        snackBar.open(translate.instant('auth.sessionExpired'), undefined, {
-          duration: 4000,
+        void router.navigate(['/sign-in'], {
+          queryParams: {
+            reason: 'expired',
+            ...(returnUrl ? { returnUrl } : {}),
+          },
         });
-        void router.navigateByUrl('/sign-in');
       }),
     ),
   { functional: true, dispatch: false },

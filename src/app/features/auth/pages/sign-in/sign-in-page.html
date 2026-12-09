@@ -9,7 +9,38 @@
       <h1 id="sign-in-title" class="sign-in__title">{{ 'auth.signIn.title' | translate }}</h1>
     </header>
 
-    <form class="sign-in__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form
+      id="sign-in-form"
+      name="signIn"
+      class="sign-in__form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
+      @if (bannerReason(); as reason) {
+        <p
+          class="sign-in__notice"
+          [class.sign-in__notice--warning]="reason === 'expired'"
+          role="status"
+          aria-live="polite"
+        >
+          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon>
+          <span>
+            @switch (reason) {
+              @case ('auth') {
+                {{ 'auth.signIn.banner.auth' | translate }}
+              }
+              @case ('expired') {
+                {{ 'auth.signIn.banner.expired' | translate }}
+              }
+              @case ('signedOut') {
+                {{ 'auth.signIn.banner.signedOut' | translate }}
+              }
+            }
+          </span>
+        </p>
+      }
+
       @if (loginErrorKey(); as errorKey) {
         <p class="sign-in__alert" role="alert">{{ errorKey | translate }}</p>
       }
@@ -23,9 +54,14 @@
         <mat-label>{{ 'auth.signIn.username' | translate }}</mat-label>
         <input
           matInput
+          id="username"
+          name="username"
           type="text"
           formControlName="username"
           autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
           [attr.aria-required]="true"
         />
         @if (form.controls.username.hasError('required') && form.controls.username.touched) {
@@ -44,11 +80,30 @@
         <mat-label>{{ 'auth.signIn.password' | translate }}</mat-label>
         <input
           matInput
-          type="password"
+          id="password"
+          name="password"
+          [type]="passwordVisible() ? 'text' : 'password'"
           formControlName="password"
           autocomplete="current-password"
           [attr.aria-required]="true"
         />
+        <button
+          matIconButton
+          matSuffix
+          type="button"
+          class="sign-in__visibility"
+          [attr.aria-label]="
+            (passwordVisible() ? 'auth.signIn.hidePassword' : 'auth.signIn.showPassword')
+              | translate
+          "
+          [attr.aria-pressed]="passwordVisible()"
+          aria-controls="password"
+          (click)="togglePasswordVisibility()"
+        >
+          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+            {{ passwordVisible() ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+        </button>
         @if (form.controls.password.hasError('required') && form.controls.password.touched) {
           <mat-error>
             {{ 'validation.required' | translate: { field: ('auth.signIn.password' | translate) } }}
@@ -69,5 +124,30 @@
         <span>{{ 'auth.signIn.submit' | translate }}</span>
       </button>
     </form>
+
+    <div class="sign-in__demo">
+      <h2 class="sign-in__demo-title">{{ 'auth.signIn.demo.title' | translate }}</h2>
+      <p class="sign-in__demo-hint">{{ 'auth.signIn.demo.hint' | translate }}</p>
+      <div class="sign-in__demo-actions">
+        <button
+          type="button"
+          matButton="outlined"
+          class="sign-in__demo-button"
+          (click)="fillDemoAccount('sop1')"
+        >
+          <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop1' | translate }}</span>
+          <bdi class="sign-in__demo-username">{{ demoAccounts.sop1.username }}</bdi>
+        </button>
+        <button
+          type="button"
+          matButton="outlined"
+          class="sign-in__demo-button"
+          (click)="fillDemoAccount('sop2')"
+        >
+          <span class="sign-in__demo-label">{{ 'auth.signIn.demo.sop2' | translate }}</span>
+          <bdi class="sign-in__demo-username">{{ demoAccounts.sop2.username }}</bdi>
+        </button>
+      </div>
+    </div>
   </section>
 </div>

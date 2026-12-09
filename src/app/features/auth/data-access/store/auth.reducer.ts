@@ -44,6 +44,11 @@ const authReducer = createReducer(
     status: 'error' as const,
     error,
   })),
+  on(AuthActions.clearLoginError, (state) => ({
+    ...state,
+    status: state.status === 'error' ? ('idle' as const) : state.status,
+    error: null,
+  })),
   on(AuthActions.logout, AuthActions.sessionExpired, () => ({
     ...initialAuthState,
   })),

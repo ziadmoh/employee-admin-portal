@@ -1,16 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
 
-import type { ApiError } from '@core/http/api-error';
+import { mapHttpErrorToApiError, type ApiError } from '@core/http/api-error';
 import { selectIsSop2 } from '@features/auth/data-access/store';
+import en from '../../../../../../public/i18n/en.json';
 
 import type { Employee, EmployeesPage } from '../../models/employee.model';
 import { EmployeesApi } from '../employees.api';
 import { EmployeesActions } from './employees.actions';
-import { deleteEmployee$, loadPage$ } from './employees.effects';
+import { deleteEmployee$, loadPage$, mutationFailure$ } from './employees.effects';
 import {
   EMPLOYEES_PAGE_SIZE,
   selectCurrentPage,
@@ -44,13 +47,15 @@ describe('employeesEffects', () => {
     remove: ReturnType<typeof vi.fn>;
   };
   let store: MockStore;
+  let snackBar: { open: ReturnType<typeof vi.fn> };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     actions$ = of();
     employeesApi = {
       list: vi.fn(),
       remove: vi.fn(),
     };
+    snackBar = { open: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,11 +69,17 @@ describe('employeesEffects', () => {
             { selector: selectSearch, value: '' },
           ],
         }),
+        provideTranslateService(),
         { provide: EmployeesApi, useValue: employeesApi },
+        { provide: MatSnackBar, useValue: snackBar },
       ],
     });
 
     store = TestBed.inject(MockStore);
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', en);
+    await translate.use('en');
   });
 
   afterEach(() => {
@@ -156,5 +167,19 @@ describe('employeesEffects', () => {
         error: { status: 403, messageKey: 'errors.forbidden' },
       }),
     );
+  });
+
+  it('mutationFailure$ shows the distinct forbidden message for a 403', async () => {
+    const forbidden = mapHttpErrorToApiError(403);
+    expect(forbidden.messageKey).toBe('errors.forbidden');
+
+    actions$ = of(EmployeesActions.deleteEmployeeFailure({ error: forbidden }));
+
+    await firstValueFrom(TestBed.runInInjectionContext(() => mutationFailure$()));
+
+    expect(snackBar.open).toHaveBeenCalledWith(en.errors.forbidden, undefined, {
+      duration: 4000,
+    });
+    expect(en.errors.forbidden).toBe('You do not have permission to do this.');
   });
 });

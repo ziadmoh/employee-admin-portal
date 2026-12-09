@@ -60,16 +60,22 @@ describe('EmployeeDrawer', () => {
     store.resetSelectors();
   });
 
-  it('shows required and format errors and does not dispatch an invalid form', async () => {
+  it('shows required and format errors, focuses the first invalid field, and does not dispatch', async () => {
     const fixture = TestBed.createComponent(EmployeeDrawer);
     fixture.componentRef.setInput('state', { mode: 'add' });
     fixture.detectChanges();
     await fixture.whenStable();
 
+    const nameInput = fixture.nativeElement.querySelector(
+      '#employee-drawer-name',
+    ) as HTMLInputElement;
+    const focusSpy = vi.spyOn(nameInput, 'focus');
+
     const form = fixture.debugElement.query(By.css('form'));
     form.triggerEventHandler('ngSubmit', new Event('submit'));
     fixture.detectChanges();
     await fixture.whenStable();
+    await Promise.resolve();
 
     const requiredErrors = Array.from(
       fixture.nativeElement.querySelectorAll('mat-error') as NodeListOf<HTMLElement>,
@@ -80,6 +86,7 @@ describe('EmployeeDrawer', () => {
     expect(requiredErrors.some((text) => text.includes('Address is required'))).toBe(true);
     expect(requiredErrors.some((text) => text.includes('Phone is required'))).toBe(true);
     expect(store.dispatch).not.toHaveBeenCalled();
+    expect(focusSpy).toHaveBeenCalled();
 
     fixture.componentInstance.form.setValue({
       name: 'Ada',

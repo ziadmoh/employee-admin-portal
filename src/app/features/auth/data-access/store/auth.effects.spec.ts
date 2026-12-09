@@ -6,11 +6,11 @@ import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
 
 import type { ApiError } from '@core/http/api-error';
 import type { AuthUser, Session } from '@core/auth/auth.models';
-import { clearSession, readSession } from '@core/auth/session-storage';
+import { clearSession, readSession, writeSession } from '@core/auth/session-storage';
 
 import { AuthApi } from '../auth.api';
 import { AuthActions } from './auth.actions';
-import { login$, loginSuccess$, verifySession$ } from './auth.effects';
+import { login$, loginSuccess$, logout$, sessionExpired$, verifySession$ } from './auth.effects';
 
 describe('authEffects', () => {
   const session: Session = {
@@ -25,13 +25,33 @@ describe('authEffects', () => {
 
   let actions$: Observable<Action>;
   let authApi: { login: ReturnType<typeof vi.fn>; me: ReturnType<typeof vi.fn> };
-  let router: { navigateByUrl: ReturnType<typeof vi.fn> };
+  let router: {
+    url: string;
+    navigateByUrl: ReturnType<typeof vi.fn>;
+    navigate: ReturnType<typeof vi.fn>;
+    parseUrl: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     localStorage.clear();
     actions$ = of();
     authApi = { login: vi.fn(), me: vi.fn() };
-    router = { navigateByUrl: vi.fn().mockResolvedValue(true) };
+    router = {
+      url: '/sign-in',
+      navigateByUrl: vi.fn().mockResolvedValue(true),
+      navigate: vi.fn().mockResolvedValue(true),
+      parseUrl: vi.fn((url: string) => {
+        const queryParams: Record<string, string> = {};
+        const queryIndex = url.indexOf('?');
+        if (queryIndex >= 0) {
+          const params = new URLSearchParams(url.slice(queryIndex + 1));
+          params.forEach((value, key) => {
+            queryParams[key] = value;
+          });
+        }
+        return { queryParams };
+      }),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -72,13 +92,60 @@ describe('authEffects', () => {
     );
   });
 
-  it('loginSuccess$ saves the session and navigates to /employees', async () => {
+  it('loginSuccess$ saves the session and navigates to /employees by default', async () => {
+    router.url = '/sign-in';
     actions$ = of(AuthActions.loginSuccess({ session }));
 
     await firstValueFrom(TestBed.runInInjectionContext(() => loginSuccess$()));
 
     expect(readSession()).toEqual(session);
     expect(router.navigateByUrl).toHaveBeenCalledWith('/employees');
+  });
+
+  it('loginSuccess$ navigates to a safe returnUrl from the query string', async () => {
+    router.url = '/sign-in?returnUrl=%2Femployees%2F3%3Fsearch%3Da&reason=auth';
+    actions$ = of(AuthActions.loginSuccess({ session }));
+
+    await firstValueFrom(TestBed.runInInjectionContext(() => loginSuccess$()));
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/employees/3?search=a');
+  });
+
+  it('loginSuccess$ falls back to /employees for an unsafe returnUrl', async () => {
+    router.url = '/sign-in?returnUrl=https%3A%2F%2Fevil.com';
+    actions$ = of(AuthActions.loginSuccess({ session }));
+
+    await firstValueFrom(TestBed.runInInjectionContext(() => loginSuccess$()));
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/employees');
+  });
+
+  it('logout$ clears the session and navigates with reason=signedOut', async () => {
+    writeSession(session);
+    actions$ = of(AuthActions.logout());
+
+    await firstValueFrom(TestBed.runInInjectionContext(() => logout$()));
+
+    expect(readSession()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/sign-in'], {
+      queryParams: { reason: 'signedOut' },
+    });
+  });
+
+  it('sessionExpired$ clears the session and navigates with reason=expired', async () => {
+    writeSession(session);
+    router.url = '/employees/3?search=a';
+    actions$ = of(AuthActions.sessionExpired());
+
+    await firstValueFrom(TestBed.runInInjectionContext(() => sessionExpired$()));
+
+    expect(readSession()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/sign-in'], {
+      queryParams: {
+        reason: 'expired',
+        returnUrl: '/employees/3?search=a',
+      },
+    });
   });
 
   it('verifySession$ dispatches sessionVerified and corrects localStorage on success', async () => {
