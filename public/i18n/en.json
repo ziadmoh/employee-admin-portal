@@ -66,7 +66,10 @@
       "titleLead": "Manage ",
       "titleEmphasis": "Employees",
       "add": "Add New Employee",
+      "search": "Search employees",
+      "searchClear": "Clear search",
       "empty": "No employees found",
+      "emptySearch": "No employees match \"{{query}}\"",
       "retry": "Retry",
       "showing": "Showing <strong>{{count}}</strong> out of <strong>{{total}}</strong> entries",
       "cardsAria": "Employee cards"

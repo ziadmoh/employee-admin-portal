@@ -37,9 +37,19 @@ describe('employeesReducer', () => {
       total: 0,
       page: 2,
       pageSize: EMPLOYEES_PAGE_SIZE,
+      search: '',
       status: 'loading',
       error: null,
     });
+  });
+
+  it('stores a trimmed search term on loadPage', () => {
+    const state = employeesFeature.reducer(
+      initialEmployeesState,
+      EmployeesActions.loadPage({ page: 1, pageSize: EMPLOYEES_PAGE_SIZE, search: '  ahmed  ' }),
+    );
+
+    expect(state.page.search).toBe('ahmed');
   });
 
   it('stores items on loadPageSuccess', () => {
@@ -57,6 +67,7 @@ describe('employeesReducer', () => {
       total: 25,
       page: 1,
       pageSize: EMPLOYEES_PAGE_SIZE,
+      search: '',
       status: 'loaded',
       error: null,
     });

@@ -22,6 +22,7 @@ export {
   selectPageError,
   selectPageSize,
   selectPageStatus,
+  selectSearch,
   selectTotal,
   selectTotalPages,
   type EmployeesDetailsState,

@@ -51,10 +51,22 @@
       </dl>
     </header>
 
-    <app-employee-stats
-      [employee]="statsEmployee()"
-      [lang]="language.lang()"
-      (cardClick)="onCardClick($event)"
-    />
+    @defer (on viewport) {
+      <app-employee-stats
+        [employee]="statsEmployee()"
+        [lang]="language.lang()"
+        (cardClick)="onCardClick($event)"
+      />
+    } @placeholder (minimum 200ms) {
+      <div class="employee-details__stats-skeleton" aria-hidden="true">
+        <div class="employee-details__stats-skeleton-card"></div>
+        <div class="employee-details__stats-skeleton-card"></div>
+        <div class="employee-details__stats-skeleton-card"></div>
+      </div>
+    } @loading {
+      <div class="employee-details__stats-loading" role="status">
+        <mat-progress-spinner diameter="36" strokeWidth="3" mode="indeterminate" />
+      </div>
+    }
   }
 </section>

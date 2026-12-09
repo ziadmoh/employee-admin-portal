@@ -34,6 +34,38 @@
         </div>
       </header>
 
+      <div class="employee-list__search-bar">
+        <mat-form-field
+          appearance="outline"
+          class="employee-list__search"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>{{ 'employees.list.search' | translate }}</mat-label>
+          <mat-icon matIconPrefix fontSet="material-symbols-outlined" aria-hidden="true"
+            >search</mat-icon
+          >
+          <input
+            matInput
+            type="search"
+            [formControl]="searchControl"
+            [attr.aria-label]="'employees.list.search' | translate"
+            autocomplete="off"
+          />
+          @if (searchControl.value) {
+            <button
+              type="button"
+              matIconButton
+              matIconSuffix
+              class="employee-list__search-clear"
+              [attr.aria-label]="'employees.list.searchClear' | translate"
+              (click)="clearSearch()"
+            >
+              <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      </div>
+
       @if (isLoading()) {
         <mat-progress-bar class="employee-list__progress" mode="indeterminate" aria-hidden="true" />
       }
@@ -48,7 +80,13 @@
           </div>
         } @else if (pageStatus() === 'loaded' && items().length === 0) {
           <div class="employee-list__state">
-            <p class="employee-list__state-text">{{ 'employees.list.empty' | translate }}</p>
+            @if (hasSearchQuery()) {
+              <p class="employee-list__state-text">
+                {{ 'employees.list.emptySearch' | translate: { query: activeSearch() } }}
+              </p>
+            } @else {
+              <p class="employee-list__state-text">{{ 'employees.list.empty' | translate }}</p>
+            }
           </div>
         } @else if (items().length > 0) {
           <div class="employee-list__table-wrap">
@@ -107,19 +145,18 @@
                       >
                     </button>
 
-                    @if (isSop2()) {
-                      <button
-                        type="button"
-                        matIconButton
-                        class="employee-list__action employee-list__action--delete"
-                        [attr.aria-label]="'employees.actions.delete' | translate"
-                        (click)="onDeleteClick($event, employee)"
+                    <button
+                      *appHasRole="'SOP2'"
+                      type="button"
+                      matIconButton
+                      class="employee-list__action employee-list__action--delete"
+                      [attr.aria-label]="'employees.actions.delete' | translate"
+                      (click)="onDeleteClick($event, employee)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                        >delete</mat-icon
                       >
-                        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
-                          >delete</mat-icon
-                        >
-                      </button>
-                    }
+                    </button>
                   </div>
                 </td>
               </ng-container>
@@ -193,19 +230,18 @@
                     <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
                   </button>
 
-                  @if (isSop2()) {
-                    <button
-                      type="button"
-                      matIconButton
-                      class="employee-list__action employee-list__action--delete"
-                      [attr.aria-label]="'employees.actions.delete' | translate"
-                      (click)="onDeleteClick($event, employee)"
+                  <button
+                    *appHasRole="'SOP2'"
+                    type="button"
+                    matIconButton
+                    class="employee-list__action employee-list__action--delete"
+                    [attr.aria-label]="'employees.actions.delete' | translate"
+                    (click)="onDeleteClick($event, employee)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
+                      >delete</mat-icon
                     >
-                      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
-                        >delete</mat-icon
-                      >
-                    </button>
-                  }
+                  </button>
                 </div>
               </article>
             }

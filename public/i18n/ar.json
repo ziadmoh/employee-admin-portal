@@ -66,7 +66,10 @@
       "titleLead": "إدارة ",
       "titleEmphasis": "الموظفين",
       "add": "إضافة موظف جديد",
+      "search": "البحث عن الموظفين",
+      "searchClear": "مسح البحث",
       "empty": "لا يوجد موظفون",
+      "emptySearch": "لا يوجد موظفون مطابقون لـ \"{{query}}\"",
       "retry": "إعادة المحاولة",
       "showing": "عرض <strong>{{count}}</strong> من أصل <strong>{{total}}</strong> إدخال",
       "cardsAria": "بطاقات الموظفين"

@@ -6,7 +6,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { selectIsSop2 } from '@features/auth/data-access/store';
+import { selectUserRole } from '@features/auth/data-access/store';
 import en from '../../../../../../public/i18n/en.json';
 
 import type { Employee } from '../../models/employee.model';
@@ -20,6 +20,7 @@ import {
   selectMutationStatus,
   selectPageError,
   selectPageStatus,
+  selectSearch,
   selectTotal,
   selectTotalPages,
 } from '../../data-access/store';
@@ -83,8 +84,8 @@ describe('EmployeeListPage', () => {
   let router: { navigate: ReturnType<typeof vi.fn> };
   let queryParamMap$: BehaviorSubject<ParamMap>;
 
-  beforeEach(async () => {
-    queryParamMap$ = new BehaviorSubject<ParamMap>(convertToParamMap({ page: '1' }));
+  async function setup(query: Record<string, string> = { page: '1' }): Promise<void> {
+    queryParamMap$ = new BehaviorSubject<ParamMap>(convertToParamMap(query));
 
     router = {
       navigate: vi.fn().mockResolvedValue(true),
@@ -97,12 +98,13 @@ describe('EmployeeListPage', () => {
           selectors: [
             { selector: selectItems, value: employees },
             { selector: selectTotal, value: 25 },
-            { selector: selectCurrentPage, value: 1 },
+            { selector: selectCurrentPage, value: Number.parseInt(query['page'] ?? '1', 10) || 1 },
             { selector: selectTotalPages, value: 5 },
             { selector: selectIsLoading, value: false },
             { selector: selectPageStatus, value: 'loaded' },
             { selector: selectPageError, value: null },
-            { selector: selectIsSop2, value: true },
+            { selector: selectSearch, value: (query['q'] ?? '').trim() },
+            { selector: selectUserRole, value: 'SOP2' },
             { selector: selectMutationStatus, value: 'idle' },
             { selector: selectMutationError, value: null },
           ],
@@ -113,7 +115,7 @@ describe('EmployeeListPage', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              queryParamMap: convertToParamMap({ page: '1' }),
+              queryParamMap: convertToParamMap(query),
             },
             queryParamMap: queryParamMap$.asObservable(),
           },
@@ -133,14 +135,17 @@ describe('EmployeeListPage', () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', en);
     await translate.use('en');
-  });
+  }
 
   afterEach(() => {
-    store.resetSelectors();
+    store?.resetSelectors();
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
   });
 
   it('hides delete buttons for SOP1 and shows them for SOP2', async () => {
-    store.overrideSelector(selectIsSop2, false);
+    await setup();
+    store.overrideSelector(selectUserRole, 'SOP1');
     store.refreshState();
 
     const sop1Fixture = TestBed.createComponent(EmployeeListPage);
@@ -151,7 +156,7 @@ describe('EmployeeListPage', () => {
       sop1Fixture.nativeElement.querySelectorAll('.employee-list__action--delete'),
     ).toHaveLength(0);
 
-    store.overrideSelector(selectIsSop2, true);
+    store.overrideSelector(selectUserRole, 'SOP2');
     store.refreshState();
 
     const sop2Fixture = TestBed.createComponent(EmployeeListPage);
@@ -166,6 +171,7 @@ describe('EmployeeListPage', () => {
   });
 
   it('does not navigate when edit is clicked', async () => {
+    await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -179,6 +185,7 @@ describe('EmployeeListPage', () => {
   });
 
   it('navigates to details when a row is clicked', async () => {
+    await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -192,6 +199,7 @@ describe('EmployeeListPage', () => {
   });
 
   it('dispatches loadPage for the selected pagination page', async () => {
+    await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -219,6 +227,7 @@ describe('EmployeeListPage', () => {
   });
 
   it('renders Showing 5 out of 25 entries', async () => {
+    await setup();
     const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -227,5 +236,78 @@ describe('EmployeeListPage', () => {
       '.employee-list__showing',
     ) as HTMLElement | null;
     expect(showing?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Showing 5 out of 25 entries');
+  });
+
+  it('reads the URL q param on init and dispatches loadPage with search', async () => {
+    await setup({ page: '2', q: 'hardy' });
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector(
+      '.employee-list__search input',
+    ) as HTMLInputElement | null;
+    expect(input?.value).toBe('hardy');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      EmployeesActions.loadPage({
+        page: 2,
+        pageSize: EMPLOYEES_PAGE_SIZE,
+        search: 'hardy',
+      }),
+    );
+  });
+
+  it('debounces search input and navigates with q and page 1 after 300 ms', async () => {
+    await setup({ page: '3' });
+
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    vi.mocked(router.navigate).mockClear();
+    vi.mocked(store.dispatch).mockClear();
+
+    vi.useFakeTimers();
+    fixture.componentInstance['searchControl'].setValue('ahmed');
+    fixture.detectChanges();
+
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(300);
+    fixture.detectChanges();
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { q: 'ahmed', page: 1 },
+        queryParamsHandling: 'merge',
+      }),
+    );
+
+    vi.useRealTimers();
+
+    // The store still holds the old query, so the URL change must trigger a new load.
+    queryParamMap$.next(convertToParamMap({ page: '1', q: 'ahmed' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      EmployeesActions.loadPage({
+        page: 1,
+        pageSize: EMPLOYEES_PAGE_SIZE,
+        search: 'ahmed',
+      }),
+    );
+
+    // Paging inside a search must not bounce back to page 1.
+    vi.mocked(router.navigate).mockClear();
+    queryParamMap$.next(convertToParamMap({ page: '2', q: 'ahmed' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.navigate).not.toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { q: 'ahmed', page: 1 } }),
+    );
   });
 });
