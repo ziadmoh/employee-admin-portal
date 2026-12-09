@@ -1,13 +1,17 @@
 import { Directionality } from '@angular/cdk/bidi';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
+  HostListener,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -48,6 +52,15 @@ import {
 export type { EmployeeDrawerState };
 
 /**
+ * Viewport width (px) below which the list uses cards instead of the table.
+ * Keep SCSS `@media (max-width: 899.98px)` and medium-table queries in sync with this value.
+ */
+export const EMPLOYEE_LIST_CARD_BREAKPOINT_PX = 900;
+
+/** MatchMedia / BreakpointObserver query for {@link EMPLOYEE_LIST_CARD_BREAKPOINT_PX}. */
+export const EMPLOYEE_LIST_CARD_MEDIA_QUERY = `(max-width: ${EMPLOYEE_LIST_CARD_BREAKPOINT_PX - 0.02}px)`;
+
+/**
  * Manage Employees list page (Figure 2): paginated table, debounced search, row navigation.
  */
 @Component({
@@ -76,6 +89,7 @@ export class EmployeeListPage {
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly breakpointObserver = inject(BreakpointObserver);
 
   /**
    * Material's outline form field recomputes the label offset beside a prefix icon only
@@ -87,6 +101,9 @@ export class EmployeeListPage {
 
   protected readonly displayedColumns: string[] = ['name', 'email', 'address', 'phone', 'actions'];
 
+  protected readonly skeletonTableRows = [0, 1, 2, 3, 4] as const;
+  protected readonly skeletonCards = [0, 1, 2] as const;
+
   protected readonly items = this.store.selectSignal(selectItems);
   protected readonly total = this.store.selectSignal(selectTotal);
   protected readonly currentPage = this.store.selectSignal(selectCurrentPage);
@@ -96,10 +113,29 @@ export class EmployeeListPage {
   protected readonly pageError = this.store.selectSignal(selectPageError);
   protected readonly activeSearch = this.store.selectSignal(selectSearch);
 
+  /** True when the viewport is below {@link EMPLOYEE_LIST_CARD_BREAKPOINT_PX}. */
+  protected readonly isCardLayout = toSignal(
+    this.breakpointObserver
+      .observe(EMPLOYEE_LIST_CARD_MEDIA_QUERY)
+      .pipe(map((state) => state.matches)),
+    { initialValue: this.breakpointObserver.isMatched(EMPLOYEE_LIST_CARD_MEDIA_QUERY) },
+  );
+
+  /** First load: no rows yet and the page is still idle/loading (not an empty/error result). */
+  protected readonly showSkeleton = computed(() => {
+    if (this.items().length > 0) {
+      return false;
+    }
+    const status = this.pageStatus();
+    return status === 'idle' || status === 'loading';
+  });
+
   /** Drawer open request consumed by the sidenav-hosted employee drawer. */
   readonly drawerState = signal<EmployeeDrawerState | null>(null);
 
   protected readonly drawerOpen = computed(() => this.drawerState() !== null);
+
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private focusReturnEl: HTMLElement | null = null;
 
@@ -221,9 +257,44 @@ export class EmployeeListPage {
     });
   }
 
-  /** Clears the search field (debounced navigation follows via valueChanges). */
+  /**
+   * Focuses search when `/` or Ctrl/Cmd+K is pressed, unless the user is typing
+   * or a dialog/drawer is open.
+   */
+  @HostListener('document:keydown', ['$event'])
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (this.drawerOpen() || this.dialog.openDialogs.length > 0) {
+      return;
+    }
+    if (isTypingTarget(event.target)) {
+      return;
+    }
+
+    const isSlash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const isChord =
+      (event.key === 'k' || event.key === 'K') && (event.ctrlKey || event.metaKey) && !event.altKey;
+
+    if (!isSlash && !isChord) {
+      return;
+    }
+
+    event.preventDefault();
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  /** Clears the search field and drops the URL `q` param immediately. */
   protected clearSearch(): void {
-    this.searchControl.setValue('');
+    this.searchControl.setValue('', { emitEvent: false });
+
+    if (!this.listQuery().search) {
+      return;
+    }
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: null, page: 1 },
+      queryParamsHandling: 'merge',
+    });
   }
 
   /** Opens the add/edit drawer and remembers the trigger for focus restore. */
@@ -349,4 +420,18 @@ function parsePageParam(value: string | null): number {
 /** Trims and treats whitespace-only values as an empty filter. */
 function normalizeSearch(value: string | null | undefined): string {
   return (value ?? '').trim();
+}
+
+/** True when the event target is a field where `/` should type literally. */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true;
+  }
+
+  return target.isContentEditable || target.closest('[contenteditable="true"]') !== null;
 }
