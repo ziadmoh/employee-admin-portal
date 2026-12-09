@@ -1,0 +1,27 @@
+<div class="confirm-dialog">
+  <header class="confirm-dialog__header">
+    <h2 mat-dialog-title class="confirm-dialog__title">{{ data.titleKey | translate }}</h2>
+    <button
+      type="button"
+      matIconButton
+      class="confirm-dialog__close"
+      [attr.aria-label]="'common.close' | translate"
+      [mat-dialog-close]="false"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="confirm-dialog__body">
+    <p class="confirm-dialog__message">{{ data.messageKey | translate }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="confirm-dialog__footer" align="end">
+    <button type="button" matButton class="confirm-dialog__cancel" (click)="cancel()">
+      {{ data.cancelKey | translate }}
+    </button>
+    <button type="button" matButton="filled" class="confirm-dialog__confirm" (click)="confirm()">
+      {{ data.confirmKey | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

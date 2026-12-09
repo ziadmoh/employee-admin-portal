@@ -48,10 +48,39 @@
     "signIn": "Sign In",
     "employees": "Employees"
   },
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "close": "Close"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "navAria": "Employee list pagination"
+  },
   "employees": {
     "list": {
       "titleLead": "Manage ",
-      "titleEmphasis": "Employees"
+      "titleEmphasis": "Employees",
+      "add": "Add New Employee",
+      "empty": "No employees found",
+      "retry": "Retry",
+      "showing": "Showing <strong>{{count}}</strong> out of <strong>{{total}}</strong> entries",
+      "cardsAria": "Employee cards"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "address": "Address",
+      "phone": "Phone",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit employee",
+      "delete": "Delete employee"
+    },
+    "delete": {
+      "title": "Delete Employee"
     }
   }
 }

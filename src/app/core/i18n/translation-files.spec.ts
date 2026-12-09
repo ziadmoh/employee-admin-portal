@@ -6,11 +6,13 @@ const CAMEL_CASE_SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const NAMESPACES = [
   'app',
   'auth',
+  'common',
   'employees',
   'errors',
   'language',
   'layout',
   'messages',
+  'pagination',
   'titles',
   'validation',
 ];

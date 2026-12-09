@@ -48,10 +48,39 @@
     "signIn": "تسجيل الدخول",
     "employees": "الموظفون"
   },
+  "common": {
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "close": "إغلاق"
+  },
+  "pagination": {
+    "previous": "السابق",
+    "next": "التالي",
+    "navAria": "تنقل صفحات قائمة الموظفين"
+  },
   "employees": {
     "list": {
       "titleLead": "إدارة ",
-      "titleEmphasis": "الموظفين"
+      "titleEmphasis": "الموظفين",
+      "add": "إضافة موظف جديد",
+      "empty": "لا يوجد موظفون",
+      "retry": "إعادة المحاولة",
+      "showing": "عرض <strong>{{count}}</strong> من أصل <strong>{{total}}</strong> إدخال",
+      "cardsAria": "بطاقات الموظفين"
+    },
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "address": "العنوان",
+      "phone": "الهاتف",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "edit": "تعديل الموظف",
+      "delete": "حذف الموظف"
+    },
+    "delete": {
+      "title": "حذف موظف"
     }
   }
 }
