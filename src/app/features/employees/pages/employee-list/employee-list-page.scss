@@ -623,13 +623,41 @@
     font-size: var(--eap-type-meta, 0.8125rem);
   }
 
+  // Modern pager: evergreen instead of the info blue (active page, hover, focus ring).
+  .employee-list__page-btn {
+    border-radius: var(--eap-radius-control, 10px);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover:not(:disabled, .employee-list__page-btn--active) {
+      background: var(--eap-accent-container, #e6f4ea);
+      color: var(--eap-accent, #1e7b3a);
+    }
+
+    &:focus-visible {
+      outline-color: var(--eap-accent, #1e7b3a);
+    }
+  }
+
   .employee-list__page-btn--active {
     border-radius: var(--eap-radius-control, 10px);
+    background: var(--eap-accent, #1e7b3a);
+    color: var(--eap-on-accent, #ffffff);
+
+    // The ring sits 2px outside the button, on the white card: evergreen (5.3:1 on white).
+    &:focus-visible {
+      outline-color: var(--eap-accent, #1e7b3a);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :host-context(html[data-theme='modern']) .employee-list__table .mat-mdc-row {
+    transition: none;
+  }
+
+  :host-context(html[data-theme='modern']) .employee-list__page-btn {
     transition: none;
   }
 }
