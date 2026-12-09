@@ -10,6 +10,14 @@
 // No reboot, no typography, no components, no full utilities.
 @use 'bootstrap/scss/bootstrap-grid';
 
+// bootstrap-grid ships without Reboot, so its containers and columns need border-box sizing
+// (their width is 100% / a percentage plus gutter padding).
+.container,
+.container-fluid,
+.row > * {
+  box-sizing: border-box;
+}
+
 :root {
   --eap-page-bg: #f5f5f5;
   --eap-text: #566787;
