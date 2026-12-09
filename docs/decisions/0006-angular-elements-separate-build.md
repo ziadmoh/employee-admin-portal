@@ -1,6 +1,6 @@
 # ADR 0006: `<employee-stats>` as an Angular Element in a separate build, with Shadow DOM
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context

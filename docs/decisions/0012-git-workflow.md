@@ -1,6 +1,6 @@
 # ADR 0012: Git workflow: baseline on main, feature branch per step
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context

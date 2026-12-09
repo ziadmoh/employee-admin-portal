@@ -1,6 +1,6 @@
 # ADR 0013: Bonus features: URL-driven debounced search, `*appHasRole` and `@defer`
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-09
 
 ## Context

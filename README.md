@@ -165,13 +165,19 @@ docs/          plans and decision records (ADRs)
 - **Employees:** the list page reads `page` from the URL, dispatches `loadPage`, and the
   effect requests `GET /employees?_page=N&_limit=5` (server-side pagination). Add, edit
   and delete go through effects, show the required snack bar messages and then reload the
-  current page so the list always shows the latest data. Clicking a row opens the details
-  page; the edit and delete icons stop propagation.
-- **Roles:** SOP1 never sees the delete button. The delete effect also refuses for SOP1,
-  and the mock API returns 403, so the rule holds at three levels.
+  current page so the list always shows the latest data. The employee name is a real link
+  to the details page (keyboard and screen-reader friendly); a mouse click on the rest of
+  the row also opens details, and clicks on the link or the edit / delete icons are
+  ignored by the row so nothing navigates twice. Mobile cards use a stretched link.
+- **Roles:** SOP1 never sees the delete button. The role stored in localStorage is not
+  trusted: after a refresh the app calls GET /me and the server's role replaces the stored
+  one; until that answer arrives the UI uses least privilege (SOP1). The delete effect also
+  refuses for SOP1, and the mock API returns 403, so the rule holds at every level
+  (ADR 0014). The header shows a translated role label.
 - **i18n and RTL:** every user-facing string is a translation key. Switching language
   updates the text, `<html lang/dir>` and the CDK `Directionality`, so Material overlays
-  (drawer, dialog, snack bar) follow the direction. Layout uses CSS logical properties.
+  (drawer, dialog, snack bar) follow the direction. An already open confirm dialog flips
+  too (syncDialogDirection). Layout uses CSS logical properties.
   The Arabic text was drafted with an AI tool and reviewed for meaning and consistency.
 - **Responsive:** every screen works on desktop; on small screens the employee list
   switches from the table to stacked cards.
@@ -211,10 +217,13 @@ on the details page (not required).
 
 **Known limitations:**
 
-- An overlay that is already open doesn't flip direction when the language changes; it
-  uses the new direction the next time it opens.
-- The main bundle is slightly above the default 500 kB warning budget (about 549 kB raw, about 125 kB transferred), because Material components used by the shell and the auth
-  effects are in the initial chunk. Feature routes are lazy-loaded.
+- A snack bar that is already open (4 seconds) keeps its direction; the next one uses the
+  new direction. Open dialogs do flip.
+- The initial bundle is about 550 kB raw (about 125 kB transferred): Angular, Material
+  pieces used by the shell and Sign In, NgRx and ngx-translate. The employees feature
+  (with its store and effects), the delete dialog and the details stats cards (@defer)
+  are lazy chunks. The initial warning budget is 600 kB and the error budget 1 MB
+  (angular.json).
 - The mock token is a random string without expiry; the API only checks that it exists.
 
 **With more time I would:**

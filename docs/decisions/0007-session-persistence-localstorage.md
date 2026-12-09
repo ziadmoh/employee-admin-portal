@@ -1,6 +1,7 @@
 # ADR 0007: Session persistence in localStorage (vs cookies)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
+- **Amended by:** ADR 0014 (the stored role is verified with GET /me)
 - **Date:** 2026-12-08
 
 ## Context

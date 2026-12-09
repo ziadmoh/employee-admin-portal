@@ -1,6 +1,6 @@
 # ADR 0009: i18n checker parses Angular templates with `@angular/compiler`
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context

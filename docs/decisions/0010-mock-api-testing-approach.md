@@ -1,6 +1,6 @@
 # ADR 0010: Mock API contract and security tests with `node:test` + `fetch`
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, implemented and verified; approved by Ziad)
 - **Date:** 2026-12-08
 
 ## Context
