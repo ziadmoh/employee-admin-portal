@@ -176,12 +176,33 @@ html[data-theme='modern'] {
   --eap-snackbar-error-fg: #ffffff;
   --eap-snackbar-error-action: #fecaca;
   --eap-radius-dialog: 16px;
-  --eap-row-height: 48px;
+  --eap-row-height: 56px;
   --eap-header-row-height: 48px;
   --eap-details-avatar-bg: var(--eap-accent-container);
   --eap-details-avatar-fg: var(--eap-accent);
   --eap-info-soft: rgb(11 107 203 / 12%);
   --eap-ring-track: #e8eef5;
+  --eap-row-hover: #f3f6f9;
+  --eap-header-bar-height: 64px;
+  --eap-page-pad: 1.75rem;
+  --eap-page-pad-mobile: 1rem;
+  --eap-section-gap: 1.75rem;
+  --eap-type-body: 0.9375rem;
+  --eap-type-table: 0.875rem;
+  --eap-type-meta: 0.8125rem;
+  --eap-type-h1: 2rem;
+  --eap-type-h2: 1.5rem;
+  --eap-type-h3: 1.25rem;
+  --eap-type-h4: 1rem;
+  --eap-brand-panel-from: #1e7b3a;
+  --eap-brand-panel-to: #155d2b;
+  --eap-brand-fg-muted: rgb(255 255 255 / 88%);
+  --eap-brand-dot: rgb(255 255 255 / 55%);
+  --eap-brand-ring: rgb(255 255 255 / 35%);
+  --eap-brand-glow: rgb(255 255 255 / 22%);
+  --eap-hero-band: linear-gradient(180deg, #e8f3ec 0%, #ffffff 72%);
+  --eap-stats-value-size: 2.5rem;
+  --eap-stats-pad: 1.6rem 1.5rem 1.5rem;
 
   @include mat.theme-overrides(
     (
@@ -247,6 +268,10 @@ html[data-theme='modern'][dir='rtl'] {
       display-small-font: var(--eap-font-arabic),
     )
   );
+}
+
+html[data-theme='modern'] body {
+  font-size: var(--eap-type-body, 0.9375rem);
 }
 
 html[data-theme='modern'][dir='rtl'] body {
@@ -327,6 +352,11 @@ a[mat-flat-button]:focus-visible {
 .employee-list__title:focus-visible {
   outline: 2px solid var(--eap-focus-ring-on-dark, var(--eap-focus-ring));
   outline-offset: 2px;
+}
+
+/* Modern moves the list title onto the page surface (ink on light). */
+html[data-theme='modern'] .employee-list__title:focus-visible {
+  outline-color: var(--eap-focus-ring);
 }
 
 /* Directional icons (chevrons, logout) flip in RTL. */
@@ -437,5 +467,18 @@ html {
   &:dir(rtl) .app-shell__menu-group-label,
   [dir='rtl'] & .app-shell__menu-group-label {
     letter-spacing: 0;
+  }
+}
+
+/* Modern demo-account cards on Sign In: badge beside the text. Global because the label wrapper belongs to MatButton. */
+html[data-theme='modern'] .sign-in__demo-button {
+  justify-content: flex-start;
+
+  .mdc-button__label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: 100%;
+    text-align: start;
   }
 }

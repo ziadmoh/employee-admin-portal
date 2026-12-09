@@ -54,6 +54,10 @@
   gap: 0.5rem;
 }
 
+.employee-list__card-heading > .employee-list__avatar {
+  margin-block-start: 0.1rem;
+}
+
 .employee-list__card-identity {
   display: grid;
   gap: 0.2rem;
@@ -176,5 +180,69 @@
 
   .employee-list__pagination {
     justify-content: center;
+  }
+}
+
+:host-context(html[data-theme='modern']) {
+  .employee-list--cards .employee-list__body {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .employee-list__cards {
+    gap: 0.85rem;
+    padding: 0.15rem 0 0;
+  }
+
+  .employee-list__card {
+    gap: 0.85rem;
+    padding: 1.1rem 1.15rem;
+    border-color: var(--eap-border, #e3e8ef);
+    border-radius: var(--eap-radius-card, 12px);
+    background: var(--eap-surface, #fff);
+    box-shadow: var(--eap-shadow-card, 0 1px 3px rgb(16 24 40 / 8%));
+
+    &:nth-child(odd) {
+      background: var(--eap-surface, #fff);
+    }
+  }
+
+  .employee-list__card-heading {
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .employee-list__card-identity {
+    flex: 1;
+  }
+
+  .employee-list__card-email {
+    font-size: var(--eap-type-meta, 0.8125rem);
+  }
+
+  .employee-list__card-line {
+    font-size: var(--eap-type-meta, 0.8125rem);
+  }
+
+  .employee-list__actions {
+    margin-inline-start: auto;
+  }
+
+  .employee-list--cards .employee-list__footer {
+    margin-block-start: 0.35rem;
+    padding: 0.85rem 0.15rem 0.25rem;
+    border-block-start: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-list--cards .employee-list__page-btn,
+  .employee-list__page-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    padding: 0.35rem 0.45rem;
   }
 }

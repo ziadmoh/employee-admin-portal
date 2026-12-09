@@ -30,6 +30,8 @@ import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { HasRoleDirective } from '@shared/directives/has-role/has-role.directive';
 import { ConfirmDialog, type ConfirmDialogData } from '@shared/ui/confirm-dialog/confirm-dialog';
+import { initialsFromName } from '@shared/utils/initials-from-name';
+import { buildPaginationWindow } from '@shared/utils/pagination-window';
 
 import {
   EmployeeDrawer,
@@ -173,12 +175,16 @@ export class EmployeeListPage {
 
   protected readonly pageFromUrl = computed(() => this.listQuery().page);
 
-  protected readonly pageNumbers = computed(() => {
-    const totalPages = this.totalPages();
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  });
+  protected readonly pageItems = computed(() =>
+    buildPaginationWindow(this.totalPages(), this.currentPage()),
+  );
 
   protected readonly showingCount = computed(() => this.items().length);
+
+  /** Initials avatar label for list rows/cards (Modern only; hidden in Reference). */
+  protected employeeInitials(name: string): string {
+    return initialsFromName(name);
+  }
 
   protected readonly pageErrorKey = computed(() => this.pageError()?.messageKey ?? null);
 

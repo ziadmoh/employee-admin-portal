@@ -58,6 +58,7 @@ The app ships two looks that share the same components, templates and tests. The
 
 - **Reference (default)** matches the assignment PDF figures. This is what you see on first open.
 - **Modern** ("Slate and Evergreen") is a proposal for a calmer, more accessible look: Inter + IBM Plex Sans Arabic (self-hosted), 12px card radius, a denser table, and every text pair at 4.5:1 contrast or better. (Some PDF colour pairs, like white on the green #57b846, are about 2.5:1.)
+  - **Modern v2** goes further than a reskin: a split Sign In with an evergreen brand panel (pure CSS pattern, no images) and demo accounts as cards; a page title outside the table card, initials avatars and 56px rows on the list; a gradient hero with a larger avatar and bigger stat numbers on Details; and a larger type scale overall. All of it is CSS under `html[data-theme='modern']` plus a few template elements that are hidden or `display: contents` in Reference, so the Reference screens stay pixel-identical (checked by pixel diff at every width, en and ar).
 
 Switch it from the user menu in the top bar (**Theme**), or with the "Modern look / PDF look" button on Sign In. The choice is stored in localStorage (`eap.theme`) and applied before Angular boots, so the page never flashes the wrong theme. The `<employee-stats>` web component follows the theme through inherited CSS variables and still renders with its own defaults in the plain HTML example.
 

@@ -36,9 +36,11 @@
   "auth": {
     "signIn": {
       "title": "Sign In",
+      "tagline": "Manage your team's records, performance and leave in one place.",
+      "welcome": "Welcome back. Sign in to continue.",
       "username": "Username",
       "password": "Password",
-      "submit": "SIGN IN",
+      "submit": "Sign in",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "banner": {

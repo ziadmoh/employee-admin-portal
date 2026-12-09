@@ -105,3 +105,35 @@
     display: flex;
   }
 }
+
+:host-context(html[data-theme='modern']) {
+  .app-shell__bar {
+    block-size: var(--eap-header-bar-height, 64px);
+    padding-inline: 1.5rem;
+    background: var(--eap-surface, #fff);
+    border-block-end: 1px solid var(--eap-border, #e3e8ef);
+  }
+
+  .app-shell__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .app-shell__avatar {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .app-shell__content {
+    padding: var(--eap-page-pad, 1.75rem) 1.5rem 2.25rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  :host-context(html[data-theme='modern']) .app-shell__content {
+    padding: var(--eap-page-pad-mobile, 1rem) 1rem 1.5rem;
+  }
+}
