@@ -23,8 +23,7 @@ English and Arabic (RTL) are supported on every screen.
 
 - Node.js 22 LTS and npm 10
 - Free ports 4200 (app) and 3000 (mock API)
-- Internet access for 
-pm ci and the production builds (they inline the Google Fonts CSS)
+- Internet access for `npm ci` and the production builds (they inline the Google Fonts CSS)
 
 ## Setup and run
 
