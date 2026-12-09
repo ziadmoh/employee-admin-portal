@@ -18,5 +18,6 @@ Status values: **Proposed** (waiting for Ziad's approval), **Accepted**, **Super
 | [0010](./0010-mock-api-testing-approach.md) | Mock API contract and security tests with `node:test` + `fetch` | Proposed |
 | [0011](./0011-github-hosting-and-branch-main.md) | GitHub hosting with GitHub Actions, default branch `main` | Accepted (2026-12-08) |
 | [0012](./0012-git-workflow.md) | Git workflow: baseline on main, feature branch per step | Proposed |
+| [0013](./0013-bonus-search-role-directive-defer.md) | Bonus features: URL-driven debounced search, `*appHasRole` and `@defer` | Proposed |
 
 These records feed the *Decisions and trade-offs* section of the project README.
