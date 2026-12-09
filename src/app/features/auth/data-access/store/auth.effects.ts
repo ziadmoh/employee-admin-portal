@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, exhaustMap, map, of, tap } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, filter, map, of, tap } from 'rxjs';
 
 import { isApiError, mapHttpErrorToApiError, type ApiError } from '@core/http/api-error';
 import { clearSession, writeSession } from '@core/auth/session-storage';
@@ -32,6 +32,23 @@ function toLoginFailureError(error: unknown): ApiError {
   }
 
   return mapHttpErrorToApiError(status);
+}
+
+function readErrorStatus(error: unknown): number {
+  if (isApiError(error)) {
+    return error.status;
+  }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof (error as { status: unknown }).status === 'number'
+  ) {
+    return (error as { status: number }).status;
+  }
+
+  return 0;
 }
 
 /** Signs in through AuthApi; maps failures to typed login errors. */
@@ -98,10 +115,42 @@ export const sessionExpired$ = createEffect(
   { functional: true, dispatch: false },
 );
 
+/**
+ * Confirms a restored session via GET /me. Server role wins over localStorage.
+ * 401 is left to the auth interceptor; other errors keep the user signed in at least privilege.
+ */
+export const verifySession$ = createEffect(
+  (actions$ = inject(Actions), authApi = inject(AuthApi)) =>
+    actions$.pipe(
+      ofType(AuthActions.sessionRestored),
+      filter(({ session }) => session !== null),
+      exhaustMap(({ session }) =>
+        authApi.me().pipe(
+          tap((user) => {
+            writeSession({ token: session!.token, user });
+          }),
+          map((user) => AuthActions.sessionVerified({ user })),
+          catchError((error: unknown) => {
+            if (readErrorStatus(error) === 401) {
+              return EMPTY;
+            }
+            return of(
+              AuthActions.sessionVerificationFailed({
+                error: isApiError(error) ? error : mapHttpErrorToApiError(readErrorStatus(error)),
+              }),
+            );
+          }),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 /** Functional auth effects registered with `provideEffects`. */
 export const authEffects = {
   login$,
   loginSuccess$,
   logout$,
   sessionExpired$,
+  verifySession$,
 };

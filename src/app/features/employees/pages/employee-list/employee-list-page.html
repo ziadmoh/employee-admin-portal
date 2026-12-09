@@ -98,7 +98,13 @@
                   {{ 'employees.columns.name' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let employee">
-                  <bdi>{{ employee.name }}</bdi>
+                  <a
+                    class="employee-list__name-link"
+                    [routerLink]="['/employees', employee.id]"
+                    queryParamsHandling="preserve"
+                  >
+                    <bdi>{{ employee.name }}</bdi>
+                  </a>
                 </td>
               </ng-container>
 
@@ -168,9 +174,7 @@
                 mat-row
                 *matRowDef="let employee; columns: displayedColumns"
                 class="employee-list__row"
-                tabindex="0"
-                (click)="openDetails(employee)"
-                (keydown)="onRowKeydown($event, employee)"
+                (click)="onRowClick($event, employee)"
               ></tr>
             </table>
           </div>
@@ -180,20 +184,21 @@
             [attr.aria-label]="'employees.list.cardsAria' | translate"
           >
             @for (employee of items(); track employee.id) {
-              <article
-                class="employee-list__card"
-                tabindex="0"
-                (click)="openDetails(employee)"
-                (keydown)="onRowKeydown($event, employee)"
-              >
+              <article class="employee-list__card">
                 <div class="employee-list__card-fields">
                   <div class="employee-list__card-field">
                     <span class="employee-list__card-label">{{
                       'employees.columns.name' | translate
                     }}</span>
-                    <span class="employee-list__card-value"
-                      ><bdi>{{ employee.name }}</bdi></span
-                    >
+                    <span class="employee-list__card-value">
+                      <a
+                        class="employee-list__name-link employee-list__name-link--stretched"
+                        [routerLink]="['/employees', employee.id]"
+                        queryParamsHandling="preserve"
+                      >
+                        <bdi>{{ employee.name }}</bdi>
+                      </a>
+                    </span>
                   </div>
                   <div class="employee-list__card-field">
                     <span class="employee-list__card-label">{{

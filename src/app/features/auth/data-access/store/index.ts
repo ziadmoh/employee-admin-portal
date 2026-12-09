@@ -7,6 +7,7 @@ export {
   initialAuthState,
   selectAuthState,
   selectCurrentUser,
+  selectEffectiveRole,
   selectError,
   selectIsAuthenticated,
   selectIsLoggingIn,
@@ -15,6 +16,7 @@ export {
   selectSession,
   selectStatus,
   selectUserRole,
+  selectVerified,
   type AuthState,
   type AuthStatus,
 } from './auth.reducer';

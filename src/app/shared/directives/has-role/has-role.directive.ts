@@ -10,11 +10,12 @@ import {
 import { Store } from '@ngrx/store';
 
 import type { UserRole } from '@core/auth/auth.models';
-import { selectUserRole } from '@features/auth/data-access/store';
+import { selectEffectiveRole } from '@features/auth/data-access/store';
 
 /**
  * Structural directive that renders its template when the signed-in role matches.
  * Supports an optional `else` template via `appHasRoleElse`.
+ * Uses the effective (least-privilege) role until the session is verified.
  */
 @Directive({
   selector: '[appHasRole]',
@@ -30,7 +31,7 @@ export class HasRoleDirective {
   /** Optional fallback template when the role does not match. */
   readonly appHasRoleElse = input<TemplateRef<unknown> | null>(null);
 
-  private readonly userRole = this.store.selectSignal(selectUserRole);
+  private readonly userRole = this.store.selectSignal(selectEffectiveRole);
 
   /** Which template is rendered now, so unchanged results don't recreate the view. */
   private rendered: TemplateRef<unknown> | null = null;

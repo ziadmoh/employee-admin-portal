@@ -30,7 +30,11 @@
     "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى."
   },
   "layout": {
-    "logoutAria": "تسجيل الخروج"
+    "logoutAria": "تسجيل الخروج",
+    "roles": {
+      "sop1": "محرر (SOP1)",
+      "sop2": "مسؤول (SOP2)"
+    }
   },
   "validation": {
     "required": "يرجى إدخال {{field}}",

@@ -1,8 +1,8 @@
 import type { ApiError } from '@core/http/api-error';
-import type { Session } from '@core/auth/auth.models';
+import type { AuthUser, Session } from '@core/auth/auth.models';
 
 import { AuthActions } from './auth.actions';
-import { authFeature, initialAuthState } from './auth.reducer';
+import { authFeature, initialAuthState, selectEffectiveRole } from './auth.reducer';
 
 describe('authReducer', () => {
   const session: Session = {
@@ -34,10 +34,11 @@ describe('authReducer', () => {
       session: null,
       status: 'loading',
       error: null,
+      verified: false,
     });
   });
 
-  it('stores the session on loginSuccess', () => {
+  it('stores the session on loginSuccess and marks verified', () => {
     const loading = {
       ...initialAuthState,
       status: 'loading' as const,
@@ -48,6 +49,7 @@ describe('authReducer', () => {
       session,
       status: 'idle',
       error: null,
+      verified: true,
     });
   });
 
@@ -62,6 +64,7 @@ describe('authReducer', () => {
       session: null,
       status: 'error',
       error,
+      verified: false,
     });
   });
 
@@ -70,18 +73,46 @@ describe('authReducer', () => {
       session,
       status: 'idle' as const,
       error: null,
+      verified: true,
     };
     expect(authFeature.reducer(signedIn, AuthActions.logout())).toEqual(initialAuthState);
   });
 
-  it('restores a stored session', () => {
+  it('restores a stored session with verified false', () => {
     const state = authFeature.reducer(initialAuthState, AuthActions.sessionRestored({ session }));
 
     expect(state).toEqual({
       session,
       status: 'idle',
       error: null,
+      verified: false,
     });
+  });
+
+  it('replaces a tampered SOP2 user with the server SOP1 user on sessionVerified', () => {
+    const tampered: Session = {
+      token: 'token-1',
+      user: {
+        id: '1',
+        username: 'sop1.user',
+        name: 'Sara Ali',
+        role: 'SOP2',
+      },
+    };
+    const restored = authFeature.reducer(
+      initialAuthState,
+      AuthActions.sessionRestored({ session: tampered }),
+    );
+    const serverUser: AuthUser = {
+      id: '1',
+      username: 'sop1.user',
+      name: 'Sara Ali',
+      role: 'SOP1',
+    };
+    const state = authFeature.reducer(restored, AuthActions.sessionVerified({ user: serverUser }));
+
+    expect(state.session?.user).toEqual(serverUser);
+    expect(state.verified).toBe(true);
   });
 
   it('clears the session on sessionExpired', () => {
@@ -89,7 +120,52 @@ describe('authReducer', () => {
       session,
       status: 'idle' as const,
       error: null,
+      verified: true,
     };
     expect(authFeature.reducer(signedIn, AuthActions.sessionExpired())).toEqual(initialAuthState);
+  });
+});
+
+describe('selectEffectiveRole', () => {
+  it('returns SOP1 while unverified even if the stored role is SOP2', () => {
+    const state = {
+      auth: {
+        session: {
+          token: 'token-1',
+          user: {
+            id: '1',
+            username: 'sop1.user',
+            name: 'Sara Ali',
+            role: 'SOP2' as const,
+          },
+        },
+        status: 'idle' as const,
+        error: null,
+        verified: false,
+      },
+    };
+
+    expect(selectEffectiveRole(state)).toBe('SOP1');
+  });
+
+  it('returns the stored role once verified', () => {
+    const state = {
+      auth: {
+        session: {
+          token: 'token-1',
+          user: {
+            id: '2',
+            username: 'sop2.user',
+            name: 'Omar Hassan',
+            role: 'SOP2' as const,
+          },
+        },
+        status: 'idle' as const,
+        error: null,
+        verified: true,
+      },
+    };
+
+    expect(selectEffectiveRole(state)).toBe('SOP2');
   });
 });

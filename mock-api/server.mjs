@@ -27,6 +27,7 @@ const EMPLOYEE_FIELDS = ['name', 'email', 'address', 'phone'];
 /** Method plus anchored path. Both must match; prefix checks are not used. */
 const ALLOWED_ROUTES = [
   { method: 'POST', pattern: /^\/login$/ },
+  { method: 'GET', pattern: /^\/me$/ },
   { method: 'GET', pattern: /^\/employees$/ },
   { method: 'POST', pattern: /^\/employees$/ },
   { method: 'GET', pattern: /^\/employees\/[^/]+$/ },
@@ -59,6 +60,13 @@ export function createMockApiServer(options = {}) {
   app.post('/login', (req, res, next) => {
     login(req, res, next, usersFile, tokens);
   });
+  app.get(
+    '/me',
+    (req, res, next) => authenticate(req, res, next, usersFile, tokens),
+    (req, res) => {
+      res.status(200).json(publicUser(req.user));
+    },
+  );
   app.use(
     '/employees',
     (req, res, next) => authenticate(req, res, next, usersFile, tokens),
@@ -170,7 +178,7 @@ function login(req, res, next, usersFile, tokens) {
 }
 
 /**
- * Require a bearer token on /employees and attach the user from users.json.
+ * Require a bearer token and attach the user from users.json (via the token map).
  * Role is never taken from the body, query, or headers.
  * @param {import('express').Request} req
  * @param {import('express').Response} res

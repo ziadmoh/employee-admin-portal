@@ -6,7 +6,9 @@
       @if (currentUser(); as user) {
         <span class="app-shell__user">
           <span class="app-shell__user-name">{{ user.name }}</span>
-          <span class="app-shell__user-role">{{ user.role }}</span>
+          @if (effectiveRole(); as role) {
+            <span class="app-shell__user-role">{{ roleLabelKeys[role] | translate }}</span>
+          }
         </span>
       }
 

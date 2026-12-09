@@ -11,6 +11,8 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { syncDialogDirection } from '@core/i18n/dialog-direction';
+
 /** Translation keys passed into the shared confirm dialog. */
 export interface ConfirmDialogData {
   readonly titleKey: string;
@@ -41,6 +43,10 @@ export interface ConfirmDialogData {
 export class ConfirmDialog {
   private readonly dialogRef = inject(MatDialogRef<ConfirmDialog, boolean>);
   protected readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
+
+  constructor() {
+    syncDialogDirection();
+  }
 
   /** Confirms the action and closes the dialog. */
   protected confirm(): void {
