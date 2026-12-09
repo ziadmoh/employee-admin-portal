@@ -322,6 +322,8 @@ Each phase = one cursor-agent prompt, then review by Ziad before any commit.
 
 **Batching (approved by Ziad 2026-12-08 21:06, deadline Fri 2026-12-11):** the remaining Phase 1 work (Steps 5-7) is closed in ONE step, followed by one step per PDF screen / feature (Sign In, employee list, drawer sheet, employee cards, web component, bonus items) and a final review / polish + submission step. Details: `01-phase-1-foundation.md`, "Revised remaining-steps plan". Day 2 (Wed) phases 3–4, Day 3 (Thu) phases 5–6, bonus if time remains; Friday buffer for review and submission. Ziad expects to finish earlier with cursor-agent; review time is the constraint.
 
+**Status (overnight 2026-12-09, see `docs/reports/overnight-report.md`):** phases 1-4, 6 (README) and 7 (bonus) are merged into `main`; phase 5 (i18n / RTL / mobile) was verified in the browser for every screen as part of phases 2-4 and 7. Commits after the overnight brief no longer wait for Ziad's staged-diff review (he allowed commits and `--no-ff` merges after full checks); push still needs his approval.
+
 ## 8. UI skills for cursor-agent
 
 Ziad asked that cursor-agent use these three skills:
