@@ -14,6 +14,7 @@ import {
 import { firstValueFrom, of, type Observable } from 'rxjs';
 
 import { provideAppDirectionality } from './app-directionality';
+import { syncDialogDirection } from './dialog-direction';
 import { LanguageService } from './language.service';
 
 class FakeTranslateLoader implements TranslateLoader {
@@ -28,6 +29,16 @@ class FakeTranslateLoader implements TranslateLoader {
 })
 class DialogContent {
   readonly directionality = inject(Directionality);
+}
+
+@Component({
+  selector: 'app-synced-dialog-content',
+  template: '<p>synced dialog</p>',
+})
+class SyncedDialogContent {
+  constructor() {
+    syncDialogDirection();
+  }
 }
 
 function overlayHost(el: Element): HTMLElement {
@@ -139,7 +150,7 @@ describe('overlay direction', () => {
     }
   });
 
-  it('an overlay that is already open keeps its direction (known limitation)', async () => {
+  it('an open dialog without syncDialogDirection keeps its direction (opt-in sync)', async () => {
     const language = TestBed.inject(LanguageService);
     const dialog = TestBed.inject(MatDialog);
     await language.init();
@@ -154,6 +165,28 @@ describe('overlay direction', () => {
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
     expect(host.getAttribute('dir')).toBe('ltr');
     expect(getComputedStyle(container).direction).toBe('ltr');
+
+    ref.close();
+    await firstValueFrom(ref.afterClosed());
+  });
+
+  it('an open dialog that calls syncDialogDirection flips with the language', async () => {
+    const language = TestBed.inject(LanguageService);
+    const dialog = TestBed.inject(MatDialog);
+    await language.init();
+
+    const ref = dialog.open(SyncedDialogContent);
+    await settle();
+    const container = overlayElement('mat-dialog-container');
+    const host = overlayHost(container);
+    expect(host.getAttribute('dir')).toBe('ltr');
+
+    await language.setLanguage('ar');
+    expect(host.getAttribute('dir')).toBe('rtl');
+    expect(getComputedStyle(container).direction).toBe('rtl');
+
+    await language.setLanguage('en');
+    expect(host.getAttribute('dir')).toBe('ltr');
 
     ref.close();
     await firstValueFrom(ref.afterClosed());
