@@ -1,0 +1,9 @@
+<button
+  type="button"
+  matButton
+  class="theme-switcher"
+  [attr.aria-label]="switchAriaKey() | translate"
+  (click)="switchTheme()"
+>
+  {{ nextThemeLabelKey() | translate }}
+</button>

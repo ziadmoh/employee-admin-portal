@@ -11,33 +11,37 @@
   place-items: center;
   min-block-size: 100dvh;
   padding: 4rem 1rem 2.5rem;
-  background: var(--eap-page-bg, #f5f5f5);
+  background: var(--eap-page-bg);
 }
 
-.sign-in__language {
+.sign-in__toolbar {
   position: absolute;
   inset-block-start: 1rem;
   inset-inline-end: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
 }
 
 .sign-in__card {
   inline-size: min(100%, 360px);
   overflow: hidden;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  background: var(--eap-surface);
+  border-radius: var(--eap-radius-card, 16px);
+  box-shadow: var(--eap-shadow-raised);
 }
 
 .sign-in__header {
   display: grid;
   place-items: center;
   padding: 1.6rem 1.25rem;
-  background: var(--eap-accent, #57b846);
+  background: var(--eap-accent);
 }
 
 .sign-in__title {
   margin: 0;
-  color: #fff;
+  color: var(--eap-on-accent);
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -54,8 +58,8 @@
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 0.5rem;
-  background: #fdecea;
-  color: #c62828;
+  background: var(--eap-alert-bg);
+  color: var(--eap-alert-text);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -65,8 +69,8 @@
 
   @include mat.form-field-overrides(
     (
-      filled-container-color: #ebebeb,
-      filled-container-shape: 999px,
+      filled-container-color: var(--eap-field-fill),
+      filled-container-shape: var(--eap-field-radius),
       filled-active-indicator-color: transparent,
       filled-focus-active-indicator-color: transparent,
       filled-hover-active-indicator-color: transparent,
@@ -74,11 +78,11 @@
       filled-error-active-indicator-color: transparent,
       filled-error-focus-active-indicator-color: transparent,
       filled-error-hover-active-indicator-color: transparent,
-      filled-label-text-color: #333,
-      filled-focus-label-text-color: #333,
-      filled-hover-label-text-color: #333,
-      filled-input-text-color: #222,
-      filled-caret-color: var(--eap-accent, #57b846),
+      filled-label-text-color: var(--eap-field-label),
+      filled-focus-label-text-color: var(--eap-field-label),
+      filled-hover-label-text-color: var(--eap-field-label),
+      filled-input-text-color: var(--eap-field-text),
+      filled-caret-color: var(--eap-accent),
       container-text-weight: 700,
       filled-label-text-weight: 700,
     )
@@ -99,14 +103,14 @@
 
   @include mat.button-overrides(
     (
-      filled-container-color: var(--eap-accent, #57b846),
-      filled-label-text-color: #fff,
-      filled-container-shape: 999px,
-      filled-state-layer-color: #fff,
+      filled-container-color: var(--eap-accent),
+      filled-label-text-color: var(--eap-on-accent),
+      filled-container-shape: var(--eap-field-radius),
+      filled-state-layer-color: var(--eap-on-accent),
     )
   );
 }
 
 .sign-in__spinner {
-  --mdc-circular-progress-active-indicator-color: #fff;
+  --mdc-circular-progress-active-indicator-color: var(--eap-on-accent);
 }
